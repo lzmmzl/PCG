@@ -1,0 +1,1 @@
+(()=>{const $=id=>document.getElementById(id);$('makePlan').onclick=()=>{const v=id=>$(id).value;$('plan').innerHTML='<h3>规则草案</h3><p>场景：'+v('scene')+'</p><p>采样：'+v('sampling')+'</p><p>约束：'+v('constraint')+'</p><p>资产层级：'+v('layers')+'</p><div class="callout">Graph：输入数据 → 采样 → 条件过滤 → 属性/变换 → 资产生成 → 预览与优化。</div>'}})();

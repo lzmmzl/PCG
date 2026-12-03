@@ -1,0 +1,1 @@
+(()=>{document.querySelectorAll('.task').forEach(b=>b.onchange=()=>document.getElementById('checks').textContent='完成 '+document.querySelectorAll('.task:checked').length+' / 5 项')})();
