@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>03｜两个课时的学习成果</title>
+
+    <link rel="stylesheet" href="../css/common.css">
+
+    <style>
+        /* =================================
+   页面基础
+================================= */
+
+        .slide {
+            position: relative;
+        }
+
+        .section {
+            margin-top: 32px;
+        }
+
+        .section-title {
+            margin-bottom: 17px;
+        }
+
+        .section-title small {
+            display: block;
+            color: #4ed9e9;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 7px;
+        }
+
+        .section-title h3 {
+            margin: 0;
+            color: #edf7ff;
+            font-size: 22px;
+        }
+
+        .section-title p {
+            color: #a9c0d4;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 8px 0 0;
+        }
+
+        /* =================================
+   页面导语
+================================= */
+
+        .intro {
+            color: #cbddeb;
+            font-size: 16px;
+            line-height: 1.9;
+            max-width: 1100px;
+            margin-top: 12px;
+        }
+
+        .intro strong {
+            color: #4ed9e9;
+        }
+
+        /* =================================
+   知识目标
+================================= */
+
+        .knowledge-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .knowledge-card {
+            overflow: hidden;
+            border: 1px solid rgba(83, 180, 220, .25);
+            border-radius: 12px;
+            background: rgba(16, 42, 64, .55);
+            transition: .3s ease;
+        }
+
+        .knowledge-card:hover {
+            transform: translateY(-4px);
+            border-color: #4ed9e9;
+        }
+
+        .knowledge-card img {
+            width: 100%;
+            height: 155px;
+            display: block;
+            object-fit: cover;
+        }
+
+        .knowledge-content {
+            padding: 16px;
+        }
+
+        .knowledge-number {
+            color: #4ed9e9;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .knowledge-content h4 {
+            color: #f0f7ff;
+            font-size: 17px;
+            margin: 8px 0;
+        }
+
+        .knowledge-content p {
+            color: #b9ccdc;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* =================================
+   技能目标
+================================= */
+
+
+        /* 第二部分：一排两个 */
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        /* 图片容器 */
+        .skill-image {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #101b2d;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 16px;
+        }
+
+        .skill-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* 卡片 */
+        .skill-card {
+            min-width: 0;
+            padding: 20px;
+            border-radius: 16px;
+        }
+
+        /* 小屏幕下自动变成一列 */
+        @media (max-width: 700px) {
+            .skill-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .skill-card {
+            position: relative;
+            padding: 17px;
+            border-radius: 11px;
+            border: 1px solid rgba(83, 180, 220, .25);
+            background: rgba(15, 39, 60, .65);
+            transition: .3s ease;
+        }
+
+        .skill-card:hover {
+            border-color: #4ed9e9;
+            background: rgba(22, 58, 79, .8);
+            transform: translateY(-3px);
+        }
+
+        .skill-icon {
+            width: 39px;
+            height: 39px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 9px;
+            background: rgba(78, 217, 233, .12);
+            color: #4ed9e9;
+            font-size: 20px;
+            margin-bottom: 13px;
+        }
+
+        .skill-card .step {
+            color: #4ed9e9;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .skill-card h4 {
+            color: #f0f7ff;
+            font-size: 16px;
+            margin: 8px 0;
+        }
+
+        .skill-card p {
+            color: #b6cbdc;
+            font-size: 12px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* =================================
+   应用目标
+================================= */
+
+        .application-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .application-card {
+            overflow: hidden;
+            border: 1px solid rgba(83, 180, 220, .25);
+            border-radius: 12px;
+            background: rgba(16, 42, 64, .55);
+        }
+
+        .application-card img {
+            width: 100%;
+            height: 155px;
+            display: block;
+            object-fit: cover;
+            transition: .4s ease;
+        }
+
+        .application-card:hover img {
+            transform: scale(1.04);
+        }
+
+        .application-content {
+            padding: 15px;
+        }
+
+        .application-content .label {
+            color: #4ed9e9;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .application-content h4 {
+            color: #f0f7ff;
+            font-size: 17px;
+            margin: 8px 0;
+        }
+
+        .application-content p {
+            color: #b8ccdc;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* =================================
+   两个课时学习路线
+================================= */
+
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .lesson-card {
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(83, 180, 220, .3);
+            background: rgba(15, 39, 60, .65);
+        }
+
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-header h4 {
+            color: #f0f7ff;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .lesson-time {
+            padding: 5px 11px;
+            border-radius: 20px;
+            color: #4ed9e9;
+            border: 1px solid rgba(78, 217, 233, .3);
+            background: rgba(78, 217, 233, .08);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: rgba(5, 20, 34, .45);
+            color: #d4e4f0;
+            font-size: 13px;
+        }
+
+        .lesson-item b {
+            color: #4ed9e9;
+            font-size: 14px;
+            min-width: 23px;
+        }
+
+        .lesson-result {
+            margin-top: 15px;
+            padding-top: 13px;
+            border-top: 1px dashed rgba(83, 180, 220, .3);
+            color: #4ed9e9;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* =================================
+   最终学习成果
+================================= */
+
+        .final-result {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 22px;
+            overflow: hidden;
+            border: 1px solid rgba(78, 217, 233, .35);
+            border-radius: 13px;
+            background: rgba(13, 39, 59, .7);
+        }
+
+        .result-visual {
+            min-height: 260px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .result-visual img {
+            width: 100%;
+            height: 100%;
+            min-height: 260px;
+            display: block;
+            object-fit: cover;
+            transition: .5s ease;
+        }
+
+        .result-visual:hover img {
+            transform: scale(1.04);
+        }
+
+        .result-content {
+            padding: 23px 22px 23px 0;
+            align-self: center;
+        }
+
+        .result-content small {
+            color: #4ed9e9;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        .result-content h3 {
+            color: #f0f7ff;
+            font-size: 22px;
+            margin: 10px 0 17px;
+        }
+
+        .result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .result-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: #c8dce9;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .result-item .check {
+            color: #4ed9e9;
+            font-size: 16px;
+        }
+
+        .result-foot {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(78, 217, 233, .09);
+            color: #4ed9e9;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* =================================
+   底部总结
+================================= */
+
+        .bottom-summary {
+            margin-top: 23px;
+            padding: 18px 22px;
+            border-left: 3px solid #4ed9e9;
+            border-radius: 9px;
+            background: linear-gradient(100deg,
+                    rgba(22, 67, 91, .4),
+                    rgba(10, 30, 49, .6));
+        }
+
+        .bottom-summary small {
+            color: #4ed9e9;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        .bottom-summary h3 {
+            color: #f0f7ff;
+            font-size: 18px;
+            margin: 8px 0;
+        }
+
+        .bottom-summary p {
+            color: #bcd1e0;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* =================================
+   响应式适配
+================================= */
+
+        @media(max-width:1050px) {
+
+            .knowledge-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .skill-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media(max-width:750px) {
+
+            .knowledge-grid,
+            .application-grid,
+            .lesson-grid,
+            .final-result {
+                grid-template-columns: 1fr;
+            }
+
+            .result-content {
+                padding: 20px;
+            }
+
+            .result-visual img {
+                max-height: 230px;
+            }
+
+        }
+
+        @media(max-width:480px) {
+
+            .skill-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lesson-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="slide">
+
+        <!-- =================================
+         页面标题
+    ================================= -->
+
+        <div class="kicker">
+            课程导入　/　03
+        </div>
+
+        <h2>两个课时的学习成果</h2>
+
+        <p class="lead">
+            从理解程序化思维，到掌握基础生成工具，
+            再到能够设计<strong>可调节、可复现的环境生成方案。</strong>
+        </p>
+
+
+        <!-- =================================
+         01 知识目标
+    ================================= -->
+
+        <section class="section">
+
+            <div class="section-title">
+                <small>01 / KNOWLEDGE OBJECTIVES</small>
+                <h3>知识目标：理解 PCG 的核心原理</h3>
+                <p>
+                    从认识 PCG 到理解节点图与生成数据，
+                    建立程序化内容生成的基础知识体系。
+                </p>
+            </div>
+
+            <div class="knowledge-grid">
+
+                <div class="knowledge-card">
+
+                    <img src="../assets/images/PCG内容生成.png" alt="PCG程序化内容生成">
+
+                    <div class="knowledge-content">
+                        <div class="knowledge-number">
+                            01 / UNDERSTAND PCG
+                        </div>
+
+                        <h4>认识 PCG</h4>
+
+                        <p>
+                            理解程序化内容生成的基本概念，
+                            了解 PCG 在游戏场景、
+                            数字环境和三维内容制作中的应用。
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="knowledge-card">
+
+                    <img src="../assets/images/PCG-Graph.png" alt="PCG Graph节点图">
+
+                    <div class="knowledge-content">
+                        <div class="knowledge-number">
+                            02 / UNDERSTAND GRAPH
+                        </div>
+
+                        <h4>理解 PCG Graph</h4>
+
+                        <p>
+                            理解节点、连接关系与执行逻辑，
+                            认识节点图如何描述场景生成过程。
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="knowledge-card">
+
+                    <img src="../assets/images/PCG点数据.png" alt="PCG点数据">
+
+                    <div class="knowledge-content">
+                        <div class="knowledge-number">
+                            03 / UNDERSTAND DATA
+                        </div>
+
+                        <h4>理解生成数据</h4>
+
+                        <p>
+                            了解点数据、采样、过滤、
+                            属性和变换等基础概念，
+                            理解生成过程中的数据变化。
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- 02 技能目标 -->
+        <section class="section">
+
+            <div class="section-title">
+                <small>02 / SKILLS</small>
+                <h3>掌握四项基础操作</h3>
+                <p>从生成范围到场景资产实例化</p>
+            </div>
+
+            <div class="skill-grid">
+
+                <!-- 操作一 -->
+                <article class="skill-card">
+
+                    <div class="skill-image">
+                        <img src="../assets/images/3-2-1.png" alt="UE5创建PCG生成区域操作截图"
+                            onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+                        <div class="image-placeholder" style="display:none;">
+                            图片位置：PCG生成区域操作截图
+                        </div>
+                    </div>
+
+                    <div class="skill-title">
+                        <span class="skill-index">01</span>
+                        <h3>创建生成区域</h3>
+                    </div>
+
+                    <p>
+                        使用 PCG Volume 和 PCG Graph
+                        定义内容生成范围，确定程序化生成的空间区域。
+                    </p>
+
+                </article>
+
+
+                <!-- 操作二 -->
+                <article class="skill-card">
+
+                    <div class="skill-image">
+                        <img src="../assets/images/3-2-2.png" alt="UE5 Surface Sampler节点操作截图"
+                            onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+                        <div class="image-placeholder" style="display:none;">
+                            图片位置：Surface Sampler节点操作截图
+                        </div>
+                    </div>
+
+                    <div class="skill-title">
+                        <span class="skill-index">02</span>
+                        <h3>生成候选点</h3>
+                    </div>
+
+                    <p>
+                        使用 Surface Sampler 在场景表面进行采样，
+                        生成后续场景布置所需的候选点数据。
+                    </p>
+
+                </article>
+
+
+                <!-- 操作三 -->
+                <article class="skill-card">
+
+                    <div class="skill-image">
+                        <img src="../assets/images/3-2-3.png" alt="UE5 PCG过滤节点操作截图"
+                            onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+                        <div class="image-placeholder" style="display:none;">
+                            图片位置：PCG过滤节点操作截图
+                        </div>
+                    </div>
+
+                    <div class="skill-title">
+                        <span class="skill-index">03</span>
+                        <h3>设置生成规则</h3>
+                    </div>
+
+                    <p>
+                        通过 Density Filter、坡度与属性过滤，
+                        控制场景元素的生成密度和空间位置。
+                    </p>
+
+                </article>
+
+
+                <!-- 操作四 -->
+                <article class="skill-card">
+
+                    <div class="skill-image">
+                        <img src="../assets/images/3-2-4.png" alt="UE5 Static Mesh Spawner节点操作截图"
+                            onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+                        <div class="image-placeholder" style="display:none;">
+                            图片位置：Static Mesh Spawner节点操作截图
+                        </div>
+                    </div>
+
+                    <div class="skill-title">
+                        <span class="skill-index">04</span>
+                        <h3>实例化场景资产</h3>
+                    </div>
+
+                    <p>
+                        使用 Static Mesh Spawner
+                        将树木、草地、岩石等模型资产实例化到场景中。
+                    </p>
+
+                </article>
+
+            </div>
+        </section>
+
+
+
+        <!-- =================================
+         03 两个课时学习路线
+    ================================= -->
+
+        <section class="section">
+
+            <div class="section-title">
+                <small>03 / LEARNING ROADMAP</small>
+                <h3>两个课时，完成从认识到应用的跨越</h3>
+                <p>
+                    理论认知与实践操作相结合，
+                    逐步建立程序化场景生成能力。
+                </p>
+            </div>
+
+            <div class="lesson-grid">
+
+                <!-- 第一课时 -->
+
+                <div class="lesson-card">
+
+                    <div class="lesson-header">
+
+                        <h4>第一课时：认识 PCG</h4>
+
+                        <span class="lesson-time">
+                            45 MINUTES
+                        </span>
+
+                    </div>
+
+                    <div class="lesson-list">
+
+                        <div class="lesson-item">
+                            <b>01</b>
+                            认识 PCG 的概念与应用
+                        </div>
+
+                        <div class="lesson-item">
+                            <b>02</b>
+                            理解 PCG Graph 的基本结构
+                        </div>
+
+                        <div class="lesson-item">
+                            <b>03</b>
+                            学习点数据与基础采样
+                        </div>
+
+                        <div class="lesson-item">
+                            <b>04</b>
+                            了解过滤与属性变换
+                        </div>
+
+                    </div>
+
+                    <div class="lesson-result">
+                        阶段成果：能够理解 PCG 的基本逻辑，
+                        读懂基础 PCG 节点图。
+                    </div>
+
+                </div>
+
+
+                <!-- 第二课时 -->
+
+                <div class="lesson-card">
+
+                    <div class="lesson-header">
+
+                        <h4>第二课时：构建规则</h4>
+
+                        <span class="lesson-time">
+                            45 MINUTES
+                        </span>
+
+                    </div>
+
+                    <div class="lesson-list">
+
+                        <div class="lesson-item">
+                            <b>01</b>
+                            创建 PCG 生成区域
+                        </div>
+
+                        <div class="lesson-item">
+                            <b>02</b>
+                            配置采样与过滤规则
+                        </div>
+
+                        <div class="lesson-item">
+                            <b>03</b>
+                            设置资产分布与随机变化
+                        </div>
+
+                        <div class="lesson-item">
+                            <b>04</b>
+                            完成森林场景生成实验
+                        </div>
+
+                    </div>
+
+                    <div class="lesson-result">
+                        阶段成果：能够构建基础 PCG 生成方案，
+                        完成简单场景生成。
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+         04 最终学习成果
+    ================================= -->
+
+        <section class="section">
+
+            <div class="section-title">
+                <small>04 / FINAL OUTCOME</small>
+                <h3>从学习节点，到生成自己的三维场景</h3>
+                <p>
+                    将基础节点、生成规则和场景资产结合，
+                    完成一个可以调整和重复生成的小型环境。
+                </p>
+            </div>
+
+
+            <div class="final-result">
+
+                <div class="result-visual">
+
+                    <img src="../assets/images/3-5.png" alt="UE5程序化生成森林最终效果">
+
+                </div>
+
+
+                <div class="result-content">
+
+                    <small>YOUR LEARNING ACHIEVEMENT</small>
+
+                    <h3>完成两个课时后，你将能够：</h3>
+
+                    <div class="result-list">
+
+                        <div class="result-item">
+                            <span class="check">✓</span>
+                            理解 PCG 的基本概念和生成逻辑
+                        </div>
+
+                        <div class="result-item">
+                            <span class="check">✓</span>
+                            识别并使用基础 PCG 节点
+                        </div>
+
+                        <div class="result-item">
+                            <span class="check">✓</span>
+                            根据场景需求设计简单生成规则
+                        </div>
+
+                        <div class="result-item">
+                            <span class="check">✓</span>
+                            利用 PCG 完成基础三维环境生成
+                        </div>
+
+                    </div>
+
+                    <div class="result-foot">
+                        最终实践成果：一个能够根据规则
+                        自动生成植被元素的 UE5 小型场景。
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+         页面底部总结
+    ================================= -->
+
+        <section class="bottom-summary">
+
+            <small>FROM KNOWLEDGE TO PRACTICE</small>
+
+            <h3>
+                学习 PCG，不只是学习如何使用节点，
+                更是学习如何用规则创造数字世界。
+            </h3>
+
+            <p>
+                从理解生成原理，到掌握节点操作，
+                再到设计自己的场景生成方案。
+                让重复的场景制作变得更加高效、灵活和可控。
+            </p>
+
+        </section>
+
+
+    </main>
+
+    <script src="../js/slide-03.js"></script>
+
+</body>
+
+</html>

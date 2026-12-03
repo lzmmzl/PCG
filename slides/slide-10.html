@@ -1,0 +1,564 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10｜PCG 基本流程</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+.slide{
+  max-width:1400px;
+  margin:0 auto;
+  padding-bottom:45px;
+}
+
+.lead{
+  line-height:1.8;
+  max-width:1100px;
+  margin-bottom:25px;
+}
+
+/* 流程总览 */
+.workflow{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:9px;
+  margin:25px 0 32px;
+}
+
+.workflow-item{
+  position:relative;
+  padding:15px 12px;
+  min-height:105px;
+  border:1px solid rgba(93,166,215,.3);
+  border-radius:11px;
+  background:linear-gradient(145deg,#142d45,#0d2033);
+}
+
+.workflow-item:not(:last-child)::after{
+  content:"›";
+  position:absolute;
+  right:-10px;
+  top:35%;
+  z-index:2;
+  color:#62d4ff;
+  font-size:24px;
+  font-weight:bold;
+}
+
+.workflow-num{
+  color:#5ed5ff;
+  font-size:11px;
+  letter-spacing:1px;
+  margin-bottom:9px;
+}
+
+.workflow-item h3{
+  color:#f0f7ff;
+  font-size:15px;
+  margin:0 0 7px;
+}
+
+.workflow-item p{
+  color:#9fb9cf;
+  font-size:12px;
+  line-height:1.6;
+  margin:0;
+}
+
+/* 实操章节 */
+.practice-section{
+  margin-top:35px;
+}
+
+.section-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.section-title h3{
+  color:#f1f7ff;
+  font-size:21px;
+  margin:0;
+}
+
+.section-title span{
+  color:#69c9ed;
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+/* 单张图片独占一行 */
+.practice-item{
+  width:100%;
+  margin:0 0 30px;
+  overflow:hidden;
+  border:1px solid rgba(104,170,218,.3);
+  border-radius:13px;
+  background:#0e2032;
+}
+
+.practice-heading{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:15px 19px;
+  background:linear-gradient(90deg,#173b58,#10283e);
+  border-bottom:1px solid rgba(110,180,220,.2);
+}
+
+.practice-number{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  width:32px;
+  height:32px;
+  border-radius:8px;
+  background:rgba(75,195,239,.15);
+  color:#68d8ff;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.practice-heading h4{
+  color:#f0f7ff;
+  font-size:16px;
+  margin:0;
+}
+
+.practice-heading small{
+  display:block;
+  color:#8eabc3;
+  font-size:11px;
+  margin-top:4px;
+}
+
+/* 图片区域 */
+.practice-image{
+  width:100%;
+  padding:15px;
+  background:#091522;
+}
+
+.practice-image a{
+  display:block;
+  width:100%;
+}
+
+.practice-image img{
+  display:block;
+  width:100%;
+  max-height:560px;
+  aspect-ratio:16/8;
+  object-fit:contain;
+  background:#111820;
+  border:1px solid rgba(130,170,200,.15);
+  border-radius:7px;
+}
+
+.image-caption{
+  color:#7f9bb3;
+  font-size:11px;
+  text-align:center;
+  margin-top:9px;
+}
+
+.practice-info{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  padding:17px 20px 20px;
+  border-top:1px solid rgba(100,170,220,.15);
+}
+
+.info-block b{
+  display:block;
+  color:#67d3fa;
+  font-size:13px;
+  margin-bottom:7px;
+}
+
+.info-block p{
+  color:#b6cce0;
+  font-size:13px;
+  line-height:1.8;
+  margin:0;
+}
+
+/* 节点流程 */
+.node-chain{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:9px;
+  padding:20px;
+  margin:20px 0;
+  border:1px solid rgba(90,170,220,.25);
+  border-radius:12px;
+  background:rgba(16,39,60,.8);
+}
+
+.node{
+  padding:10px 14px;
+  border:1px solid rgba(87,188,233,.4);
+  border-radius:7px;
+  color:#d9f2ff;
+  background:#183c57;
+  font-size:12px;
+  text-align:center;
+}
+
+.node-arrow{
+  color:#62d5ff;
+  font-size:19px;
+}
+
+/* 总结 */
+.summary{
+  margin-top:28px;
+  padding:20px 23px;
+  border:1px solid rgba(76,170,220,.3);
+  border-radius:12px;
+  background:linear-gradient(110deg,rgba(25,73,105,.45),rgba(12,36,57,.7));
+}
+
+.summary h3{
+  color:#65d5ff;
+  font-size:17px;
+  margin:0 0 9px;
+}
+
+.summary p{
+  color:#d1e4f3;
+  font-size:14px;
+  line-height:1.9;
+  margin:0;
+}
+
+.summary strong{
+  color:#66d7ff;
+}
+
+/* 教师提示 */
+.note{
+  margin-top:24px;
+}
+
+@media(max-width:850px){
+  .workflow{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .workflow-item:not(:last-child)::after{
+    display:none;
+  }
+
+  .practice-info{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:550px){
+  .workflow{
+    grid-template-columns:1fr;
+  }
+
+  .practice-image{
+    padding:8px;
+  }
+
+  .practice-heading{
+    padding:12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="slide">
+
+  <div class="kicker">第一课时｜认识 PCG　/　10</div>
+
+  <h2>PCG 基本流程</h2>
+
+  <p class="lead">
+    从输入数据开始，生成候选点，再通过筛选和变换处理，
+    最终将点数据转化为场景内容。
+    以 UE5 程序化森林生成为例，认识 PCG Graph 中各个节点的作用。
+  </p>
+
+
+  <!-- 五步流程总览 -->
+  <section class="workflow">
+
+    <div class="workflow-item">
+      <div class="workflow-num">STEP 01</div>
+      <h3>输入数据</h3>
+      <p>获取地形或生成区域</p>
+    </div>
+
+    <div class="workflow-item">
+      <div class="workflow-num">STEP 02</div>
+      <h3>采样</h3>
+      <p>生成候选点数据</p>
+    </div>
+
+    <div class="workflow-item">
+      <div class="workflow-num">STEP 03</div>
+      <h3>过滤</h3>
+      <p>筛选符合条件的点</p>
+    </div>
+
+    <div class="workflow-item">
+      <div class="workflow-num">STEP 04</div>
+      <h3>属性与变换</h3>
+      <p>调整位置、旋转和缩放</p>
+    </div>
+
+    <div class="workflow-item">
+      <div class="workflow-num">STEP 05</div>
+      <h3>网格体生成</h3>
+      <p>生成实际场景对象</p>
+    </div>
+
+  </section>
+
+
+  <!-- UE5 实际操作 -->
+  <section class="practice-section">
+
+    <div class="section-title">
+      <h3>UE5 实操过程：从地形到森林</h3>
+      <span>UNREAL ENGINE 5 · PCG GRAPH</span>
+    </div>
+
+
+    <!-- 实操图 1 -->
+    <article class="practice-item">
+
+      <div class="practice-heading">
+        <div class="practice-number">01</div>
+        <div>
+          <h4>输入数据与地形采样</h4>
+          <small>Get Landscape Data → Surface Sampler</small>
+        </div>
+      </div>
+
+      <div class="practice-image">
+        <a href="https://media.shodousercontents.com/task_images/983/cbc8d0d5-dd7a-446a-b177-64130d456f8c.png"
+           target="_blank" rel="noopener">
+          <img
+            src="../assets/images/10-1.png"
+            alt="UE5 PCG Graph 地形输入与 Surface Sampler 节点实操截图">
+        </a>
+        <div class="image-caption">
+          UE5 PCG Graph：Landscape 输入、Surface Sampler 与 Transform Points 节点
+        </div>
+      </div>
+
+      <div class="practice-info">
+        <div class="info-block">
+          <b>操作内容</b>
+          <p>
+            在 PCG Graph 中读取 Landscape 地形数据，
+            将地形表面连接到 Surface Sampler 节点。
+          </p>
+        </div>
+
+        <div class="info-block">
+          <b>需要理解</b>
+          <p>
+            输入数据决定生成范围。
+            Surface Sampler 根据地形表面和采样参数产生候选点。
+          </p>
+        </div>
+      </div>
+
+    </article>
+
+
+    <!-- 实操图 2 -->
+    <article class="practice-item">
+
+      <div class="practice-heading">
+        <div class="practice-number">02</div>
+        <div>
+          <h4>候选点生成与调试</h4>
+          <small>Surface Sampler · Debug Rendering</small>
+        </div>
+      </div>
+
+      <div class="practice-image">
+        <a href="https://cdn.mos.cms.futurecdn.net/D3EQ9V59TDcaZs7LLyVpuE-1200-80.jpg"
+           target="_blank" rel="noopener">
+          <img
+            src="../assets/images/10-2.png"
+            alt="UE5 Surface Sampler 地形采样点调试截图">
+        </a>
+        <div class="image-caption">
+          UE5 编辑器：Surface Sampler 生成的地形候选点及采样参数
+        </div>
+      </div>
+
+      <div class="practice-info">
+        <div class="info-block">
+          <b>操作内容</b>
+          <p>
+            选中 Surface Sampler，使用 D 键开启调试显示，
+            在场景视口中观察采样点分布。
+          </p>
+        </div>
+
+        <div class="info-block">
+          <b>需要理解</b>
+          <p>
+            Points Per Square Meter、Point Extents 和 Looseness
+            等参数会影响点的数量、范围和分布。
+          </p>
+        </div>
+      </div>
+
+    </article>
+
+
+    <!-- 实操图 3 -->
+    <article class="practice-item">
+
+      <div class="practice-heading">
+        <div class="practice-number">03</div>
+        <div>
+          <h4>点数据处理与属性变换</h4>
+          <small>Filter · Transform Points</small>
+        </div>
+      </div>
+
+      <div class="practice-image">
+        <a href="https://gam0022.net/images/posts/2023-12-27-ue5-pcg-introduction-tips/pcg-debug.png"
+           target="_blank" rel="noopener">
+          <img
+            src="../assets/images/10-3.png"
+            alt="UE5 PCG Graph 点数据过滤和变换调试截图">
+        </a>
+        <div class="image-caption">
+          UE5 PCG Graph：节点处理、Transform Points 与点属性调试
+        </div>
+      </div>
+
+      <div class="practice-info">
+        <div class="info-block">
+          <b>操作内容</b>
+          <p>
+            在采样节点后添加过滤和变换节点，
+            根据生成要求筛选点，并调整点的位置、旋转和缩放。
+          </p>
+        </div>
+
+        <div class="info-block">
+          <b>需要理解</b>
+          <p>
+            点数据不仅包含位置，还可以携带 Density、Transform
+            等信息，为后续场景对象生成提供依据。
+          </p>
+        </div>
+      </div>
+
+    </article>
+
+
+    <!-- 实操图 4 -->
+    <article class="practice-item">
+
+      <div class="practice-heading">
+        <div class="practice-number">04</div>
+        <div>
+          <h4>静态网格体生成</h4>
+          <small>Static Mesh Spawner</small>
+        </div>
+      </div>
+
+      <div class="practice-image">
+        <a href="https://cdn.mos.cms.futurecdn.net/g5hhf7MTqegdGqevJgP66F.jpg"
+           target="_blank" rel="noopener">
+          <img
+            src="../assets/images/10-4.png"
+            alt="UE5 Transform Points 和 Static Mesh Spawner 森林生成实操截图">
+        </a>
+        <div class="image-caption">
+          UE5 PCG：Transform Points 与 Static Mesh Spawner 连接及森林生成效果
+        </div>
+      </div>
+
+      <div class="practice-info">
+        <div class="info-block">
+          <b>操作内容</b>
+          <p>
+            将 Transform Points 的输出连接到 Static Mesh Spawner，
+            在 Mesh Entries 中添加需要生成的树木模型。
+          </p>
+        </div>
+
+        <div class="info-block">
+          <b>需要理解</b>
+          <p>
+            Static Mesh Spawner 根据点数据实例化静态网格体，
+            最终形成可见的森林场景。
+          </p>
+        </div>
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- 核心节点连接关系 -->
+  <section>
+
+    <div class="section-title">
+      <h3>PCG Graph 核心节点连接关系</h3>
+      <span>NODE CONNECTION</span>
+    </div>
+
+    <div class="node-chain">
+      <div class="node">Get Landscape Data</div>
+      <div class="node-arrow">→</div>
+      <div class="node">Surface Sampler</div>
+      <div class="node-arrow">→</div>
+      <div class="node">Filter</div>
+      <div class="node-arrow">→</div>
+      <div class="node">Transform Points</div>
+      <div class="node-arrow">→</div>
+      <div class="node">Static Mesh Spawner</div>
+      <div class="node-arrow">→</div>
+      <div class="node">Output</div>
+    </div>
+
+  </section>
+
+
+  <!-- 总结 -->
+  <section class="summary">
+    <h3>本页知识总结</h3>
+    <p>
+      PCG 的基本流程可以概括为：
+      <strong>输入数据 → 采样 → 过滤 → 属性与变换 → 静态网格体生成。</strong>
+      前面的步骤处理点数据，最后的步骤将点数据转化为实际的三维场景对象。
+    </p>
+  </section>
+
+
+
+</main>
+
+<script src="../js/slide-10.js"></script>
+
+</body>
+</html>

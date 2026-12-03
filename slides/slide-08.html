@@ -1,0 +1,782 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08｜PCG 与手工制作</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+/* ===== 页面布局 ===== */
+.slide{
+  max-width:1400px;
+  margin:0 auto;
+  padding-bottom:35px;
+}
+
+.lead{
+  line-height:1.8;
+  max-width:1100px;
+  margin-bottom:24px;
+}
+
+/* ===== 三张内容卡片 ===== */
+.content-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  margin:24px 0;
+}
+
+.content-card{
+  overflow:hidden;
+  border-radius:15px;
+  border:1px solid rgba(100,170,220,.25);
+  background:linear-gradient(145deg,rgba(23,49,74,.9),rgba(10,26,43,.95));
+  transition:transform .25s,border-color .25s;
+}
+
+.content-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(83,195,245,.65);
+}
+
+.card-visual{
+  width:100%;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  background:#102a40;
+}
+
+.card-visual svg{
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+.card-body{
+  padding:19px 20px 21px;
+}
+
+.card-index{
+  color:#5bcfff;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1.5px;
+}
+
+.card-body h3{
+  color:#f0f7ff;
+  font-size:20px;
+  margin:9px 0 12px;
+}
+
+.card-body p{
+  color:#b9cfe1;
+  font-size:13px;
+  line-height:1.8;
+  margin:6px 0;
+}
+
+.card-tag{
+  display:inline-block;
+  padding:5px 10px;
+  margin-bottom:9px;
+  border-radius:20px;
+  font-size:11px;
+  color:#76d9ff;
+  background:rgba(53,160,210,.14);
+  border:1px solid rgba(85,190,235,.2);
+}
+
+.card-bottom{
+  margin-top:13px;
+  padding-top:12px;
+  border-top:1px solid rgba(130,180,220,.16);
+  color:#65d5ff;
+  font-size:12px;
+  line-height:1.7;
+}
+
+/* ===== 课堂互动 ===== */
+.interaction{
+  margin-top:28px;
+  padding:23px;
+  border:1px solid rgba(90,170,225,.3);
+  border-radius:16px;
+  background:linear-gradient(145deg,#112d46,#0a1c2d);
+}
+
+.interaction-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:9px;
+}
+
+.interaction-header h3{
+  color:#f0f7ff;
+  margin:0;
+  font-size:20px;
+}
+
+.interaction-label{
+  color:#60d5ff;
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+.interaction-desc{
+  color:#a9c3da;
+  font-size:13px;
+  line-height:1.8;
+  margin-bottom:19px;
+}
+
+.question-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+
+.question{
+  padding:16px;
+  border-radius:11px;
+  background:rgba(31,65,92,.55);
+  border:1px solid rgba(110,170,215,.18);
+}
+
+.question-title{
+  color:#e5f2ff;
+  font-size:14px;
+  line-height:1.7;
+  min-height:48px;
+  margin-bottom:12px;
+}
+
+.question-number{
+  color:#60d5ff;
+  font-size:11px;
+  margin-bottom:5px;
+}
+
+.answer-options{
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+}
+
+.answer-btn{
+  flex:1;
+  min-width:90px;
+  padding:9px 10px;
+  border-radius:7px;
+  border:1px solid rgba(105,180,225,.35);
+  background:rgba(16,42,65,.8);
+  color:#c6dced;
+  cursor:pointer;
+  font-size:12px;
+  transition:.2s;
+}
+
+.answer-btn:hover{
+  border-color:#5bcfff;
+  color:#fff;
+}
+
+.answer-btn.selected{
+  background:rgba(49,155,205,.25);
+  border-color:#5bcfff;
+  color:#fff;
+}
+
+.answer-feedback{
+  min-height:35px;
+  margin-top:10px;
+  color:#9dbbd3;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.answer-feedback.correct{
+  color:#65dcae;
+}
+
+.answer-feedback.wrong{
+  color:#ffb879;
+}
+
+.interaction-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:17px;
+}
+
+.check-btn{
+  padding:11px 22px;
+  border:0;
+  border-radius:8px;
+  background:linear-gradient(100deg,#4fcdf5,#65aaff);
+  color:#082037;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.check-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 18px rgba(55,180,240,.25);
+}
+
+.score{
+  color:#9dc5df;
+  font-size:13px;
+}
+
+/* ===== 总结 ===== */
+.page-summary{
+  margin-top:20px;
+  padding:17px 20px;
+  border-radius:12px;
+  background:rgba(28,83,120,.3);
+  border:1px solid rgba(75,165,220,.25);
+  color:#d8ebfa;
+  font-size:14px;
+  line-height:1.9;
+}
+
+.page-summary strong{
+  color:#5ed5ff;
+}
+
+/* ===== 响应式 ===== */
+@media(max-width:900px){
+  .content-grid{
+    grid-template-columns:1fr;
+  }
+
+  .question-list{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="slide">
+
+  <div class="kicker">第一课时｜认识 PCG　/　08</div>
+
+  <h2>PCG 与手工制作</h2>
+
+  <p class="lead">
+    实际制作通常不是二选一，而是将手工设计与程序化生成结合。
+    手工制作负责场景中的关键内容，PCG 负责大范围、重复性元素，
+    两者协同完成高质量的场景构建。
+  </p>
+
+
+  <!-- 三个核心内容模块 -->
+  <section class="content-grid">
+
+    <!-- 01 手工设计 -->
+    <article class="content-card">
+
+      <div class="card-visual">
+        <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="manualBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#244966"/>
+              <stop offset="100%" stop-color="#102c40"/>
+            </linearGradient>
+            <linearGradient id="manualGround" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#477c65"/>
+              <stop offset="100%" stop-color="#244c48"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="480" height="270" fill="url(#manualBg)"/>
+          <circle cx="385" cy="55" r="28" fill="#f3d38b" opacity=".85"/>
+
+          <path d="M0 170 Q110 120 220 170 T480 150 V270 H0Z"
+                fill="#315d55"/>
+          <path d="M0 210 Q130 170 240 210 T480 190 V270 H0Z"
+                fill="url(#manualGround)"/>
+
+          <!-- 远景山 -->
+          <path d="M0 175 L90 85 L165 170 L245 90 L335 175 L410 110 L480 175"
+                fill="#29495a" opacity=".8"/>
+
+          <!-- 重点树木 -->
+          <g transform="translate(95 90)">
+            <path d="M-5 85 L5 85 L8 130 L-8 130Z" fill="#986a48"/>
+            <circle cx="0" cy="30" r="42" fill="#328d71"/>
+            <circle cx="-27" cy="47" r="27" fill="#3caa80"/>
+            <circle cx="27" cy="47" r="28" fill="#287a67"/>
+            <circle cx="0" cy="0" r="25" fill="#55b98a"/>
+            <circle cx="-12" cy="16" r="6" fill="#8ed7a4" opacity=".6"/>
+          </g>
+
+          <!-- 视觉焦点地标 -->
+          <g transform="translate(315 130)">
+            <path d="M-38 65 L38 65 L28 15 L-28 15Z" fill="#bd9869"/>
+            <path d="M-45 15 L0 -22 L45 15Z" fill="#e0b875"/>
+            <rect x="-8" y="35" width="16" height="30" fill="#634b42"/>
+            <rect x="-25" y="28" width="10" height="15" fill="#8ed6ed"/>
+            <rect x="15" y="28" width="10" height="15" fill="#8ed6ed"/>
+            <path d="M-50 68 H50" stroke="#f1d7a0" stroke-width="3"/>
+          </g>
+
+          <!-- 镜头前景 -->
+          <g fill="#4eb78b">
+            <path d="M0 270 L20 205 L40 270Z"/>
+            <path d="M35 270 L58 220 L82 270Z"/>
+            <path d="M420 270 L443 205 L465 270Z"/>
+            <path d="M455 270 L470 225 L490 270Z"/>
+          </g>
+
+          <!-- 标注 -->
+          <g font-family="Arial,sans-serif" font-size="12" fill="#e7f7ff">
+            <path d="M105 70 L145 32 L205 32" stroke="#83dcff" stroke-width="1.3" fill="none"/>
+            <text x="210" y="36">关键树木</text>
+            <path d="M315 105 L350 75 L420 75" stroke="#83dcff" stroke-width="1.3" fill="none"/>
+            <text x="350" y="65">地标建筑</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card-body">
+        <div class="card-index">01 / MANUAL DESIGN</div>
+        <h3>手工设计</h3>
+        <span class="card-tag">突出重点 · 艺术控制</span>
+
+        <p>适合需要精确控制位置、造型和视觉效果的场景内容。</p>
+        <p>• 关键树木与标志性地标</p>
+        <p>• 镜头前景与视觉焦点</p>
+        <p>• 特殊造型与重点装饰物</p>
+
+        <div class="card-bottom">
+          核心作用：确定场景构图，塑造视觉重点。
+        </div>
+      </div>
+
+    </article>
+
+
+    <!-- 02 PCG生成 -->
+    <article class="content-card">
+
+      <div class="card-visual">
+        <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pcgBg" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#193c59"/>
+              <stop offset="1" stop-color="#0c2538"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="480" height="270" fill="url(#pcgBg)"/>
+          <path d="M0 145 L100 95 L190 150 L300 85 L480 145 V270 H0Z"
+                fill="#284b59"/>
+          <path d="M0 185 Q120 140 240 185 T480 180 V270 H0Z"
+                fill="#275d4e"/>
+
+          <!-- 大量程序化树木 -->
+          <g>
+            <g transform="translate(45 140) scale(.55)">
+              <path d="M-5 45 H5 L8 85 H-8Z" fill="#a27a52"/>
+              <circle cy="20" r="35" fill="#2e9b71"/>
+              <circle cx="-20" cy="30" r="23" fill="#43b17e"/>
+              <circle cx="18" cy="32" r="24" fill="#278562"/>
+            </g>
+            <g transform="translate(105 110) scale(.75)">
+              <path d="M-5 45 H5 L8 85 H-8Z" fill="#a27a52"/>
+              <circle cy="20" r="35" fill="#2e9b71"/>
+              <circle cx="-20" cy="30" r="23" fill="#43b17e"/>
+              <circle cx="18" cy="32" r="24" fill="#278562"/>
+            </g>
+            <g transform="translate(175 155) scale(.5)">
+              <path d="M-5 45 H5 L8 85 H-8Z" fill="#a27a52"/>
+              <circle cy="20" r="35" fill="#2e9b71"/>
+              <circle cx="-20" cy="30" r="23" fill="#43b17e"/>
+              <circle cx="18" cy="32" r="24" fill="#278562"/>
+            </g>
+            <g transform="translate(245 115) scale(.72)">
+              <path d="M-5 45 H5 L8 85 H-8Z" fill="#a27a52"/>
+              <circle cy="20" r="35" fill="#2e9b71"/>
+              <circle cx="-20" cy="30" r="23" fill="#43b17e"/>
+              <circle cx="18" cy="32" r="24" fill="#278562"/>
+            </g>
+            <g transform="translate(320 150) scale(.56)">
+              <path d="M-5 45 H5 L8 85 H-8Z" fill="#a27a52"/>
+              <circle cy="20" r="35" fill="#2e9b71"/>
+              <circle cx="-20" cy="30" r="23" fill="#43b17e"/>
+              <circle cx="18" cy="32" r="24" fill="#278562"/>
+            </g>
+            <g transform="translate(405 115) scale(.75)">
+              <path d="M-5 45 H5 L8 85 H-8Z" fill="#a27a52"/>
+              <circle cy="20" r="35" fill="#2e9b71"/>
+              <circle cx="-20" cy="30" r="23" fill="#43b17e"/>
+              <circle cx="18" cy="32" r="24" fill="#278562"/>
+            </g>
+            <g transform="translate(75 205) scale(.38)">
+              <circle cy="20" r="35" fill="#3ba879"/>
+            </g>
+            <g transform="translate(190 205) scale(.42)">
+              <circle cy="20" r="35" fill="#3ba879"/>
+            </g>
+            <g transform="translate(285 210) scale(.4)">
+              <circle cy="20" r="35" fill="#3ba879"/>
+            </g>
+            <g transform="translate(380 205) scale(.4)">
+              <circle cy="20" r="35" fill="#3ba879"/>
+            </g>
+          </g>
+
+          <!-- 石块 -->
+          <g fill="#93a6aa">
+            <path d="M120 232 l15 -17 l18 7 l-3 18 l-25 4Z"/>
+            <path d="M345 225 l12 -15 l20 5 l4 16 l-25 5Z"/>
+            <path d="M230 250 l9 -11 l15 3 l3 12 l-19 3Z"/>
+          </g>
+
+          <!-- 规则采样点 -->
+          <g fill="#7be1ff" opacity=".8">
+            <circle cx="45" cy="100" r="3"/>
+            <circle cx="105" cy="65" r="3"/>
+            <circle cx="175" cy="115" r="3"/>
+            <circle cx="245" cy="72" r="3"/>
+            <circle cx="320" cy="105" r="3"/>
+            <circle cx="405" cy="65" r="3"/>
+          </g>
+
+          <g font-family="Arial,sans-serif" font-size="12" fill="#d8f3ff">
+            <text x="20" y="25">规则控制 · 批量生成</text>
+            <path d="M245 75 L265 38 L365 38" stroke="#83dcff" fill="none"/>
+            <text x="370" y="42">随机分布</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card-body">
+        <div class="card-index">02 / PROCEDURAL GENERATION</div>
+        <h3>PCG 生成</h3>
+        <span class="card-tag">批量生成 · 规则控制</span>
+
+        <p>适合数量多、重复性强、分布范围广的环境内容。</p>
+        <p>• 大范围植被与普通树木</p>
+        <p>• 石块、草丛与碎石</p>
+        <p>• 重复性环境道具</p>
+
+        <div class="card-bottom">
+          核心作用：通过规则控制数量、密度和空间分布。
+        </div>
+      </div>
+
+    </article>
+
+
+    <!-- 03 混合工作流 -->
+    <article class="content-card">
+
+      <div class="card-visual">
+        <svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mixBg" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#24465f"/>
+              <stop offset="1" stop-color="#102b40"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="480" height="270" fill="url(#mixBg)"/>
+          <path d="M0 170 L90 105 L170 160 L280 85 L380 155 L480 105 V270 H0Z"
+                fill="#315966"/>
+          <path d="M0 205 Q130 160 245 205 T480 195 V270 H0Z"
+                fill="#2c6553"/>
+
+          <!-- 主视觉树木 -->
+          <g transform="translate(100 100)">
+            <path d="M-6 80 H6 L9 130 H-9Z" fill="#986a48"/>
+            <circle cy="25" r="42" fill="#2f9c70"/>
+            <circle cx="-25" cy="42" r="25" fill="#4ab886"/>
+            <circle cx="25" cy="42" r="25" fill="#287e60"/>
+            <circle cy="0" r="24" fill="#5dc895"/>
+          </g>
+
+          <!-- 远景PCG植被 -->
+          <g fill="#338f68">
+            <circle cx="200" cy="150" r="18"/>
+            <circle cx="235" cy="135" r="22"/>
+            <circle cx="270" cy="155" r="17"/>
+            <circle cx="320" cy="130" r="23"/>
+            <circle cx="360" cy="150" r="18"/>
+            <circle cx="410" cy="130" r="24"/>
+          </g>
+
+          <g fill="#51b789">
+            <circle cx="205" cy="145" r="10"/>
+            <circle cx="235" cy="126" r="11"/>
+            <circle cx="270" cy="149" r="9"/>
+            <circle cx="320" cy="121" r="12"/>
+            <circle cx="360" cy="143" r="10"/>
+            <circle cx="410" cy="120" r="12"/>
+          </g>
+
+          <!-- 前景岩石 -->
+          <g fill="#a9b5aa">
+            <path d="M20 245 l15 -30 l30 8 l8 25Z"/>
+            <path d="M385 250 l20 -28 l28 10 l8 22Z"/>
+          </g>
+
+          <!-- 视觉引导线 -->
+          <path d="M150 230 Q240 185 340 220"
+                stroke="#e7c78b"
+                stroke-width="5"
+                fill="none"
+                stroke-linecap="round"
+                opacity=".8"/>
+
+          <g font-family="Arial,sans-serif" font-size="12" fill="#e9f8ff">
+            <rect x="22" y="20" width="95" height="27" rx="6"
+                  fill="#287c69" opacity=".9"/>
+            <text x="37" y="38">手工设计</text>
+
+            <rect x="135" y="20" width="95" height="27" rx="6"
+                  fill="#246c9c" opacity=".9"/>
+            <text x="150" y="38">PCG 生成</text>
+
+            <rect x="248" y="20" width="95" height="27" rx="6"
+                  fill="#5d609b" opacity=".9"/>
+            <text x="263" y="38">整体场景</text>
+
+            <path d="M117 33 H132 M230 33 H245"
+                  stroke="#bdeeff"
+                  stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card-body">
+        <div class="card-index">03 / HYBRID WORKFLOW</div>
+        <h3>混合工作流</h3>
+        <span class="card-tag">协同制作 · 效果优化</span>
+
+        <p>实际项目中，手工设计与 PCG 通常需要相互配合。</p>
+        <p>• 手工确定关键内容和整体构图</p>
+        <p>• PCG 填充大范围环境细节</p>
+        <p>• 人工检查并调整生成结果</p>
+
+        <div class="card-bottom">
+          核心作用：兼顾场景艺术表现与制作效率。
+        </div>
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- 课堂互动 -->
+  <section class="interaction">
+
+    <div class="interaction-header">
+      <h3>课堂互动：这些内容应该怎么制作？</h3>
+      <span class="interaction-label">QUICK CHALLENGE</span>
+    </div>
+
+    <p class="interaction-desc">
+      假设你正在制作一片游戏森林，请判断以下场景元素更适合手工制作还是 PCG 生成。
+      选择答案后点击提交，看看你的判断是否正确。
+    </p>
+
+    <div class="question-list">
+
+      <div class="question" data-answer="manual">
+        <div class="question-number">QUESTION 01</div>
+        <div class="question-title">
+          镜头正中央的一棵造型独特、承担视觉焦点作用的古树。
+        </div>
+        <div class="answer-options">
+          <button class="answer-btn" data-value="manual">手工制作</button>
+          <button class="answer-btn" data-value="pcg">PCG 生成</button>
+        </div>
+        <div class="answer-feedback"></div>
+      </div>
+
+      <div class="question" data-answer="pcg">
+        <div class="question-number">QUESTION 02</div>
+        <div class="question-title">
+          森林中需要大面积分布的普通树木，数量达到几百棵。
+        </div>
+        <div class="answer-options">
+          <button class="answer-btn" data-value="manual">手工制作</button>
+          <button class="answer-btn" data-value="pcg">PCG 生成</button>
+        </div>
+        <div class="answer-feedback"></div>
+      </div>
+
+      <div class="question" data-answer="manual">
+        <div class="question-number">QUESTION 03</div>
+        <div class="question-title">
+          镜头前方的一块特殊岩石，需要精确放置来引导玩家视线。
+        </div>
+        <div class="answer-options">
+          <button class="answer-btn" data-value="manual">手工制作</button>
+          <button class="answer-btn" data-value="pcg">PCG 生成</button>
+        </div>
+        <div class="answer-feedback"></div>
+      </div>
+
+      <div class="question" data-answer="pcg">
+        <div class="question-number">QUESTION 04</div>
+        <div class="question-title">
+          森林地面上大量随机分布的小石块、草丛和落叶。
+        </div>
+        <div class="answer-options">
+          <button class="answer-btn" data-value="manual">手工制作</button>
+          <button class="answer-btn" data-value="pcg">PCG 生成</button>
+        </div>
+        <div class="answer-feedback"></div>
+      </div>
+
+    </div>
+
+    <div class="interaction-footer">
+      <button class="check-btn" id="checkAnswers">提交判断</button>
+      <span class="score" id="score">已完成 0 / 4 题</span>
+    </div>
+
+  </section>
+
+
+  <!-- 页面总结 -->
+  <div class="page-summary">
+    <strong>本页小结：</strong>
+    手工制作负责设计重点，PCG 负责扩展规模。
+    在实际场景制作中，两者结合才能兼顾艺术表现力与制作效率。
+  </div>
+
+
+
+</main>
+
+
+<script src="../js/slide-08.js"></script>
+
+<script>
+/* ===== 课堂互动逻辑 ===== */
+(function(){
+
+  const questions = document.querySelectorAll(".question");
+  const checkButton = document.getElementById("checkAnswers");
+  const scoreText = document.getElementById("score");
+
+  // 选择答案
+  questions.forEach(question=>{
+
+    const buttons = question.querySelectorAll(".answer-btn");
+
+    buttons.forEach(button=>{
+
+      button.addEventListener("click",()=>{
+
+        buttons.forEach(item=>item.classList.remove("selected"));
+
+        button.classList.add("selected");
+
+        question.dataset.selected = button.dataset.value;
+
+        const feedback = question.querySelector(".answer-feedback");
+        feedback.textContent = "";
+        feedback.className = "answer-feedback";
+
+        updateProgress();
+
+      });
+
+    });
+
+  });
+
+
+  // 更新答题进度
+  function updateProgress(){
+
+    let completed = 0;
+
+    questions.forEach(question=>{
+      if(question.dataset.selected){
+        completed++;
+      }
+    });
+
+    scoreText.textContent = `已完成 ${completed} / ${questions.length} 题`;
+
+  }
+
+
+  // 提交答案
+  checkButton.addEventListener("click",()=>{
+
+    let correct = 0;
+    let completed = 0;
+
+    questions.forEach(question=>{
+
+      const answer = question.dataset.answer;
+      const selected = question.dataset.selected;
+      const feedback = question.querySelector(".answer-feedback");
+
+      if(!selected){
+        feedback.textContent = "请选择一个答案。";
+        feedback.className = "answer-feedback wrong";
+        return;
+      }
+
+      completed++;
+
+      if(selected === answer){
+
+        correct++;
+
+        feedback.textContent =
+          answer === "manual"
+          ? "回答正确！关键内容需要精确控制，适合手工设计。"
+          : "回答正确！数量多、重复性强的内容适合 PCG 批量生成。";
+
+        feedback.className = "answer-feedback correct";
+
+      }else{
+
+        feedback.textContent =
+          answer === "manual"
+          ? "再想一想：这个元素是否需要精确控制位置和视觉效果？"
+          : "再想一想：这个元素数量多、分布广，是否适合批量生成？";
+
+        feedback.className = "answer-feedback wrong";
+
+      }
+
+    });
+
+    scoreText.textContent =
+      `本次答题：${correct} / ${questions.length} 题正确`;
+
+    if(completed === questions.length){
+      checkButton.textContent = "重新检查答案";
+    }
+
+  });
+
+})();
+</script>
+
+</body>
+</html>

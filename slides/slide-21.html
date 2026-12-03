@@ -1,0 +1,510 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>21｜随机种子 Seed：让结果可复现</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+*{box-sizing:border-box}
+body{background:#08111f;color:#eaf2fc}
+.slide{max-width:1440px;margin:auto}
+.lead{max-width:920px;color:#9dafc4}
+
+.seed-lab{
+ display:grid;
+ grid-template-columns:245px minmax(350px,1fr) 245px;
+ gap:15px;margin-top:22px
+}
+.panel{
+ background:linear-gradient(145deg,#14243a,#101b2c);
+ border:1px solid #293e58;border-radius:14px;
+ padding:17px;min-width:0
+}
+.panel-title{
+ display:flex;justify-content:space-between;
+ align-items:center;font-size:14px;font-weight:700;
+ margin-bottom:16px
+}
+.panel-title small{font-size:10px;color:#7691af;letter-spacing:1px}
+
+.field-label{
+ display:block;font-size:12px;color:#a9bdd2;margin-bottom:8px
+}
+.seed-input{
+ width:100%;padding:12px;border-radius:8px;
+ border:1px solid #3b5875;background:#0b1929;
+ color:#7dd3fc;font-size:20px;font-weight:700;
+ outline:none;font-variant-numeric:tabular-nums
+}
+.seed-input:focus{border-color:#38a5ff}
+.primary-btn,.secondary-btn{
+ width:100%;padding:11px;border-radius:8px;
+ cursor:pointer;font-size:12px;transition:.2s
+}
+.primary-btn{
+ margin-top:12px;background:#1768a7;
+ border:1px solid #338dcc;color:white
+}
+.primary-btn:hover{background:#2385ca}
+.secondary-btn{
+ margin-top:8px;background:#192e45;
+ border:1px solid #38516d;color:#d5e6f7
+}
+.secondary-btn:hover{background:#254564}
+.control{margin-top:22px}
+.control-head{
+ display:flex;justify-content:space-between;
+ font-size:12px;margin-bottom:9px
+}
+.control-head strong{color:#60a5fa}
+input[type=range]{width:100%;accent-color:#38a5ff}
+.range-hint{
+ display:flex;justify-content:space-between;
+ font-size:10px;color:#7188a2
+}
+.info-box{
+ margin-top:20px;padding:12px;background:#0c1b2b;
+ border:1px solid #293f59;border-radius:9px;
+ font-size:11px;color:#9db2c8;line-height:1.8
+}
+.info-box b{color:#7dd3fc}
+
+.compare-area{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scene-card{
+ background:#0b1827;border:1px solid #2b405a;
+ border-radius:11px;overflow:hidden;min-width:0
+}
+.scene-head{
+ display:flex;justify-content:space-between;
+ align-items:center;padding:11px 12px;
+ background:#12253a;border-bottom:1px solid #2a4058
+}
+.scene-head b{font-size:12px}
+.scene-head span{font-size:10px;color:#7dd3fc}
+.scene{
+ position:relative;height:245px;overflow:hidden;
+ background:
+ linear-gradient(180deg,#213c50 0%,#6e8c86 52%,#334b3c 53%,#1b3028 100%);
+}
+.scene:before{
+ content:"";position:absolute;left:0;right:0;top:52%;
+ height:48%;background:
+ linear-gradient(0deg,#172c26,#456147);
+}
+.scene:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,transparent 50%,#0a171b77)
+}
+.scene canvas{
+ position:absolute;inset:0;width:100%;height:100%;z-index:2
+}
+.scene-foot{
+ padding:9px 11px;color:#8da4bb;font-size:10px;
+ display:flex;justify-content:space-between
+}
+.scene-foot strong{color:#7dd3fc}
+
+.result-list{display:grid;gap:10px}
+.result-item{
+ padding:11px;background:#0c1b2b;
+ border:1px solid #293e56;border-radius:9px
+}
+.result-item span{display:block;color:#8ca3bb;font-size:10px;margin-bottom:5px}
+.result-item strong{font-size:18px;color:#e2f1ff}
+.result-item em{float:right;color:#4ade80;font-size:10px;font-style:normal}
+.status{
+ margin-top:14px;padding:12px;border-radius:9px;
+ border:1px solid #2d654d;background:#102d29;
+ color:#a8e5c3;font-size:11px;line-height:1.8
+}
+.status.warning{border-color:#8b6233;background:#302619;color:#f5d49c}
+.status b{display:block;margin-bottom:3px}
+
+.flow{
+ display:flex;align-items:center;justify-content:center;
+ flex-wrap:wrap;gap:8px;margin-top:16px;
+ padding:13px;border:1px solid #293f58;
+ background:#101e30;border-radius:11px
+}
+.flow-step{
+ padding:8px 12px;border-radius:7px;
+ background:#1b3650;border:1px solid #385a7a;
+ font-size:11px;color:#cde7ff
+}
+.flow-arrow{color:#6e9fc9;font-size:16px}
+
+.bottom-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;margin-top:15px
+}
+.knowledge{
+ padding:14px;background:#101e30;
+ border:1px solid #293e58;border-radius:10px
+}
+.knowledge b{display:block;font-size:13px;margin-bottom:7px}
+.knowledge p{font-size:11px;color:#92a8c0;line-height:1.7;margin:0}
+.knowledge em{color:#60a5fa;font-style:normal}
+
+@media(max-width:950px){
+ .seed-lab{grid-template-columns:1fr}
+ .bottom-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .compare-area{grid-template-columns:1fr}
+ .scene{height:220px}
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+ <div class="kicker">第一课时｜认识 PCG　/　21</div>
+ <h2>随机种子 Seed：让结果可复现</h2>
+ <p class="lead">
+ 固定随机种子可以帮助复现生成结果，便于调试、比较参数方案和团队协作。
+ 改变 Seed，观察同一套 PCG 规则如何生成不同的场景布局。
+ </p>
+
+ <section class="seed-lab">
+
+  <!-- 左侧：Seed控制 -->
+  <div class="panel">
+   <div class="panel-title">
+    <span>随机种子控制</span><small>SEED INPUT</small>
+   </div>
+
+   <label class="field-label" for="seedInput">Random Seed</label>
+   <input class="seed-input" id="seedInput"
+          type="number" value="1234" min="0" max="999999">
+
+   <button class="primary-btn" id="generateBtn">重新生成场景</button>
+   <button class="secondary-btn" id="randomBtn">随机更换 Seed</button>
+
+   <div class="control">
+    <div class="control-head">
+     <span>生成密度 Density</span>
+     <strong id="densityValue">65%</strong>
+    </div>
+    <input id="density" type="range" min="20" max="100" value="65">
+    <div class="range-hint"><span>稀疏</span><span>密集</span></div>
+   </div>
+
+   <div class="info-box">
+    <b>实验提示</b><br>
+    固定 Seed，调整 Density，观察生成数量变化。<br>
+    再改变 Seed，观察随机布局变化。
+   </div>
+  </div>
+
+  <!-- 中间：场景对比 -->
+  <div class="panel">
+   <div class="panel-title">
+    <span>随机布局对照</span><small>SCENE COMPARISON</small>
+   </div>
+
+   <div class="compare-area">
+    <div class="scene-card">
+     <div class="scene-head">
+      <b>场景 A</b>
+      <span id="seedA">SEED 1234</span>
+     </div>
+     <div class="scene">
+      <canvas id="canvasA"></canvas>
+     </div>
+     <div class="scene-foot">
+      <span>当前布局</span>
+      <strong id="countA">0 Objects</strong>
+     </div>
+    </div>
+
+    <div class="scene-card">
+     <div class="scene-head">
+      <b>场景 B</b>
+      <span id="seedB">SEED 1234</span>
+     </div>
+     <div class="scene">
+      <canvas id="canvasB"></canvas>
+     </div>
+     <div class="scene-foot">
+      <span>对照布局</span>
+      <strong id="countB">0 Objects</strong>
+     </div>
+    </div>
+   </div>
+
+   <div class="flow">
+    <div class="flow-step">Seed</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">随机数序列</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">点分布</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">场景生成</div>
+   </div>
+  </div>
+
+  <!-- 右侧：复现结果 -->
+  <div class="panel">
+   <div class="panel-title">
+    <span>结果分析</span><small>RESULT</small>
+   </div>
+
+   <div class="result-list">
+    <div class="result-item">
+     <span>场景 A Seed</span>
+     <strong id="resultSeedA">1234</strong>
+     <em>固定</em>
+    </div>
+    <div class="result-item">
+     <span>场景 B Seed</span>
+     <strong id="resultSeedB">1234</strong>
+     <em id="compareTag">相同</em>
+    </div>
+    <div class="result-item">
+     <span>当前生成密度</span>
+     <strong id="resultDensity">65%</strong>
+    </div>
+    <div class="result-item">
+     <span>布局对比</span>
+     <strong id="resultMatch">一致</strong>
+    </div>
+   </div>
+
+   <div class="status" id="statusBox">
+    <b id="statusTitle">✓ 结果可以复现</b>
+    <span id="statusText">
+     两个场景使用相同 Seed 和相同规则，生成布局一致。
+    </span>
+   </div>
+  </div>
+ </section>
+
+ <section class="bottom-grid">
+  <div class="knowledge">
+   <b><em>01</em> 固定种子：复现结果</b>
+   <p>使用相同 Seed 和相同生成规则，可以重复得到相同的随机布局。</p>
+  </div>
+  <div class="knowledge">
+   <b><em>02</em> 改变种子：产生变化</b>
+   <p>修改 Seed 会改变随机数序列，从而得到另一组点分布和场景布局。</p>
+  </div>
+  <div class="knowledge">
+   <b><em>03</em> 固定种子：比较参数</b>
+   <p>比较不同 Density、Spacing 等参数时固定 Seed，避免随机布局干扰判断。</p>
+  </div>
+ </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let comparisonSeed = 1234;
+let currentSeed = 1234;
+let density = 65;
+
+// 可复现的伪随机数生成器
+function createRandom(seed){
+ let state = seed >>> 0;
+ return function(){
+  state = (state + 0x6D2B79F5) >>> 0;
+  let t = state;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+ };
+}
+
+// 根据 Seed 和密度生成对象布局
+function createObjects(seed,densityValue){
+ const random = createRandom(seed);
+ const amount = Math.round(8 + densityValue * .24);
+ const objects = [];
+
+ for(let i=0;i<amount;i++){
+  objects.push({
+   x:random()*.92+.04,
+   y:random()*.42+.48,
+   scale:.55+random()*.65,
+   type:random()>.73?"rock":"tree",
+   rotation:random()*35-17
+  });
+ }
+ return objects;
+}
+
+function drawTree(ctx,x,y,size,rotation){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(rotation*Math.PI/180);
+ ctx.scale(size,size);
+
+ ctx.fillStyle="#76543a";
+ ctx.fillRect(-3,-35,6,38);
+
+ ctx.fillStyle="#357452";
+ ctx.beginPath();
+ ctx.moveTo(0,-105);
+ ctx.lineTo(-25,-53);
+ ctx.lineTo(-12,-53);
+ ctx.lineTo(-34,-19);
+ ctx.lineTo(34,-19);
+ ctx.lineTo(12,-53);
+ ctx.lineTo(25,-53);
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.fillStyle="#55956a";
+ ctx.beginPath();
+ ctx.moveTo(0,-105);
+ ctx.lineTo(-25,-53);
+ ctx.lineTo(-12,-53);
+ ctx.lineTo(0,-19);
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.restore();
+}
+
+function drawRock(ctx,x,y,size,rotation){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(rotation*Math.PI/180);
+ ctx.scale(size,size);
+
+ ctx.fillStyle="#839397";
+ ctx.beginPath();
+ ctx.moveTo(-20,0);
+ ctx.lineTo(-15,-18);
+ ctx.lineTo(-2,-28);
+ ctx.lineTo(16,-19);
+ ctx.lineTo(23,-5);
+ ctx.lineTo(16,0);
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.fillStyle="#aab8b7";
+ ctx.beginPath();
+ ctx.moveTo(-15,-18);
+ ctx.lineTo(-2,-28);
+ ctx.lineTo(6,-14);
+ ctx.lineTo(-20,0);
+ ctx.closePath();
+ ctx.fill();
+ ctx.restore();
+}
+
+function drawScene(canvas,seed,densityValue){
+ const rect = canvas.getBoundingClientRect();
+ const dpr = window.devicePixelRatio || 1;
+ canvas.width = rect.width*dpr;
+ canvas.height = rect.height*dpr;
+
+ const ctx = canvas.getContext("2d");
+ ctx.scale(dpr,dpr);
+
+ const w=rect.width;
+ const h=rect.height;
+
+ // 地面细节
+ ctx.strokeStyle="rgba(210,231,206,.12)";
+ ctx.lineWidth=1;
+ for(let i=0;i<8;i++){
+  ctx.beginPath();
+  ctx.moveTo(0,h*.55+i*22);
+  ctx.lineTo(w,h*.55+i*22);
+  ctx.stroke();
+ }
+
+ const objects=createObjects(seed,densityValue);
+
+ // 远处对象先绘制，近处对象后绘制
+ objects.sort((a,b)=>a.y-b.y);
+
+ objects.forEach(obj=>{
+  const x=obj.x*w;
+  const y=obj.y*h;
+  const size=obj.scale*(.65+obj.y*.7);
+
+  if(obj.type==="tree"){
+   drawTree(ctx,x,y,size,obj.rotation);
+  }else{
+   drawRock(ctx,x,y,size,obj.rotation);
+  }
+ });
+
+ return objects.length;
+}
+
+function render(){
+ const seedA=Number($("seedInput").value)||0;
+ const seedB=comparisonSeed;
+
+ const countA=drawScene($("canvasA"),seedA,density);
+ const countB=drawScene($("canvasB"),seedB,density);
+
+ $("seedA").textContent="SEED "+seedA;
+ $("seedB").textContent="SEED "+seedB;
+
+ $("countA").textContent=countA+" Objects";
+ $("countB").textContent=countB+" Objects";
+
+ $("resultSeedA").textContent=seedA;
+ $("resultSeedB").textContent=seedB;
+ $("resultDensity").textContent=density+"%";
+ $("densityValue").textContent=density+"%";
+
+ const sameSeed=seedA===seedB;
+ $("compareTag").textContent=sameSeed?"相同":"不同";
+ $("resultMatch").textContent=sameSeed?"一致":"不同";
+
+ const box=$("statusBox");
+ box.classList.toggle("warning",!sameSeed);
+
+ if(sameSeed){
+  $("statusTitle").textContent="✓ 结果可以复现";
+  $("statusText").textContent=
+   "两个场景使用相同 Seed 和相同规则，随机布局完全一致。";
+ }else{
+  $("statusTitle").textContent="↗ 生成了不同布局";
+  $("statusText").textContent=
+   "Seed 已改变，随机数序列发生变化，因此点分布和对象布局不同。";
+ }
+}
+
+$("generateBtn").addEventListener("click",()=>{
+ currentSeed=Number($("seedInput").value)||0;
+ comparisonSeed=currentSeed;
+ render();
+});
+
+$("randomBtn").addEventListener("click",()=>{
+ const next=Math.floor(Math.random()*999999)+1;
+ $("seedInput").value=next;
+ comparisonSeed=currentSeed;
+ currentSeed=next;
+ render();
+});
+
+$("density").addEventListener("input",()=>{
+ density=Number($("density").value);
+ render();
+});
+
+$("seedInput").addEventListener("change",()=>{
+ currentSeed=Number($("seedInput").value)||0;
+ $("seedInput").value=currentSeed;
+ render();
+});
+
+// 初始状态：相同 Seed
+comparisonSeed=1234;
+currentSeed=1234;
+
+window.addEventListener("resize",render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,756 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02｜如果要生成一片森林，你会怎么做？</title>
+
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+
+/* =========================
+   页面整体
+========================= */
+
+.slide {
+    position: relative;
+}
+
+.section {
+    margin-top: 30px;
+}
+
+.section-title {
+    margin-bottom: 17px;
+}
+
+.section-title small {
+    display: block;
+    color: #4ed9e9;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.section-title h3 {
+    margin: 0;
+    font-size: 23px;
+    color: #edf7ff;
+}
+
+.section-title p {
+    color: #a9c0d4;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 8px 0 0;
+}
+
+/* =========================
+   开场说明
+========================= */
+
+.intro {
+    margin-top: 14px;
+    color: #cbddeb;
+    font-size: 16px;
+    line-height: 1.9;
+    max-width: 1100px;
+}
+
+.intro strong {
+    color: #4ed9e9;
+}
+
+/* =========================
+   森林场景展示
+========================= */
+
+.scene-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 15px;
+}
+
+.scene-card {
+    position: relative;
+    height: 205px;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid rgba(83,211,235,.3);
+    background: #10263b;
+}
+
+.scene-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .5s ease;
+}
+
+.scene-card:hover img {
+    transform: scale(1.06);
+}
+
+.scene-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 25px 15px 13px;
+    background: linear-gradient(
+        transparent,
+        rgba(3,13,25,.92)
+    );
+}
+
+.scene-caption b {
+    display: block;
+    color: white;
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.scene-caption span {
+    color: #c1d7e7;
+    font-size: 12px;
+}
+
+/* =========================
+   五个关键因素
+========================= */
+
+.factor-grid {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 13px;
+}
+
+.factor-card {
+    overflow: hidden;
+    border-radius: 11px;
+    border: 1px solid rgba(83,180,220,.25);
+    background: rgba(16,42,64,.55);
+    transition: .3s ease;
+}
+
+.factor-card:hover {
+    transform: translateY(-4px);
+    border-color: #4ed9e9;
+    box-shadow: 0 8px 22px rgba(35,193,225,.12);
+}
+
+.factor-card img {
+    width: 100%;
+    height: 105px;
+    display: block;
+    object-fit: cover;
+}
+
+.factor-content {
+    padding: 12px;
+}
+
+.factor-number {
+    color: #4ed9e9;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.factor-content h4 {
+    margin: 6px 0;
+    color: #f0f7ff;
+    font-size: 15px;
+}
+
+.factor-content p {
+    margin: 0;
+    color: #b8cddd;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* =========================
+   PCG生成流程
+========================= */
+
+.workflow {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 22px;
+    align-items: center;
+}
+
+.workflow-item {
+    position: relative;
+    padding: 17px 10px;
+    text-align: center;
+    border: 1px solid rgba(78,217,233,.3);
+    border-radius: 10px;
+    background: rgba(16,48,70,.6);
+}
+
+.workflow-item:not(:last-child)::after {
+    content: "➜";
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translate(50%,-50%);
+    color: #4ed9e9;
+    font-size: 19px;
+    z-index: 2;
+}
+
+.workflow-item b {
+    display: block;
+    color: #4ed9e9;
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.workflow-item span {
+    display: block;
+    color: #e0edf8;
+    font-size: 13px;
+}
+
+.workflow-item small {
+    display: block;
+    color: #8eaec6;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* =========================
+   情境互动
+========================= */
+
+.task-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 15px;
+}
+
+.task-card {
+    padding: 17px;
+    border-radius: 10px;
+    border: 1px solid rgba(83,180,220,.25);
+    background: rgba(15,39,60,.65);
+}
+
+.task-card .task-num {
+    color: #4ed9e9;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.task-card h4 {
+    color: #f0f7ff;
+    margin: 8px 0;
+    font-size: 17px;
+}
+
+.task-card p {
+    margin: 0;
+    color: #b8ccdd;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.task-card strong {
+    color: #4ed9e9;
+}
+
+/* =========================
+   思考问题
+========================= */
+
+.question-box {
+    margin-top: 18px;
+    padding: 19px 22px;
+    border-left: 3px solid #4ed9e9;
+    border-radius: 9px;
+    background: linear-gradient(
+        100deg,
+        rgba(21,68,91,.4),
+        rgba(10,30,49,.55)
+    );
+}
+
+.question-box small {
+    color: #4ed9e9;
+    letter-spacing: 2px;
+    font-size: 11px;
+}
+
+.question-box h4 {
+    color: #f0f7ff;
+    margin: 9px 0;
+    font-size: 19px;
+}
+
+.question-box p {
+    color: #bfd3e3;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* =========================
+   知识总结
+========================= */
+
+.summary {
+    margin-top: 25px;
+    padding: 19px 22px;
+    border: 1px solid rgba(78,217,233,.32);
+    border-radius: 12px;
+    background: rgba(15,49,68,.55);
+}
+
+.summary h3 {
+    color: #4ed9e9;
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+}
+
+.summary-item {
+    padding: 12px;
+    text-align: center;
+    border-radius: 8px;
+    background: rgba(6,23,39,.55);
+}
+
+.summary-item b {
+    display: block;
+    color: #f0f7ff;
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.summary-item span {
+    color: #a9c7db;
+    font-size: 12px;
+}
+
+.summary-foot {
+    margin: 14px 0 0;
+    color: #d1e4f1;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.summary-foot strong {
+    color: #4ed9e9;
+}
+
+/* =========================
+   响应式布局
+========================= */
+
+@media(max-width:1000px) {
+    .factor-grid {
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    .scene-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .scene-card:first-child {
+        grid-column: span 2;
+    }
+}
+
+@media(max-width:700px) {
+    .factor-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .workflow {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .workflow-item:not(:last-child)::after {
+        content: "↓";
+        right: 50%;
+        top: auto;
+        bottom: -19px;
+        transform: translateX(50%);
+    }
+
+    .task-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .scene-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .scene-card:first-child {
+        grid-column: auto;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="slide">
+
+    <!-- =========================
+         页面标题
+    ========================= -->
+
+    <div class="kicker">
+        课程导入　/　02
+    </div>
+
+    <h2>
+        如果要生成一片森林，你会怎么做？
+    </h2>
+
+    <p class="lead">
+        森林包含树木、灌木、草地、岩石和倒木。
+        逐个摆放耗时，修改困难。
+        <strong>PCG 把设计意图转化为可执行规则。</strong>
+    </p>
+
+
+    <!-- =========================
+         01 森林场景展示
+    ========================= -->
+
+    <section class="section">
+
+        <div class="section-title">
+            <small>01 / FOREST ENVIRONMENT</small>
+            <h3>一片森林是怎样构成的？</h3>
+            <p>
+                不同类型的自然元素共同构成森林环境，
+                它们并不是简单、均匀地分布在地面上。
+            </p>
+        </div>
+
+        <div class="scene-grid">
+
+            <div class="scene-card">
+                <img
+                    src="../assets/images/forest-environment.png"
+                    alt="森林整体环境"
+                >
+                <div class="scene-caption">
+                    <b>森林整体环境</b>
+                    <span>树木、灌木与地形共同构成空间</span>
+                </div>
+            </div>
+
+            <div class="scene-card">
+                <img
+                    src="../assets/images/forest-floor.png"
+                    alt="森林地表"
+                >
+                <div class="scene-caption">
+                    <b>森林地表</b>
+                    <span>草地、岩石与倒木</span>
+                </div>
+            </div>
+
+            <div class="scene-card">
+                <img
+                    src="../assets/images/forest-vegetation.png"
+                    alt="森林植被"
+                >
+                <div class="scene-caption">
+                    <b>植被层次</b>
+                    <span>乔木、灌木与草本植物</span>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         02 五个关键因素
+    ========================= -->
+
+    <section class="section">
+
+        <div class="section-title">
+            <small>02 / GENERATION FACTORS</small>
+            <h3>森林生成需要考虑哪些因素？</h3>
+            <p>
+                如果希望森林看起来真实自然，
+                就需要对生成区域、位置和分布方式进行控制。
+            </p>
+        </div>
+
+        <div class="factor-grid">
+
+            <div class="factor-card">
+                <img
+                    src="../assets/images/分布密度.png"
+                    alt="植被密度"
+                >
+                <div class="factor-content">
+                    <div class="factor-number">01 / DENSITY</div>
+                    <h4>分布密度</h4>
+                    <p>
+                        树木是稀疏分布，
+                        还是密集生长？
+                    </p>
+                </div>
+            </div>
+
+            <div class="factor-card">
+                <img
+                    src="../assets/images/地形条件.png"
+                    alt="地形条件"
+                >
+                <div class="factor-content">
+                    <div class="factor-number">02 / TERRAIN</div>
+                    <h4>地形条件</h4>
+                    <p>
+                        山坡、平地和陡坡
+                        是否适合生成树木？
+                    </p>
+                </div>
+            </div>
+
+            <div class="factor-card">
+                <img
+                    src="../assets/images/植被类型.png"
+                    alt="植被种类"
+                >
+                <div class="factor-content">
+                    <div class="factor-number">03 / VEGETATION</div>
+                    <h4>植被类型</h4>
+                    <p>
+                        不同区域应该生成
+                        什么种类的植物？
+                    </p>
+                </div>
+            </div>
+
+            <div class="factor-card">
+                <img
+                    src="../assets/images/空间约束.png"
+                    alt="空间约束"
+                >
+                <div class="factor-content">
+                    <div class="factor-number">04 / CONSTRAINT</div>
+                    <h4>空间约束</h4>
+                    <p>
+                        如何避免树木生成在
+                        道路和河流区域？
+                    </p>
+                </div>
+            </div>
+
+            <div class="factor-card">
+                <img
+                    src="../assets/images/随机变化.png"
+                    alt="随机变化"
+                >
+                <div class="factor-content">
+                    <div class="factor-number">05 / RANDOMNESS</div>
+                    <h4>随机变化</h4>
+                    <p>
+                        如何避免树木排列过于整齐，
+                        让场景更加自然？
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         03 PCG生成逻辑
+    ========================= -->
+
+    <section class="section">
+
+        <div class="section-title">
+            <small>03 / PCG WORKFLOW</small>
+            <h3>从场景需求到自动生成</h3>
+            <p>
+                PCG 将设计要求转化为一系列可执行的生成步骤。
+            </p>
+        </div>
+
+        <div class="workflow">
+
+            <div class="workflow-item">
+                <b>01 / INPUT</b>
+                <span>输入环境数据</span>
+                <small>地形与生成区域</small>
+            </div>
+
+            <div class="workflow-item">
+                <b>02 / SAMPLE</b>
+                <span>采样候选位置</span>
+                <small>产生生成点</small>
+            </div>
+
+            <div class="workflow-item">
+                <b>03 / FILTER</b>
+                <span>筛选生成条件</span>
+                <small>密度、坡度、区域</small>
+            </div>
+
+            <div class="workflow-item">
+                <b>04 / SPAWN</b>
+                <span>实例化资产</span>
+                <small>树木、草地、岩石</small>
+            </div>
+
+            <div class="workflow-item">
+                <b>05 / OUTPUT</b>
+                <span>生成森林场景</span>
+                <small>形成三维环境</small>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         04 课堂情境互动
+    ========================= -->
+
+    <section class="section">
+
+        <div class="section-title">
+            <small>04 / THINK & DESIGN</small>
+            <h3>如果是你，会怎样设计森林？</h3>
+            <p>
+                同一片森林中的不同区域，
+                是否应该采用完全相同的生成规则？
+            </p>
+        </div>
+
+        <div class="task-grid">
+
+            <div class="task-card">
+                <div class="task-num">SCENE A</div>
+                <h4>森林中心</h4>
+                <p>
+                    设计要求：树木相对密集，
+                    植被层次丰富。
+
+                    <br><br>
+                    思考：应该怎样控制
+                    <strong>生成密度</strong>？
+                </p>
+            </div>
+
+            <div class="task-card">
+                <div class="task-num">SCENE B</div>
+                <h4>森林边缘</h4>
+                <p>
+                    设计要求：树木相对稀疏，
+                    分布具有自然过渡。
+
+                    <br><br>
+                    思考：应该怎样调整
+                    <strong>分布范围</strong>？
+                </p>
+            </div>
+
+            <div class="task-card">
+                <div class="task-num">SCENE C</div>
+                <h4>道路两侧</h4>
+                <p>
+                    设计要求：道路保持畅通，
+                    避免树木遮挡道路。
+
+                    <br><br>
+                    思考：应该怎样设置
+                    <strong>空间约束</strong>？
+                </p>
+            </div>
+
+        </div>
+
+        <div class="question-box">
+
+            <small>THINK ABOUT IT / 思考问题</small>
+
+            <h4>
+                如果只使用随机分布，能否生成一片真实的森林？
+            </h4>
+
+            <p>
+                随机只是生成方式之一。
+                真正自然的森林，还需要结合地形、密度、
+                植被类型和空间约束等规则进行控制。
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         05 本页知识总结
+    ========================= -->
+
+    <section class="summary">
+
+        <h3>
+            本页总结 / FROM SCENE TO RULES
+        </h3>
+
+        <div class="summary-grid">
+
+            <div class="summary-item">
+                <b>空间</b>
+                <span>在哪里生成？</span>
+            </div>
+
+            <div class="summary-item">
+                <b>规则</b>
+                <span>满足什么条件？</span>
+            </div>
+
+            <div class="summary-item">
+                <b>随机</b>
+                <span>如何自然变化？</span>
+            </div>
+
+        </div>
+
+        <p class="summary-foot">
+            <strong>核心观点：</strong>
+            PCG 的关键不在于自动摆放模型，
+            而在于建立一套能够描述和控制场景生成过程的规则。
+        </p>
+
+    </section>
+
+</main>
+
+<script src="../js/slide-02.js"></script>
+
+</body>
+</html>

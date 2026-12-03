@@ -1,0 +1,476 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>26｜从基础节点到场景方案</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+*{box-sizing:border-box}
+
+.scene-page{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.lead{
+  margin-bottom:0;
+}
+
+/* 主体区域 */
+.scene-layout{
+  display:grid;
+  grid-template-columns:1.35fr .85fr;
+  gap:16px;
+}
+
+/* UE5场景图片 */
+.visual-panel{
+  position:relative;
+  min-width:0;
+  height:320px;
+  overflow:hidden;
+  border-radius:12px;
+  border:1px solid rgba(120,160,200,.25);
+  background:#111c29;
+}
+
+.visual-panel img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:opacity .25s ease;
+}
+
+.visual-panel::after{
+  content:"";
+  position:absolute;
+  inset:45% 0 0;
+  background:linear-gradient(transparent,rgba(5,12,21,.85));
+  pointer-events:none;
+}
+
+.image-label{
+  position:absolute;
+  z-index:2;
+  top:12px;
+  left:12px;
+  padding:6px 10px;
+  font-size:11px;
+  letter-spacing:1px;
+  color:#dceeff;
+  background:rgba(8,19,32,.78);
+  border:1px solid rgba(160,195,225,.28);
+  border-radius:5px;
+}
+
+.image-caption{
+  position:absolute;
+  z-index:2;
+  left:16px;
+  right:16px;
+  bottom:14px;
+  color:white;
+}
+
+.image-caption strong{
+  display:block;
+  font-size:18px;
+  margin-bottom:5px;
+}
+
+.image-caption span{
+  display:block;
+  color:#c4d3e2;
+  font-size:12px;
+  line-height:1.6;
+}
+
+/* 右侧场景选择 */
+.scene-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.scene-btn{
+  width:100%;
+  display:grid;
+  grid-template-columns:92px 1fr;
+  gap:12px;
+  align-items:center;
+  padding:9px;
+  text-align:left;
+  color:inherit;
+  background:rgba(28,45,64,.6);
+  border:1px solid rgba(125,160,195,.22);
+  border-radius:10px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.scene-btn:hover{
+  border-color:#69aee7;
+  background:rgba(40,75,105,.55);
+}
+
+.scene-btn.active{
+  border-color:#63b6f4;
+  background:rgba(39,91,132,.3);
+  box-shadow:inset 3px 0 #63b6f4;
+}
+
+.scene-btn img{
+  width:92px;
+  height:67px;
+  object-fit:cover;
+  border-radius:6px;
+}
+
+.scene-btn b{
+  display:block;
+  color:#e5f1fc;
+  font-size:13px;
+  margin-bottom:6px;
+}
+
+.scene-btn small{
+  display:block;
+  color:#9fb3c9;
+  font-size:11px;
+  line-height:1.5;
+}
+
+.scene-number{
+  display:inline-block;
+  color:#72bdf5;
+  font-size:10px;
+  margin-bottom:4px;
+  letter-spacing:1px;
+}
+
+/* 流程区域 */
+.workflow-panel{
+  padding:14px 16px;
+  border-radius:11px;
+  border:1px solid rgba(120,160,200,.22);
+  background:rgba(20,36,53,.72);
+}
+
+.workflow-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:13px;
+}
+
+.workflow-header h3{
+  margin:0;
+  font-size:15px;
+  color:#e3effc;
+}
+
+.workflow-tag{
+  color:#7fc4ff;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+.workflow{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+
+.workflow-step{
+  padding:8px 11px;
+  color:#d3e4f5;
+  font-size:12px;
+  border:1px solid rgba(112,165,210,.3);
+  background:rgba(45,75,103,.45);
+  border-radius:6px;
+  white-space:nowrap;
+}
+
+.workflow-step:first-child{
+  color:#8dccff;
+  border-color:rgba(92,177,242,.6);
+  background:rgba(52,126,180,.2);
+}
+
+.workflow-arrow{
+  color:#679cc8;
+  font-size:13px;
+}
+
+.workflow-desc{
+  color:#a9bbce;
+  font-size:12px;
+  line-height:1.7;
+  margin:11px 0 0;
+}
+
+/* 底部知识卡片 */
+.bottom-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.bottom-card{
+  padding:11px 13px;
+  border-radius:9px;
+  border:1px solid rgba(120,160,200,.18);
+  background:rgba(30,49,69,.52);
+}
+
+.bottom-card b{
+  display:block;
+  color:#d7eaff;
+  font-size:13px;
+  margin-bottom:5px;
+}
+
+.bottom-card p{
+  margin:0;
+  color:#a8bbce;
+  font-size:11px;
+  line-height:1.6;
+}
+
+.bottom-card em{
+  color:#77bdf3;
+  font-style:normal;
+}
+
+@media(max-width:760px){
+  .scene-layout{
+    grid-template-columns:1fr;
+  }
+  .visual-panel{
+    height:250px;
+  }
+  .scene-list{
+    display:grid;
+    grid-template-columns:1fr;
+  }
+  .bottom-grid{
+    grid-template-columns:1fr;
+  }
+  .workflow{
+    gap:5px;
+  }
+  .workflow-step{
+    padding:7px 8px;
+    font-size:11px;
+  }
+}
+</style>
+</head>
+
+<body>
+<main class="slide scene-page">
+
+  <div class="kicker">第二课时｜构建场景　/　26</div>
+
+  <h2>从基础节点到场景方案</h2>
+
+  <p class="lead">
+    第二课时围绕具体场景，思考如何组合节点解决实际问题。
+    不同对象需要不同的数据输入、生成规则与空间约束。
+  </p>
+
+  <!-- 场景图片与方案选择 -->
+  <section class="scene-layout">
+
+    <div class="visual-panel">
+      <span class="image-label">UNREAL ENGINE 5 / PCG SCENE</span>
+
+      <img
+        id="mainImage"
+        src="https://media.fab.com/image_previews/gallery_images/c1ea5ebf-f076-4409-84ca-a1fef9feb314/bdcd803e-b2ef-4d7e-851e-1446a71a33f3.jpg"
+        alt="UE5程序化森林场景"
+      >
+
+      <div class="image-caption">
+        <strong id="imageTitle">森林生成｜植被层级与地形适配</strong>
+        <span id="imageDesc">
+          根据地形坡度、海拔和植被类型，构建具有自然层次的森林环境。
+        </span>
+      </div>
+    </div>
+
+    <div class="scene-list">
+
+      <button class="scene-btn active" data-scene="forest">
+        <img
+          src="https://media.fab.com/image_previews/gallery_images/c1ea5ebf-f076-4409-84ca-a1fef9feb314/bdcd803e-b2ef-4d7e-851e-1446a71a33f3.jpg"
+          alt="UE5森林环境"
+        >
+        <span>
+          <span class="scene-number">01 / FOREST</span>
+          <b>森林生成</b>
+          <small>坡度、海拔、树种与植被层级</small>
+        </span>
+      </button>
+
+      <button class="scene-btn" data-scene="rock">
+        <img
+          src="https://cdn.80.lv/api/upload/content/8c/images/5d2883013cf8b/widen_920x0.jpg"
+          alt="UE5岩石与巨石场景"
+        >
+        <span>
+          <span class="scene-number">02 / ROCK</span>
+          <b>岩石生成</b>
+          <small>法线、尺寸、聚集与最小间距</small>
+        </span>
+      </button>
+
+      <button class="scene-btn" data-scene="road">
+        <img
+          src="https://p.turbosquid.com/ts-thumb/Sd/J9FzuG/MO/ava/jpg/1682109416/1920x1080/fit_q87/fb9b14972db2f8df7c62be787053ec3014a113e9/ava.jpg"
+          alt="UE5森林道路场景"
+        >
+        <span>
+          <span class="scene-number">03 / ROAD</span>
+          <b>道路生成</b>
+          <small>样条线、距离、视线与植被避让</small>
+        </span>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- 对应节点组合 -->
+  <section class="workflow-panel">
+
+    <div class="workflow-header">
+      <h3 id="workflowTitle">森林生成：节点组合方案</h3>
+      <span class="workflow-tag">PCG WORKFLOW</span>
+    </div>
+
+    <div class="workflow" id="workflow">
+      <span class="workflow-step">地形输入</span>
+      <span class="workflow-arrow">→</span>
+      <span class="workflow-step">坡度过滤</span>
+      <span class="workflow-arrow">→</span>
+      <span class="workflow-step">海拔筛选</span>
+      <span class="workflow-arrow">→</span>
+      <span class="workflow-step">树种分类</span>
+      <span class="workflow-arrow">→</span>
+      <span class="workflow-step">植被生成</span>
+    </div>
+
+    <p class="workflow-desc" id="workflowDesc">
+      读取地形数据，根据坡度和海拔筛选适合的位置，再按照树种和密度规则生成不同层级的植被。
+    </p>
+
+  </section>
+
+  <!-- 底部知识归纳 -->
+  <section class="bottom-grid">
+
+    <div class="bottom-card">
+      <b>核心内容｜森林</b>
+      <p>根据<em>坡度与海拔</em>划分生成区域，利用树种和密度形成植被层次。</p>
+    </div>
+
+    <div class="bottom-card">
+      <b>规则要点｜岩石</b>
+      <p>通过<em>法线对齐、尺寸随机</em>与间距约束，控制岩石形态和聚集效果。</p>
+    </div>
+
+    <div class="bottom-card">
+      <b>场景应用｜道路</b>
+      <p>以<em>Spline 样条线</em>为基础，计算距离并控制道路周边植被分布。</p>
+    </div>
+
+  </section>
+
+</main>
+
+<script>
+const sceneData = {
+  forest:{
+    image:"https://media.fab.com/image_previews/gallery_images/c1ea5ebf-f076-4409-84ca-a1fef9feb314/bdcd803e-b2ef-4d7e-851e-1446a71a33f3.jpg",
+    title:"森林生成｜植被层级与地形适配",
+    desc:"根据地形坡度、海拔和植被类型，构建具有自然层次的森林环境。",
+    workflowTitle:"森林生成：节点组合方案",
+    steps:["地形输入","坡度过滤","海拔筛选","树种分类","植被生成"],
+    workflowDesc:"读取地形数据，根据坡度和海拔筛选适合的位置，再按照树种和密度规则生成不同层级的植被。"
+  },
+
+  rock:{
+    image:"https://cdn.80.lv/api/upload/content/8c/images/5d2883013cf8b/widen_920x0.jpg",
+    title:"岩石生成｜形态变化与自然聚集",
+    desc:"利用地面法线、随机变换和空间约束，让岩石自然分布在地形表面。",
+    workflowTitle:"岩石生成：节点组合方案",
+    steps:["地面采样","法线对齐","尺寸随机","聚集控制","间距过滤"],
+    workflowDesc:"获取地面采样点，根据法线调整岩石方向，通过尺寸随机和最小间距控制，避免岩石分布过于均匀。"
+  },
+
+  road:{
+    image:"https://p.turbosquid.com/ts-thumb/Sd/J9FzuG/MO/ava/jpg/1682109416/1920x1080/fit_q87/fb9b14972db2f8df7c62be787053ec3014a113e9/ava.jpg",
+    title:"道路生成｜样条线与空间约束",
+    desc:"利用样条线确定道路走向，并控制道路两侧植被的分布范围。",
+    workflowTitle:"道路生成：节点组合方案",
+    steps:["样条线输入","距离计算","区域过滤","植被避让","场景生成"],
+    workflowDesc:"以样条线确定道路路径，计算采样点到道路的距离，建立道路边界和避让区域，再生成道路周边环境。"
+  }
+};
+
+const mainImage=document.getElementById("mainImage");
+
+function changeScene(name){
+  const data=sceneData[name];
+
+  mainImage.style.opacity="0";
+
+  setTimeout(()=>{
+    mainImage.src=data.image;
+    mainImage.alt=data.title;
+    mainImage.style.opacity="1";
+  },150);
+
+  document.getElementById("imageTitle").textContent=data.title;
+  document.getElementById("imageDesc").textContent=data.desc;
+  document.getElementById("workflowTitle").textContent=data.workflowTitle;
+  document.getElementById("workflowDesc").textContent=data.workflowDesc;
+
+  const workflow=document.getElementById("workflow");
+  workflow.innerHTML="";
+
+  data.steps.forEach((step,index)=>{
+    const node=document.createElement("span");
+    node.className="workflow-step";
+    node.textContent=step;
+    workflow.appendChild(node);
+
+    if(index!==data.steps.length-1){
+      const arrow=document.createElement("span");
+      arrow.className="workflow-arrow";
+      arrow.textContent="→";
+      workflow.appendChild(arrow);
+    }
+  });
+
+  document.querySelectorAll(".scene-btn").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.scene===name);
+  });
+}
+
+document.querySelectorAll(".scene-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    changeScene(btn.dataset.scene);
+  });
+});
+</script>
+
+</body>
+</html>

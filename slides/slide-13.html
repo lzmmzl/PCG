@@ -1,0 +1,457 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13｜PCG Graph：用节点描述规则</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+    .section {
+        margin-top: 30px;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        font-size: 21px;
+    }
+
+    .section-title::before {
+        content: "";
+        width: 4px;
+        height: 21px;
+        border-radius: 4px;
+        background: #58baff;
+    }
+
+    .section-desc {
+        margin: 0 0 16px;
+        color: #b9c9d9;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .visual-card {
+        padding: 17px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(120,170,220,.2);
+        border-radius: 12px;
+        background: rgba(20,42,68,.3);
+    }
+
+    .visual-card h3 {
+        margin: 0 0 9px;
+        font-size: 17px;
+    }
+
+    .visual-card p {
+        margin: 0 0 12px;
+        color: #b9c9d9;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .visual-card figure {
+        margin: 0;
+    }
+
+    .visual-card img {
+        display: block;
+        width: 100%;
+        max-height: 390px;
+        object-fit: contain;
+        border: 1px solid rgba(130,180,220,.2);
+        border-radius: 8px;
+        background: #101b29;
+    }
+
+    .visual-card figcaption {
+        margin-top: 8px;
+        color: #8fa9c0;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .node-grid {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .node-item {
+        padding: 15px;
+        border: 1px solid rgba(100,175,230,.23);
+        border-radius: 9px;
+        background: rgba(40,90,135,.16);
+    }
+
+    .node-item b {
+        display: block;
+        margin-bottom: 7px;
+        color: #70caff;
+        font-size: 15px;
+    }
+
+    .node-item span {
+        color: #b9c9d9;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .flow-panel {
+        padding: 20px;
+        margin-top: 20px;
+        border: 1px solid rgba(100,180,240,.23);
+        border-radius: 12px;
+        background: rgba(25,55,85,.25);
+    }
+
+    .flow-panel h3 {
+        margin: 0 0 16px;
+        font-size: 18px;
+    }
+
+    .flow-list {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .flow-node {
+        min-width: 145px;
+        padding: 13px 12px;
+        text-align: center;
+        border: 1px solid rgba(90,180,240,.32);
+        border-radius: 8px;
+        background: rgba(50,110,160,.18);
+    }
+
+    .flow-node b {
+        display: block;
+        color: #75ceff;
+        font-size: 14px;
+    }
+
+    .flow-node span {
+        display: block;
+        margin-top: 5px;
+        color: #a9bfd2;
+        font-size: 12px;
+    }
+
+    .flow-arrow {
+        color: #64bfff;
+        font-size: 20px;
+    }
+
+    .summary-panel {
+        margin-top: 22px;
+        padding: 18px 20px;
+        border-left: 3px solid #59baff;
+        border-radius: 8px;
+        background: rgba(45,105,155,.13);
+    }
+
+    .summary-panel b {
+        display: block;
+        margin-bottom: 9px;
+        font-size: 16px;
+    }
+
+    .summary-panel p {
+        margin: 0;
+        color: #b9c9d9;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    @media(max-width:800px) {
+        .node-grid {
+            grid-template-columns: repeat(2,1fr);
+        }
+
+        .flow-list {
+            flex-direction: column;
+        }
+
+        .flow-arrow {
+            transform: rotate(90deg);
+        }
+    }
+
+    @media(max-width:500px) {
+        .node-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+    <div class="kicker">第一课时｜认识 PCG　/　13</div>
+
+    <h2>PCG Graph：用节点描述规则</h2>
+
+    <p class="lead">
+        PCG Graph 是由节点和连线组成的数据处理图。
+        节点执行具体操作，连线传递数据。
+    </p>
+
+    <!-- 核心概念 -->
+    <div class="cards">
+        <div class="card">
+            <b>核心内容</b>
+            <p>节点完成采样、过滤或变换</p>
+        </div>
+
+        <div class="card">
+            <b>规则要点</b>
+            <p>连线表示数据流向，决定处理顺序</p>
+        </div>
+
+        <div class="card">
+            <b>课堂提示</b>
+            <p>调试时观察节点前后数据变化</p>
+        </div>
+    </div>
+
+    <!-- 第一部分 -->
+    <section class="section">
+
+        <h3 class="section-title">01｜认识 PCG Graph 编辑器</h3>
+
+        <p class="section-desc">
+            打开 PCG Graph，可以看到由多个节点和连线组成的编辑区域。
+            每个节点承担不同的数据处理任务，节点之间通过连线建立数据传递关系。
+        </p>
+
+        <div class="visual-card">
+            <h3>UE5 PCG Graph 编辑界面</h3>
+            <p>
+                在 Graph 编辑器中，可以创建节点、连接节点，
+                并在 Details 面板中调整选中节点的参数。
+            </p>
+
+            <figure>
+                <img src="../images/pcg-graph-editor.png"
+                     alt="UE5 PCG Graph 完整编辑器界面">
+                <figcaption>
+                    图 1｜UE5 PCG Graph 编辑器。
+                    建议在截图中标注：① Graph 工作区；② 节点；
+                    ③ 数据连线；④ Details 参数面板。
+                </figcaption>
+            </figure>
+        </div>
+
+        <div class="node-grid">
+            <div class="node-item">
+                <b>Graph 工作区</b>
+                <span>放置节点、组织处理逻辑，构建完整生成规则。</span>
+            </div>
+
+            <div class="node-item">
+                <b>Node 节点</b>
+                <span>执行采样、过滤、变换和生成等具体操作。</span>
+            </div>
+
+            <div class="node-item">
+                <b>Connection 连线</b>
+                <span>连接节点输入与输出，传递处理数据。</span>
+            </div>
+
+            <div class="node-item">
+                <b>Details 面板</b>
+                <span>查看和调整当前选中节点的属性与参数。</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- 第二部分 -->
+    <section class="section">
+
+        <h3 class="section-title">02｜认识常见 PCG 节点</h3>
+
+        <p class="section-desc">
+            不同节点承担不同任务。通过组合节点，
+            可以将复杂的场景生成过程拆解成多个连续的数据处理步骤。
+        </p>
+
+        <div class="visual-card">
+            <h3>节点组合示例：生成一片森林</h3>
+            <p>
+                从地形表面采样产生候选点，再进行筛选和位置变换，
+                最后将点转换为树木等场景对象。
+            </p>
+
+            <figure>
+                <img src="../assets/images/13-2.png"
+                     alt="UE5 PCG 常见节点连接示例">
+                <figcaption>
+                    图 2｜PCG Graph 节点连接示例。
+                    建议截取包含 Surface Sampler、Density Filter、
+                    Transform Points 和 Static Mesh Spawner 的实际 UE5 界面。
+                </figcaption>
+            </figure>
+        </div>
+
+        <div class="node-grid">
+            <div class="node-item">
+                <b>Surface Sampler</b>
+                <span>采样节点：从地形表面产生候选点。</span>
+            </div>
+
+            <div class="node-item">
+                <b>Density Filter</b>
+                <span>过滤节点：根据密度条件筛选候选点。</span>
+            </div>
+
+            <div class="node-item">
+                <b>Transform Points</b>
+                <span>变换节点：调整点的位置、旋转和缩放。</span>
+            </div>
+
+            <div class="node-item">
+                <b>Static Mesh Spawner</b>
+                <span>生成节点：根据点数据生成静态网格体。</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- 第三部分 -->
+    <section class="section">
+
+        <h3 class="section-title">03｜连线决定数据流向</h3>
+
+        <p class="section-desc">
+            节点并不是独立工作的。上游节点的输出会传递给下游节点，
+            下游节点再根据自身规则继续处理数据。
+        </p>
+
+        <div class="visual-card">
+            <h3>一条 Graph 的数据处理过程</h3>
+
+            <figure>
+                <img src="../assets/images/13-3.png"
+                     alt="UE5 PCG Graph 数据流向截图">
+                <figcaption>
+                    图 3｜从采样到生成的节点数据流。
+                    可以结合实际 Graph 截图观察节点之间的连线方向。
+                </figcaption>
+            </figure>
+        </div>
+
+        <div class="flow-panel">
+            <h3>森林生成的基本节点流程</h3>
+
+            <div class="flow-list">
+
+                <div class="flow-node">
+                    <b>Surface Sampler</b>
+                    <span>产生候选点</span>
+                </div>
+
+                <span class="flow-arrow">→</span>
+
+                <div class="flow-node">
+                    <b>Density Filter</b>
+                    <span>筛选候选点</span>
+                </div>
+
+                <span class="flow-arrow">→</span>
+
+                <div class="flow-node">
+                    <b>Transform Points</b>
+                    <span>调整点属性</span>
+                </div>
+
+                <span class="flow-arrow">→</span>
+
+                <div class="flow-node">
+                    <b>Static Mesh Spawner</b>
+                    <span>生成树木模型</span>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- 第四部分 -->
+    <section class="section">
+
+        <h3 class="section-title">04｜节点调试：观察数据变化</h3>
+
+        <p class="section-desc">
+            当生成结果不符合预期时，可以选中 Graph 中的节点，
+            查看节点的调试显示和输出数据，逐步定位问题。
+        </p>
+
+        <div class="visual-card">
+            <h3>观察节点的采样结果</h3>
+            <p>
+                通过节点调试显示，可以在关卡视口中观察采样点的分布，
+                判断采样区域和候选点是否符合预期。
+            </p>
+
+            <figure>
+                <img src="../assets/images/13-4.png"
+                     alt="UE5 PCG Surface Sampler 节点调试截图">
+                <figcaption>
+                    图 4｜Surface Sampler 节点调试示例。
+                    重点观察地形表面产生的候选点。
+                </figcaption>
+            </figure>
+        </div>
+
+        <div class="visual-card">
+            <h3>检查节点处理结果</h3>
+            <p>
+                对比处理前后的点数据，观察过滤、位置、旋转和缩放等属性变化，
+                判断节点是否按照预期工作。
+            </p>
+
+            <figure>
+                <img src="../images/pcg-debug-transform.png"
+                     alt="UE5 PCG Transform Points 节点调试截图">
+                <figcaption>
+                    图 5｜Transform Points 节点调试示例。
+                    观察经过变换后的点位置与姿态。
+                </figcaption>
+            </figure>
+        </div>
+
+    </section>
+
+    <!-- 页面总结 -->
+    <section class="summary-panel">
+        <b>本页总结｜理解 PCG Graph 的三个关键词</b>
+        <p>
+            节点负责执行操作，连线负责传递数据，调试负责观察处理结果。
+            将多个节点按照数据流向连接起来，就能构建完整的程序化生成规则。
+        </p>
+    </section>
+
+    <section class="summary-panel">
+        <b>课堂思考</b>
+        <p>
+            如果想让森林中的树木大小不同、方向随机，
+            应该在 PCG Graph 中增加哪些处理规则？
+        </p>
+    </section>
+
+</main>
+
+<script src="../js/slide-13.js"></script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20｜静态网格体生成</title>
+<link rel="stylesheet" href="../css/common.css">
+<style>
+*{box-sizing:border-box}
+body{background:#08111f;color:#eaf2fc}
+.slide{max-width:1440px;margin:auto}
+.lead{max-width:900px;color:#9dafc4}
+.spawn-lab{
+ display:grid;
+ grid-template-columns:250px minmax(360px,1fr) 255px;
+ gap:15px;margin-top:22px
+}
+.panel{
+ background:linear-gradient(145deg,#14243a,#101b2c);
+ border:1px solid #263b55;border-radius:14px;padding:17px;min-width:0
+}
+.panel-title{
+ display:flex;justify-content:space-between;align-items:center;
+ font-size:14px;font-weight:700;margin-bottom:16px
+}
+.panel-title small{font-size:10px;color:#7691af;letter-spacing:1px}
+.asset-list{display:grid;gap:9px}
+.asset-choice{
+ display:flex;align-items:center;gap:11px;padding:10px;
+ border:1px solid #2b405a;border-radius:10px;
+ background:#0d1a2a;color:#d9e7f6;cursor:pointer;
+ transition:.2s;text-align:left;width:100%
+}
+.asset-choice:hover,.asset-choice.active{
+ border-color:#60a5fa;background:#17304a
+}
+.asset-thumb{
+ width:53px;height:53px;flex-shrink:0;border-radius:8px;
+ display:grid;place-items:center;overflow:hidden;background:#1d3549
+}
+.asset-thumb img{width:100%;height:100%;object-fit:cover}
+.asset-choice b{display:block;font-size:12px}
+.asset-choice small{font-size:10px;color:#8da5bd}
+.control{margin-top:20px}
+.control-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:9px}
+.control-head strong{color:#60a5fa}
+input[type=range]{width:100%;accent-color:#38a5ff}
+.range-hint{display:flex;justify-content:space-between;font-size:10px;color:#7188a2}
+.toggle-line{
+ display:flex;align-items:center;justify-content:space-between;
+ margin-top:17px;padding:11px;background:#0d1b2b;
+ border:1px solid #263d55;border-radius:9px;font-size:11px
+}
+.switch{position:relative;width:38px;height:21px}
+.switch input{opacity:0;width:0;height:0}
+.switch span{
+ position:absolute;inset:0;border-radius:20px;background:#41536a;
+ cursor:pointer;transition:.2s
+}
+.switch span:before{
+ content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;
+ background:white;border-radius:50%;transition:.2s
+}
+.switch input:checked+span{background:#1688d5}
+.switch input:checked+span:before{transform:translateX(17px)}
+.scene{
+ position:relative;min-height:405px;overflow:hidden;border-radius:11px;
+ border:1px solid #344c64;
+ background:
+ linear-gradient(180deg,rgba(8,18,30,.05),rgba(8,18,30,.6)),
+ url("https://images.unsplash.com/photo-1448375240586-882707db888b?w=1400&q=85") center/cover
+}
+.scene:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(0deg,rgba(9,23,29,.65),transparent 55%)
+}
+.scene-head{
+ position:absolute;z-index:3;left:14px;top:13px;
+ font-size:10px;letter-spacing:1.5px;color:#e4f0fc
+}
+.scene-status{
+ position:absolute;z-index:3;right:13px;top:12px;
+ padding:6px 9px;border-radius:20px;
+ background:#0d2133dc;border:1px solid #6b8ca9;
+ color:#a9d8ff;font-size:10px
+}
+.ground{
+ position:absolute;bottom:0;left:0;right:0;height:25%;
+ background:linear-gradient(180deg,#3d5945,#172d2b);
+ clip-path:polygon(0 15%,100% 0,100% 100%,0 100%)
+}
+.mesh-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+.mesh{
+ position:absolute;transform:translate(-50%,-100%);
+ transform-origin:50% 100%;
+ transition:opacity .2s,transform .2s;
+ filter:drop-shadow(0 5px 5px #07100b88)
+}
+.mesh svg{display:block;width:100%;height:100%;overflow:visible}
+.mesh.tree{width:56px;height:105px}
+.mesh.rock{width:45px;height:30px}
+.mesh.grass{width:36px;height:30px}
+.scene-bottom{
+ position:absolute;z-index:4;left:14px;bottom:12px;
+ font-size:10px;color:#e3edf5
+}
+.scene-bottom b{color:#7dd3fc}
+.scene-grid{
+ position:absolute;inset:50% 0 0;z-index:1;opacity:.35;
+ background-image:
+ linear-gradient(rgba(196,222,218,.2) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(196,222,218,.2) 1px,transparent 1px);
+ background-size:35px 35px;
+ transform:perspective(260px) rotateX(45deg);
+ transform-origin:bottom
+}
+.rule-list{display:grid;gap:10px}
+.rule-item{
+ padding:11px;background:#0d1b2b;border:1px solid #293e56;
+ border-radius:9px
+}
+.rule-item span{display:block;color:#8ca3bb;font-size:10px;margin-bottom:5px}
+.rule-item b{font-size:12px;color:#e3eef9}
+.rule-item em{float:right;font-size:10px;color:#4ade80;font-style:normal}
+.stats{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px
+}
+.stat{
+ background:#0d1b2b;padding:12px;border-radius:9px;
+ border:1px solid #293e56
+}
+.stat span{display:block;font-size:10px;color:#849bb4}
+.stat strong{font-size:21px;color:#7dd3fc}
+.note-box{
+ margin-top:14px;padding:12px;border-radius:9px;
+ border:1px solid #36516c;background:#10263a;
+ color:#a9bfd5;font-size:11px;line-height:1.8
+}
+.note-box b{color:#7dd3fc}
+.bottom-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px
+}
+.knowledge{
+ background:#101e30;border:1px solid #273e58;
+ border-radius:11px;padding:14px
+}
+.knowledge b{font-size:13px;display:block;margin-bottom:7px}
+.knowledge p{font-size:11px;color:#92a8c0;line-height:1.7;margin:0}
+.knowledge em{font-style:normal;color:#60a5fa}
+@media(max-width:900px){
+ .spawn-lab{grid-template-columns:1fr}
+ .scene{min-height:350px}
+ .bottom-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main class="slide">
+ <div class="kicker">第一课时｜认识 PCG　/　20</div>
+ <h2>静态网格体生成：让点数据变成场景对象</h2>
+ <p class="lead">
+ 点数据经过采样、过滤和变换后，可以将静态网格体资产放置到对应位置。
+ 选择资产并调整生成数量，观察点数据如何转化为真实的场景内容。
+ </p>
+
+ <section class="spawn-lab">
+
+  <!-- 左侧：资产库与参数 -->
+  <div class="panel">
+   <div class="panel-title"><span>静态网格体资产库</span><small>ASSET LIBRARY</small></div>
+
+   <div class="asset-list">
+    <button class="asset-choice active" data-type="tree">
+     <div class="asset-thumb">
+      <img src="../assets/images/20-1.png" alt="森林树木">
+     </div>
+     <div><b>Tree / 树木</b><small>SM_Tree_01</small></div>
+    </button>
+    <button class="asset-choice" data-type="rock">
+     <div class="asset-thumb">
+      <img src="../assets/images/20-2.png" alt="岩石">
+     </div>
+     <div><b>Rock / 岩石</b><small>SM_Rock_01</small></div>
+    </button>
+    <button class="asset-choice" data-type="grass">
+     <div class="asset-thumb">
+      <img src="../assets/images/20-3.png" alt="草丛">
+     </div>
+     <div><b>Grass / 草丛</b><small>SM_Grass_01</small></div>
+    </button>
+   </div>
+
+   <div class="control">
+    <div class="control-head">
+     <span>生成数量 Spawn Count</span>
+     <strong id="countLabel">12</strong>
+    </div>
+    <input id="count" type="range" min="3" max="30" value="12">
+    <div class="range-hint"><span>3 个</span><span>30 个</span></div>
+   </div>
+
+   <div class="toggle-line">
+    <span>实例化生成 ISM</span>
+    <label class="switch">
+     <input type="checkbox" id="ism" checked>
+     <span></span>
+    </label>
+   </div>
+
+   <div class="toggle-line">
+    <span>显示碰撞范围</span>
+    <label class="switch">
+     <input type="checkbox" id="collision">
+     <span></span>
+    </label>
+   </div>
+  </div>
+
+  <!-- 中间：场景生成 -->
+  <div class="panel">
+   <div class="panel-title"><span>场景生成预览</span><small>SPAWN PREVIEW</small></div>
+   <div class="scene" id="scene">
+    <div class="scene-head">PCG ENVIRONMENT / LIVE GENERATION</div>
+    <div class="scene-status" id="sceneStatus">ISM INSTANCING ON</div>
+    <div class="scene-grid"></div>
+    <div class="ground"></div>
+    <div class="mesh-layer" id="meshLayer"></div>
+    <div class="scene-bottom">
+     当前生成资产：<b id="assetName">SM_Tree_01</b>
+    　|　实例数量：<b id="sceneCount">12</b>
+    </div>
+   </div>
+  </div>
+
+  <!-- 右侧：规则和结果 -->
+  <div class="panel">
+   <div class="panel-title"><span>生成规则与检查</span><small>OUTPUT</small></div>
+
+   <div class="rule-list">
+    <div class="rule-item">
+     <span>01 / 资产选择</span>
+     <b id="ruleAsset">Static Mesh · Tree</b>
+     <em>READY</em>
+    </div>
+    <div class="rule-item">
+     <span>02 / 点数据输入</span>
+     <b>Filtered Points</b>
+     <em>PASS</em>
+    </div>
+    <div class="rule-item">
+     <span>03 / 生成方式</span>
+     <b id="ruleMode">Instanced Static Mesh</b>
+     <em>ACTIVE</em>
+    </div>
+   </div>
+
+   <div class="stats">
+    <div class="stat">
+     <span>生成实例</span>
+     <strong id="spawned">12</strong>
+    </div>
+    <div class="stat">
+     <span>资产类型</span>
+     <strong id="typeCount">01</strong>
+    </div>
+   </div>
+
+   <div class="note-box">
+    <b>生成检查</b><br>
+    <span id="checkText">检查资产碰撞、朝向、比例与地面贴合情况。</span>
+   </div>
+  </div>
+ </section>
+
+ <section class="bottom-grid">
+  <div class="knowledge">
+   <b><em>01</em> 资产选择 Asset</b>
+   <p>根据场景需求选择树木、岩石、草丛等 Static Mesh，作为点数据的生成对象。</p>
+  </div>
+  <div class="knowledge">
+   <b><em>02</em> 实例化 Instancing</b>
+   <p>重复对象可以采用实例化方案，减少重复对象的管理与渲染开销。</p>
+  </div>
+  <div class="knowledge">
+   <b><em>03</em> 生成检查 Validation</b>
+   <p>检查碰撞、朝向、比例和地面贴合，保证生成结果符合场景需求。</p>
+  </div>
+ </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentType = "tree";
+
+const positions = [
+ [12,43],[22,28],[31,49],[40,32],[49,46],[59,27],
+ [68,48],[78,33],[88,44],[18,64],[34,68],[53,63],
+ [72,67],[84,62],[27,83],[45,82],[64,85],[91,79],
+ [8,78],[39,58],[58,78],[76,55],[14,55],[94,56],
+ [30,35],[48,24],[67,35],[82,25],[23,75],[56,56]
+];
+
+const treeSVG = `
+<svg viewBox="0 0 100 180">
+ <path d="M44 180 L56 180 L54 108 L46 108Z" fill="#79583e"/>
+ <path d="M50 5 L12 75 L35 75 L5 125 L95 125 L65 75 L88 75Z" fill="#4f9c6b"/>
+ <path d="M50 5 L50 125 L95 125 L65 75 L88 75Z" fill="#2e6b50" opacity=".65"/>
+ <path d="M50 15 L50 120" stroke="#a3d6a9" stroke-width="2" opacity=".35"/>
+</svg>`;
+
+const rockSVG = `
+<svg viewBox="0 0 100 70">
+ <path d="M8 58 L18 29 L39 13 L67 19 L91 43 L83 60 L24 65Z" fill="#82939a"/>
+ <path d="M18 29 L39 13 L67 19 L50 39 L8 58Z" fill="#a8b5b9"/>
+ <path d="M50 39 L67 19 L91 43 L83 60Z" fill="#536a73"/>
+ <path d="M24 65 L50 39 L83 60Z" fill="#687d83"/>
+</svg>`;
+
+const grassSVG = `
+<svg viewBox="0 0 100 70">
+ <path d="M50 68 Q20 32 12 12 Q45 27 50 68" fill="#6cbf76"/>
+ <path d="M50 68 Q40 15 52 3 Q68 34 50 68" fill="#8bd477"/>
+ <path d="M50 68 Q70 22 91 18 Q81 48 50 68" fill="#3e985e"/>
+ <path d="M50 68 Q7 48 4 34 Q35 37 50 68" fill="#4aa968"/>
+</svg>`;
+
+const svgMap = {tree:treeSVG,rock:rockSVG,grass:grassSVG};
+const nameMap = {
+ tree:"SM_Tree_01",
+ rock:"SM_Rock_01",
+ grass:"SM_Grass_01"
+};
+
+function render(){
+ const count = Number($("count").value);
+ const isISM = $("ism").checked;
+ const collision = $("collision").checked;
+ const layer = $("meshLayer");
+
+ layer.innerHTML = "";
+
+ for(let i=0;i<count;i++){
+  const p = positions[i];
+  const item = document.createElement("div");
+  item.className = "mesh " + currentType;
+  item.style.left = p[0] + "%";
+  item.style.bottom = (p[1]*.25) + "%";
+
+  const size = currentType === "tree" ? 1 :
+               currentType === "rock" ? .9 : .8;
+  const angle = (i*37)%35-17;
+  const scale = .72 + ((i*17)%45)/100;
+
+  item.style.transform =
+   `translate(-50%,-100%) rotate(${angle}deg) scale(${scale*size})`;
+  item.style.opacity = isISM ? ".96" : ".88";
+  item.innerHTML = svgMap[currentType];
+
+  if(collision){
+   const ring = document.createElement("div");
+   ring.style.cssText = `
+    position:absolute;left:50%;bottom:0;
+    width:${currentType==="tree"?58:38}px;
+    height:${currentType==="tree"?58:30}px;
+    border:1px dashed #fbbf24;border-radius:50%;
+    transform:translate(-50%,50%);
+    background:#fbbf2410;
+   `;
+   item.appendChild(ring);
+  }
+  layer.appendChild(item);
+ }
+
+ $("countLabel").textContent = count;
+ $("sceneCount").textContent = count;
+ $("spawned").textContent = count;
+ $("assetName").textContent = nameMap[currentType];
+ $("ruleAsset").textContent = "Static Mesh · " +
+   currentType.charAt(0).toUpperCase()+currentType.slice(1);
+ $("ruleMode").textContent = isISM ?
+   "Instanced Static Mesh" : "Individual Mesh";
+ $("sceneStatus").textContent = isISM ?
+   "ISM INSTANCING ON" : "INDIVIDUAL SPAWN";
+ $("typeCount").textContent = "01";
+
+ let text = "检查资产碰撞、朝向、比例与地面贴合情况。";
+ if(collision) text = "黄色虚线圈表示碰撞范围。检查实例之间是否发生不合理重叠。";
+ if(currentType==="tree") text += " 树木需要保持根部贴近地面。";
+ if(currentType==="rock") text += " 岩石需要检查底部是否悬空。";
+ if(currentType==="grass") text += " 草丛需要注意密度和地表覆盖。";
+ $("checkText").textContent = text;
+}
+
+document.querySelectorAll(".asset-choice").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".asset-choice").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  currentType = btn.dataset.type;
+  render();
+ });
+});
+
+$("count").addEventListener("input",render);
+$("ism").addEventListener("change",render);
+$("collision").addEventListener("change",render);
+
+render();
+</script>
+</body>
+</html>

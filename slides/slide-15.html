@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15｜采样 Sampling：产生候选位置</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+/* 页面基础 */
+.sampling-intro {
+    margin:18px 0 22px;
+    padding:17px 21px;
+    border:1px solid rgba(100,180,240,.25);
+    border-radius:12px;
+    background:linear-gradient(110deg,rgba(35,100,155,.22),rgba(20,45,75,.3));
+}
+
+.sampling-intro p {
+    margin:0;
+    color:#c4d6e7;
+    font-size:14px;
+    line-height:1.8;
+}
+
+.sampling-intro strong {
+    color:#72ceff;
+}
+
+/* 三种采样方式 */
+.sampling-types {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:15px;
+}
+
+.sampling-card {
+    overflow:hidden;
+    border:1px solid rgba(120,170,220,.22);
+    border-radius:12px;
+    background:rgba(20,42,68,.32);
+    transition:.25s;
+}
+
+.sampling-card:hover {
+    transform:translateY(-3px);
+    border-color:rgba(90,190,250,.55);
+}
+
+.sampling-card-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:14px 15px 10px;
+}
+
+.sampling-card-header h3 {
+    margin:0;
+    color:#e4f2ff;
+    font-size:16px;
+}
+
+.sampling-tag {
+    padding:4px 8px;
+    border:1px solid rgba(90,185,245,.3);
+    border-radius:20px;
+    color:#72caff;
+    background:rgba(50,130,190,.12);
+    font-size:10px;
+    white-space:nowrap;
+}
+
+.sampling-visual {
+    margin:0 13px;
+    height:155px;
+    overflow:hidden;
+    border-radius:8px;
+    background:#101e2d;
+}
+
+.sampling-visual svg {
+    display:block;
+    width:100%;
+    height:100%;
+}
+
+.sampling-description {
+    padding:12px 15px 15px;
+}
+
+.sampling-description p {
+    margin:0 0 8px;
+    color:#afc2d4;
+    font-size:12px;
+    line-height:1.7;
+}
+
+.sampling-description p:last-child {
+    margin-bottom:0;
+}
+
+.sampling-description b {
+    color:#72caff;
+}
+
+/* 交互演示 */
+.demo-section {
+    margin-top:23px;
+    padding:19px;
+    border:1px solid rgba(90,180,240,.28);
+    border-radius:13px;
+    background:linear-gradient(120deg,rgba(24,61,91,.42),rgba(14,31,49,.55));
+}
+
+.section-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:8px;
+}
+
+.section-heading h3 {
+    margin:0;
+    font-size:19px;
+    color:#e4f2ff;
+}
+
+.section-heading span {
+    padding:5px 9px;
+    border:1px solid rgba(90,185,245,.3);
+    border-radius:20px;
+    color:#72caff;
+    font-size:11px;
+}
+
+.demo-lead {
+    margin:0 0 15px;
+    color:#9fb5c9;
+    font-size:12px;
+    line-height:1.7;
+}
+
+.demo-layout {
+    display:grid;
+    grid-template-columns:1.35fr .85fr;
+    gap:17px;
+    align-items:stretch;
+}
+
+.demo-canvas {
+    min-height:280px;
+    overflow:hidden;
+    border:1px solid rgba(120,170,220,.2);
+    border-radius:10px;
+    background:radial-gradient(ellipse at center,rgba(44,105,155,.18),#101e2d 75%);
+}
+
+.demo-canvas svg {
+    display:block;
+    width:100%;
+    height:auto;
+    min-height:280px;
+}
+
+.demo-control-panel {
+    display:flex;
+    flex-direction:column;
+    gap:13px;
+    padding:15px;
+    border:1px solid rgba(120,170,220,.18);
+    border-radius:10px;
+    background:rgba(12,28,45,.48);
+}
+
+.control-title {
+    color:#e0edf8;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.mode-buttons {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:6px;
+}
+
+.mode-btn {
+    padding:9px 5px;
+    border:1px solid rgba(95,185,245,.3);
+    border-radius:7px;
+    color:#a9bfd2;
+    background:rgba(48,112,160,.12);
+    cursor:pointer;
+    font-size:12px;
+    transition:.2s;
+}
+
+.mode-btn.active,
+.mode-btn:hover {
+    color:#e3f5ff;
+    background:rgba(62,155,215,.3);
+    border-color:#65c7ff;
+}
+
+.control-row {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.control-label {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    color:#b9cbdc;
+    font-size:12px;
+}
+
+.control-label strong {
+    color:#72caff;
+    font-size:15px;
+}
+
+.demo-control-panel input[type="range"] {
+    width:100%;
+    accent-color:#55baff;
+    cursor:pointer;
+}
+
+.range-hint {
+    display:flex;
+    justify-content:space-between;
+    color:#718da5;
+    font-size:10px;
+}
+
+.demo-stats {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+}
+
+.stat-box {
+    padding:10px;
+    border-radius:8px;
+    background:rgba(55,100,145,.2);
+}
+
+.stat-box span {
+    display:block;
+    margin-bottom:5px;
+    color:#91a9bf;
+    font-size:10px;
+}
+
+.stat-box strong {
+    color:#72caff;
+    font-size:21px;
+}
+
+.demo-description {
+    min-height:55px;
+    padding:10px 11px;
+    border-left:3px solid #59baff;
+    border-radius:5px;
+    background:rgba(45,105,155,.14);
+    color:#b9c9d9;
+    font-size:11px;
+    line-height:1.7;
+}
+
+.demo-description b {
+    color:#72caff;
+}
+
+.reset-btn {
+    width:100%;
+    padding:9px;
+    border:1px solid rgba(95,185,245,.35);
+    border-radius:7px;
+    color:#d9efff;
+    background:rgba(48,112,160,.2);
+    cursor:pointer;
+    font-size:12px;
+}
+
+.reset-btn:hover {
+    background:rgba(62,155,215,.35);
+}
+
+/* 采样总结 */
+.sampling-summary {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-top:19px;
+}
+
+.summary-item {
+    padding:13px;
+    border:1px solid rgba(100,170,220,.18);
+    border-radius:9px;
+    background:rgba(25,55,85,.25);
+    text-align:center;
+}
+
+.summary-item b {
+    display:block;
+    margin-bottom:5px;
+    color:#72caff;
+    font-size:14px;
+}
+
+.summary-item span {
+    color:#a9bfd2;
+    font-size:11px;
+}
+
+/* 课堂问题 */
+.task-panel {
+    margin-top:19px;
+    padding:15px 19px;
+    border-left:3px solid #59baff;
+    border-radius:8px;
+    background:rgba(45,105,155,.13);
+}
+
+.task-panel h3 {
+    margin:0 0 7px;
+    color:#e3f2ff;
+    font-size:15px;
+}
+
+.task-panel p {
+    margin:0;
+    color:#b9c9d9;
+    font-size:12px;
+    line-height:1.8;
+}
+
+@media(max-width:850px) {
+    .sampling-types {
+        grid-template-columns:1fr;
+    }
+
+    .sampling-visual {
+        height:190px;
+    }
+
+    .demo-layout {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:520px) {
+    .sampling-summary {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+<div class="kicker">第一课时｜认识 PCG　/　15</div>
+
+<h2>采样 Sampling：产生候选位置</h2>
+
+<p class="lead">
+    采样是根据输入区域或表面产生候选点的过程。
+    采样方式和间距会影响候选点数量与空间分布。
+</p>
+
+<!-- 一、核心概念 -->
+<section class="sampling-intro">
+    <p>
+        <strong>Sampling</strong> 是 PCG 生成流程中的重要环节。
+        它根据输入区域和采样规则产生候选位置，
+        为后续的点数据处理和场景对象生成提供基础。
+    </p>
+</section>
+
+<!-- 二、三种采样方式 -->
+<section class="sampling-types">
+
+    <!-- 规则采样 -->
+    <article class="sampling-card">
+        <div class="sampling-card-header">
+            <h3>01｜规则采样</h3>
+            <span class="sampling-tag">Regular</span>
+        </div>
+
+        <div class="sampling-visual">
+            <svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="grid1" width="32" height="32"
+                             patternUnits="userSpaceOnUse">
+                        <path d="M32 0H0V32" fill="none"
+                              stroke="#35536b" stroke-width="1"/>
+                    </pattern>
+                </defs>
+
+                <rect width="320" height="155" fill="#12263a"/>
+                <rect width="320" height="155" fill="url(#grid1)"/>
+
+                <g fill="#60caff" stroke="#d6f5ff" stroke-width="1.3">
+                    <circle cx="42" cy="30" r="4"/>
+                    <circle cx="90" cy="30" r="4"/>
+                    <circle cx="138" cy="30" r="4"/>
+                    <circle cx="186" cy="30" r="4"/>
+                    <circle cx="234" cy="30" r="4"/>
+                    <circle cx="282" cy="30" r="4"/>
+
+                    <circle cx="42" cy="70" r="4"/>
+                    <circle cx="90" cy="70" r="4"/>
+                    <circle cx="138" cy="70" r="4"/>
+                    <circle cx="186" cy="70" r="4"/>
+                    <circle cx="234" cy="70" r="4"/>
+                    <circle cx="282" cy="70" r="4"/>
+
+                    <circle cx="42" cy="110" r="4"/>
+                    <circle cx="90" cy="110" r="4"/>
+                    <circle cx="138" cy="110" r="4"/>
+                    <circle cx="186" cy="110" r="4"/>
+                    <circle cx="234" cy="110" r="4"/>
+                    <circle cx="282" cy="110" r="4"/>
+                </g>
+
+                <path d="M42 137H90" stroke="#f3b75e" stroke-width="1.5"/>
+                <path d="M42 133V141 M90 133V141"
+                      stroke="#f3b75e" stroke-width="1.5"/>
+                <text x="66" y="150" fill="#f3b75e"
+                      font-size="9" text-anchor="middle">固定间距</text>
+            </svg>
+        </div>
+
+        <div class="sampling-description">
+            <p><b>采样规则：</b>按照固定间隔生成点。</p>
+            <p><b>分布特点：</b>点呈规则网格排列，间距相对均匀。</p>
+            <p><b>应用场景：</b>地砖排列、规则设施布置。</p>
+        </div>
+    </article>
+
+    <!-- 表面采样 -->
+    <article class="sampling-card">
+        <div class="sampling-card-header">
+            <h3>02｜表面采样</h3>
+            <span class="sampling-tag">Surface</span>
+        </div>
+
+        <div class="sampling-visual">
+            <svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="terrain1" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#579a82"/>
+                        <stop offset="100%" stop-color="#1c4b43"/>
+                    </linearGradient>
+                </defs>
+
+                <rect width="320" height="155" fill="#12263a"/>
+
+                <path d="M0 110 Q45 48 90 75 T170 62 T250 83 T320 48
+                         L320 155 L0 155Z"
+                      fill="url(#terrain1)"
+                      stroke="#72c8a1" stroke-width="1.5"/>
+
+                <g stroke="#83bda5" stroke-width="1" opacity=".3" fill="none">
+                    <path d="M0 120 Q50 60 100 90 T200 80 T320 65"/>
+                    <path d="M0 137 Q50 77 100 107 T200 97 T320 82"/>
+                    <path d="M55 155 Q90 90 130 70"/>
+                    <path d="M170 155 Q200 100 230 75"/>
+                    <path d="M260 155 Q275 105 300 75"/>
+                </g>
+
+                <g fill="#68d4ff" stroke="#d8f7ff" stroke-width="1.2">
+                    <circle cx="24" cy="91" r="3.8"/>
+                    <circle cx="53" cy="76" r="3.8"/>
+                    <circle cx="82" cy="80" r="3.8"/>
+                    <circle cx="111" cy="85" r="3.8"/>
+                    <circle cx="140" cy="68" r="3.8"/>
+                    <circle cx="168" cy="70" r="3.8"/>
+                    <circle cx="195" cy="76" r="3.8"/>
+                    <circle cx="222" cy="79" r="3.8"/>
+                    <circle cx="251" cy="78" r="3.8"/>
+                    <circle cx="281" cy="61" r="3.8"/>
+                    <circle cx="302" cy="56" r="3.8"/>
+                </g>
+
+                <text x="160" y="22" text-anchor="middle"
+                      fill="#bcebd8" font-size="11">Terrain Surface</text>
+            </svg>
+        </div>
+
+        <div class="sampling-description">
+            <p><b>采样规则：</b>根据地形或模型表面产生点。</p>
+            <p><b>分布特点：</b>候选点贴合输入表面的空间形态。</p>
+            <p><b>应用场景：</b>山地植被、岩石、地表草木。</p>
+        </div>
+    </article>
+
+    <!-- 路径采样 -->
+    <article class="sampling-card">
+        <div class="sampling-card-header">
+            <h3>03｜路径采样</h3>
+            <span class="sampling-tag">Spline</span>
+        </div>
+
+        <div class="sampling-visual">
+            <svg viewBox="0 0 320 155" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="155" fill="#12263a"/>
+
+                <path d="M20 125 C65 15 120 20 155 78
+                         S235 150 300 25"
+                      fill="none" stroke="#d3a66a"
+                      stroke-width="9" opacity=".18"/>
+
+                <path d="M20 125 C65 15 120 20 155 78
+                         S235 150 300 25"
+                      fill="none" stroke="#e5b46b"
+                      stroke-width="2.5" stroke-dasharray="5 4"/>
+
+                <g fill="#65caff" stroke="#e1f7ff" stroke-width="1.4">
+                    <circle cx="20" cy="125" r="4.5"/>
+                    <circle cx="47" cy="72" r="4.5"/>
+                    <circle cx="77" cy="42" r="4.5"/>
+                    <circle cx="108" cy="45" r="4.5"/>
+                    <circle cx="137" cy="66" r="4.5"/>
+                    <circle cx="166" cy="91" r="4.5"/>
+                    <circle cx="195" cy="119" r="4.5"/>
+                    <circle cx="224" cy="126" r="4.5"/>
+                    <circle cx="253" cy="102" r="4.5"/>
+                    <circle cx="280" cy="57" r="4.5"/>
+                    <circle cx="300" cy="25" r="4.5"/>
+                </g>
+
+                <text x="160" y="17" text-anchor="middle"
+                      fill="#e5c18f" font-size="11">Spline Path</text>
+            </svg>
+        </div>
+
+        <div class="sampling-description">
+            <p><b>采样规则：</b>沿样条线按照一定间距产生点。</p>
+            <p><b>分布特点：</b>点沿路径连续排列。</p>
+            <p><b>应用场景：</b>道路路灯、护栏、道路两侧设施。</p>
+        </div>
+    </article>
+
+</section>
+
+<!-- 三、交互演示 -->
+<section class="demo-section">
+
+    <div class="section-heading">
+        <h3>交互演示：改变采样间距</h3>
+        <span>INTERACTIVE DEMO</span>
+    </div>
+
+    <p class="demo-lead">
+        尝试切换采样方式、调整点间距，观察候选点数量和空间分布如何变化。
+    </p>
+
+    <div class="demo-layout">
+
+        <!-- 左侧：可视化 -->
+        <div class="demo-canvas">
+            <svg id="samplingCanvas" viewBox="0 0 600 280"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <defs>
+                    <pattern id="canvasGrid" width="40" height="40"
+                             patternUnits="userSpaceOnUse">
+                        <path d="M40 0H0V40" fill="none"
+                              stroke="#35536b" stroke-width="1" opacity=".4"/>
+                    </pattern>
+                </defs>
+
+                <rect width="600" height="280" fill="url(#canvasGrid)"/>
+
+                <g id="samplingArea"></g>
+
+                <text x="18" y="23" fill="#8faec7" font-size="11">
+                    SAMPLING PREVIEW
+                </text>
+
+                <text x="580" y="260" text-anchor="end"
+                      fill="#8faec7" font-size="10" id="canvasModeLabel">
+                    REGULAR SAMPLING
+                </text>
+            </svg>
+        </div>
+
+        <!-- 右侧：控制面板 -->
+        <div class="demo-control-panel">
+
+            <div class="control-title">选择采样方式</div>
+
+            <div class="mode-buttons">
+                <button class="mode-btn active" data-mode="grid">
+                    规则采样
+                </button>
+                <button class="mode-btn" data-mode="surface">
+                    表面采样
+                </button>
+                <button class="mode-btn" data-mode="path">
+                    路径采样
+                </button>
+            </div>
+
+            <div class="control-row">
+                <div class="control-label">
+                    <span>采样间距</span>
+                    <strong id="spacingValue">50</strong>
+                </div>
+
+                <input type="range" id="spacingSlider"
+                       min="20" max="100" step="10" value="50">
+
+                <div class="range-hint">
+                    <span>密集采样</span>
+                    <span>稀疏采样</span>
+                </div>
+            </div>
+
+            <div class="demo-stats">
+                <div class="stat-box">
+                    <span>候选点数量</span>
+                    <strong id="pointCount">49</strong>
+                </div>
+
+                <div class="stat-box">
+                    <span>采样间距</span>
+                    <strong id="spacingStat">50</strong>
+                </div>
+            </div>
+
+            <div class="demo-description" id="demoDescription">
+                <b>规则采样：</b>
+                按照固定间隔在指定区域内生成候选点，形成规则排列。
+            </div>
+
+            <button class="reset-btn" id="resetDemo">
+                ↻ 恢复默认设置
+            </button>
+
+        </div>
+    </div>
+</section>
+
+<!-- 四、知识总结 -->
+<section class="sampling-summary">
+
+    <div class="summary-item">
+        <b>规则采样</b>
+        <span>按固定间隔分布</span>
+    </div>
+
+    <div class="summary-item">
+        <b>表面采样</b>
+        <span>根据地形或模型表面产生点</span>
+    </div>
+
+    <div class="summary-item">
+        <b>路径采样</b>
+        <span>沿样条线产生点</span>
+    </div>
+
+</section>
+
+<!-- 五、课堂思考 -->
+<section class="task-panel">
+    <h3>课堂思考</h3>
+    <p>
+        如果要在校园道路两侧生成路灯，应该选择哪种采样方式？
+        如果希望路灯之间保持固定距离，应该调整哪个参数？
+    </p>
+</section>
+
+</main>
+
+<script>
+(() => {
+
+    const canvas = document.getElementById("samplingArea");
+    const spacingSlider = document.getElementById("spacingSlider");
+    const spacingValue = document.getElementById("spacingValue");
+    const pointCount = document.getElementById("pointCount");
+    const spacingStat = document.getElementById("spacingStat");
+    const description = document.getElementById("demoDescription");
+    const modeLabel = document.getElementById("canvasModeLabel");
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    const resetButton = document.getElementById("resetDemo");
+
+    let currentMode = "grid";
+    let spacing = 50;
+
+    // 曲线路径
+    const pathPoints = [
+        [35,220],
+        [85,105],
+        [155,65],
+        [225,95],
+        [295,160],
+        [370,205],
+        [445,175],
+        [520,65],
+        [565,30]
+    ];
+
+    // 获取曲线上的近似采样点
+    function getPathPoint(t) {
+
+        const segments = pathPoints.length - 1;
+        const position = t * segments;
+        const index = Math.min(Math.floor(position),segments-1);
+        const localT = position - index;
+
+        const p1 = pathPoints[index];
+        const p2 = pathPoints[index+1];
+
+        return {
+            x:p1[0] + (p2[0]-p1[0])*localT,
+            y:p1[1] + (p2[1]-p1[1])*localT
+        };
+    }
+
+    // 绘制规则采样
+    function drawGrid() {
+
+        let html = "";
+        let count = 0;
+
+        for(let x=40;x<=560;x+=spacing) {
+            for(let y=55;y<=235;y+=spacing) {
+
+                html += `
+                    <circle cx="${x}" cy="${y}" r="5"
+                            fill="#62cfff"
+                            stroke="#e0f7ff"
+                            stroke-width="1.3"/>
+                `;
+
+                count++;
+            }
+        }
+
+        return {html,count};
+    }
+
+    // 绘制表面采样
+    function drawSurface() {
+
+        let html = "";
+        let count = 0;
+
+        // 地形表面
+        html += `
+            <path d="M20 205
+                     Q100 75 180 130
+                     T330 105
+                     T460 145
+                     T580 70
+                     L580 260 L20 260Z"
+                  fill="#28594d"
+                  stroke="#65b994"
+                  stroke-width="2"/>
+        `;
+
+        // 地形辅助线
+        html += `
+            <path d="M20 220 Q100 90 180 145 T330 120 T460 160 T580 85"
+                  fill="none" stroke="#81c7a5" opacity=".35"/>
+            <path d="M20 240 Q100 110 180 165 T330 140 T460 180 T580 105"
+                  fill="none" stroke="#81c7a5" opacity=".25"/>
+        `;
+
+        // 根据地形曲线产生候选点
+        const total = Math.max(5,Math.floor(540/spacing));
+
+        for(let i=0;i<=total;i++) {
+
+            const t = i/total;
+            const p = getPathPoint(t);
+
+            // 在地形表面附近做轻微变化
+            const offset = Math.sin(i*2.1)*8;
+
+            const y = p.y + offset;
+
+            html += `
+                <circle cx="${p.x}" cy="${y}" r="5"
+                        fill="#62cfff"
+                        stroke="#e0f7ff"
+                        stroke-width="1.3"/>
+            `;
+
+            count++;
+        }
+
+        return {html,count};
+    }
+
+    // 绘制路径采样
+    function drawPath() {
+
+        let html = "";
+        let count = 0;
+
+        const path = `
+            M35 220
+            C90 50 155 45 225 95
+            S370 230 445 175
+            S530 55 565 30
+        `;
+
+        html += `
+            <path d="${path}"
+                  fill="none"
+                  stroke="#e5b46b"
+                  stroke-width="10"
+                  opacity=".13"/>
+            <path d="${path}"
+                  fill="none"
+                  stroke="#e5b46b"
+                  stroke-width="2.5"
+                  stroke-dasharray="6 5"/>
+        `;
+
+        const total = Math.max(3,Math.floor(540/spacing));
+
+        for(let i=0;i<=total;i++) {
+
+            const t = i/total;
+            const p = getPathPoint(t);
+
+            html += `
+                <circle cx="${p.x}" cy="${p.y}" r="5"
+                        fill="#62cfff"
+                        stroke="#e0f7ff"
+                        stroke-width="1.3"/>
+            `;
+
+            count++;
+        }
+
+        return {html,count};
+    }
+
+    // 更新演示
+    function updateDemo() {
+
+        spacing = Number(spacingSlider.value);
+
+        spacingValue.textContent = spacing;
+        spacingStat.textContent = spacing;
+
+        let result;
+
+        if(currentMode === "grid") {
+            result = drawGrid();
+
+            modeLabel.textContent = "REGULAR SAMPLING";
+
+            description.innerHTML = `
+                <b>规则采样：</b>
+                按照固定间隔在指定区域内生成候选点，
+                形成规则排列。间距越小，候选点越密集。
+            `;
+        }
+
+        else if(currentMode === "surface") {
+            result = drawSurface();
+
+            modeLabel.textContent = "SURFACE SAMPLING";
+
+            description.innerHTML = `
+                <b>表面采样：</b>
+                根据地形表面产生候选点，
+                点的位置随地形表面变化。
+            `;
+        }
+
+        else {
+            result = drawPath();
+
+            modeLabel.textContent = "SPLINE SAMPLING";
+
+            description.innerHTML = `
+                <b>路径采样：</b>
+                沿样条曲线按照一定间距产生候选点，
+                适合道路设施和沿线对象的布置。
+            `;
+        }
+
+        canvas.innerHTML = result.html;
+        pointCount.textContent = result.count;
+
+        modeButtons.forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.mode === currentMode
+            );
+        });
+    }
+
+    // 切换采样方式
+    modeButtons.forEach(button => {
+
+        button.addEventListener("click",() => {
+
+            currentMode = button.dataset.mode;
+
+            updateDemo();
+        });
+
+    });
+
+    // 调整采样间距
+    spacingSlider.addEventListener("input",updateDemo);
+
+    // 恢复默认设置
+    resetButton.addEventListener("click",() => {
+
+        currentMode = "grid";
+        spacingSlider.value = 50;
+
+        updateDemo();
+    });
+
+    // 初始化
+    updateDemo();
+
+})();
+</script>
+
+<script src="../js/slide-15.js"></script>
+</body>
+</html>

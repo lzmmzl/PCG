@@ -1,0 +1,429 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>22｜PCG 调试思路</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+*{box-sizing:border-box}
+body{background:#08111f;color:#eaf2fc}
+.slide{max-width:1440px;margin:auto}
+.lead{max-width:920px;color:#9dafc4}
+
+.debug-lab{
+ display:grid;
+ grid-template-columns:225px minmax(350px,1fr) 255px;
+ gap:15px;margin-top:22px
+}
+.panel{
+ background:linear-gradient(145deg,#14243a,#101b2c);
+ border:1px solid #293e58;border-radius:14px;
+ padding:17px;min-width:0
+}
+.panel-title{
+ display:flex;justify-content:space-between;
+ align-items:center;font-size:14px;font-weight:700;
+ margin-bottom:16px
+}
+.panel-title small{font-size:10px;color:#7691af;letter-spacing:1px}
+
+.case-btn{
+ width:100%;text-align:left;padding:12px;
+ border:1px solid #2b405a;border-radius:9px;
+ background:#0d1b2b;color:#dce9f7;cursor:pointer;
+ margin-bottom:9px;transition:.2s
+}
+.case-btn:hover,.case-btn.active{
+ background:#18334e;border-color:#60a5fa
+}
+.case-btn b{display:block;font-size:12px;margin-bottom:5px}
+.case-btn small{font-size:10px;color:#8ba2bb;line-height:1.5}
+.case-tag{
+ display:inline-block;padding:3px 6px;border-radius:4px;
+ background:#3d2d1e;color:#f5c98c;font-size:9px;margin-top:7px
+}
+.tip{
+ margin-top:15px;padding:12px;border-radius:9px;
+ background:#0c1b2b;border:1px solid #2a4058;
+ color:#a6b9cd;font-size:11px;line-height:1.8
+}
+.tip b{color:#7dd3fc}
+
+.flow-list{display:grid;gap:0}
+.flow-node{
+ display:flex;align-items:center;gap:12px;
+ position:relative;padding:12px;
+ border:1px solid #2b415b;border-radius:10px;
+ background:#0d1b2b;cursor:pointer;transition:.2s
+}
+.flow-node:hover,.flow-node.active{
+ background:#18344e;border-color:#60a5fa;
+ box-shadow:0 0 0 1px #60a5fa22
+}
+.flow-node.error{border-color:#b65a56}
+.flow-node.warning{border-color:#b88945}
+.node-icon{
+ width:35px;height:35px;flex-shrink:0;
+ border-radius:8px;background:#1d3b56;
+ display:grid;place-items:center;color:#80caff;
+ font-size:17px
+}
+.node-text{flex:1;min-width:0}
+.node-text b{display:block;font-size:12px}
+.node-text small{font-size:10px;color:#849db7}
+.node-status{
+ font-size:9px;padding:4px 6px;border-radius:5px;
+ background:#163a30;color:#6ee7a5
+}
+.node-status.bad{background:#482726;color:#ffaaa3}
+.node-status.warn{background:#49391f;color:#f5cd85}
+.flow-arrow{
+ height:24px;display:flex;align-items:center;
+ justify-content:center;color:#6185a6;font-size:16px
+}
+.node-detail{
+ margin-top:15px;padding:13px;border-radius:10px;
+ border:1px solid #34506b;background:#10243a;
+ min-height:105px
+}
+.node-detail b{font-size:12px;color:#7dd3fc}
+.node-detail p{font-size:11px;color:#a8bbcf;line-height:1.8;margin:7px 0 0}
+
+.result-list{display:grid;gap:10px}
+.result-item{
+ padding:11px;border-radius:9px;background:#0d1b2b;
+ border:1px solid #293e56
+}
+.result-item span{display:block;color:#8ca3bb;font-size:10px;margin-bottom:5px}
+.result-item strong{font-size:19px;color:#e3f1ff}
+.result-item em{float:right;font-style:normal;font-size:10px;color:#4ade80}
+.result-item em.bad{color:#ff938c}
+.diagnosis{
+ margin-top:14px;padding:13px;border-radius:9px;
+ background:#302619;border:1px solid #79572f;
+ color:#f1d29b;font-size:11px;line-height:1.8
+}
+.diagnosis b{display:block;margin-bottom:5px;color:#ffce78}
+.action-btn{
+ width:100%;padding:10px;border-radius:8px;
+ background:#1768a7;border:1px solid #338dcc;
+ color:white;font-size:12px;cursor:pointer;margin-top:12px
+}
+.action-btn:hover{background:#2385ca}
+.secondary-btn{
+ width:100%;padding:9px;border-radius:8px;
+ background:#192e45;border:1px solid #38516d;
+ color:#d5e6f7;font-size:11px;cursor:pointer;margin-top:8px
+}
+.bottom-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;margin-top:16px
+}
+.knowledge{
+ padding:14px;background:#101e30;
+ border:1px solid #293e58;border-radius:10px
+}
+.knowledge b{display:block;font-size:13px;margin-bottom:7px}
+.knowledge p{font-size:11px;color:#92a8c0;line-height:1.7;margin:0}
+.knowledge em{font-style:normal;color:#60a5fa}
+@media(max-width:900px){
+ .debug-lab{grid-template-columns:1fr}
+ .bottom-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+ <div class="kicker">第一课时｜认识 PCG　/　22</div>
+ <h2>PCG 调试思路：沿着数据流定位问题</h2>
+ <p class="lead">
+ 不要只盯着最终画面。沿着数据流逐步检查输入、候选点、过滤结果和生成输出。
+ 通过观察中间结果，找到异常出现的位置。
+ </p>
+
+ <section class="debug-lab">
+
+  <!-- 左侧：故障案例 -->
+  <div class="panel">
+   <div class="panel-title">
+    <span>故障案例</span><small>DEBUG CASES</small>
+   </div>
+
+   <button class="case-btn active" data-case="input">
+    <b>案例 01｜没有生成对象</b>
+    <small>场景中看不到任何树木</small>
+    <span class="case-tag">输入异常</span>
+   </button>
+
+   <button class="case-btn" data-case="filter">
+    <b>案例 02｜树木数量过少</b>
+    <small>采样正常，但大部分点消失</small>
+    <span class="case-tag">过滤异常</span>
+   </button>
+
+   <button class="case-btn" data-case="output">
+    <b>案例 03｜树木悬空</b>
+    <small>对象生成了，但没有贴合地面</small>
+    <span class="case-tag">输出异常</span>
+   </button>
+
+   <div class="tip">
+    <b>调试原则</b><br>
+    不要一次修改多个参数。先定位问题阶段，再逐项排查。
+   </div>
+  </div>
+
+  <!-- 中间：数据流 -->
+  <div class="panel">
+   <div class="panel-title">
+    <span>PCG 数据流检查</span><small>DATA FLOW</small>
+   </div>
+
+   <div class="flow-list">
+    <div class="flow-node active" data-node="0">
+     <div class="node-icon">01</div>
+     <div class="node-text">
+      <b>输入数据 Input</b>
+      <small>检查区域、数据类型与边界</small>
+     </div>
+     <span class="node-status" id="status0">正常</span>
+    </div>
+    <div class="flow-arrow">↓</div>
+
+    <div class="flow-node" data-node="1">
+     <div class="node-icon">02</div>
+     <div class="node-text">
+      <b>候选点 Sampling</b>
+      <small>检查采样数量和空间分布</small>
+     </div>
+     <span class="node-status" id="status1">正常</span>
+    </div>
+    <div class="flow-arrow">↓</div>
+
+    <div class="flow-node" data-node="2">
+     <div class="node-icon">03</div>
+     <div class="node-text">
+      <b>过滤结果 Filtering</b>
+      <small>检查规则条件与剩余点</small>
+     </div>
+     <span class="node-status" id="status2">正常</span>
+    </div>
+    <div class="flow-arrow">↓</div>
+
+    <div class="flow-node" data-node="3">
+     <div class="node-icon">04</div>
+     <div class="node-text">
+      <b>生成输出 Spawning</b>
+      <small>检查资产、变换与地面贴合</small>
+     </div>
+     <span class="node-status" id="status3">正常</span>
+    </div>
+   </div>
+
+   <div class="node-detail">
+    <b id="detailTitle">输入数据 Input</b>
+    <p id="detailText">检查输入区域是否正确，确认 PCG 组件能够获取目标数据。</p>
+   </div>
+  </div>
+
+  <!-- 右侧：诊断结果 -->
+  <div class="panel">
+   <div class="panel-title">
+    <span>诊断结果</span><small>DIAGNOSTICS</small>
+   </div>
+
+   <div class="result-list">
+    <div class="result-item">
+     <span>输入点数量</span>
+     <strong id="inputCount">100</strong>
+     <em id="inputStatus">正常</em>
+    </div>
+    <div class="result-item">
+     <span>候选点数量</span>
+     <strong id="sampleCount">80</strong>
+     <em id="sampleStatus">正常</em>
+    </div>
+    <div class="result-item">
+     <span>过滤后数量</span>
+     <strong id="filterCount">60</strong>
+     <em id="filterStatus">正常</em>
+    </div>
+    <div class="result-item">
+     <span>最终生成数量</span>
+     <strong id="outputCount">60</strong>
+     <em id="outputStatus">正常</em>
+    </div>
+   </div>
+
+   <div class="diagnosis">
+    <b id="diagnosisTitle">诊断提示</b>
+    <span id="diagnosisText">当前数据流正常。点击不同节点，查看具体检查方法。</span>
+   </div>
+
+   <button class="action-btn" id="nextBtn">逐步检查节点</button>
+   <button class="secondary-btn" id="resetBtn">重置调试案例</button>
+  </div>
+ </section>
+
+ <section class="bottom-grid">
+  <div class="knowledge">
+   <b><em>01</em> 检查输入</b>
+   <p>确认输入区域、数据来源和边界是否正确，避免源头没有数据。</p>
+  </div>
+  <div class="knowledge">
+   <b><em>02</em> 观察中间结果</b>
+   <p>查看候选点和过滤后的点数量，定位异常具体发生在哪个节点。</p>
+  </div>
+  <div class="knowledge">
+   <b><em>03</em> 记录调试条件</b>
+   <p>记录节点参数、生成规则和随机种子，确保问题可以再次复现。</p>
+  </div>
+ </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const cases = {
+ input:{
+  bad:0,
+  values:[0,0,0,0],
+  details:[
+   "输入区域为空或没有正确连接。检查 PCG Volume、输入组件和数据来源。",
+   "没有输入数据，因此无法产生候选点。检查采样节点是否接收到有效输入。",
+   "过滤节点没有数据可以处理。先解决输入问题，再检查过滤条件。",
+   "生成节点没有收到点数据。检查数据连接和静态网格体资产配置。"
+  ],
+  diagnosis:"检查 PCG 输入区域、组件绑定和数据连接，确认数据是否真正进入 Graph。",
+  title:"输入数据异常"
+ },
+ filter:{
+  bad:2,
+  values:[100,80,5,5],
+  details:[
+   "输入区域正常，已经获得 100 个输入点。",
+   "采样正常，生成了 80 个候选点。可以继续检查后续节点。",
+   "过滤条件过于严格，大部分候选点被排除。检查高度、坡度、属性阈值。",
+   "只有少量点通过过滤，因此最终生成数量明显减少。"
+  ],
+  diagnosis:"重点检查 Density、Slope、Height 等过滤条件，确认阈值是否设置过严。",
+  title:"过滤规则异常"
+ },
+ output:{
+  bad:3,
+  values:[100,80,60,60],
+  details:[
+   "输入数据正常，区域和数据来源没有明显问题。",
+   "采样结果正常，候选点分布合理。",
+   "过滤结果正常，保留的点数量符合预期。",
+   "生成对象出现悬空。检查地面高度、变换偏移、资产 Pivot 和贴地设置。"
+  ],
+  diagnosis:"点数据已经通过前面的处理。重点检查生成资产的 Pivot、位置偏移和地面高度。",
+  title:"生成输出异常"
+ }
+};
+
+let currentCase="input";
+let activeNode=0;
+
+function setStatus(){
+ const data=cases[currentCase];
+
+ for(let i=0;i<4;i++){
+  const node=document.querySelector(`[data-node="${i}"]`);
+  const status=$("status"+i);
+  node.classList.remove("active","error","warning");
+  status.classList.remove("bad","warn");
+
+  if(i===data.bad){
+   node.classList.add("error");
+   status.classList.add("bad");
+   status.textContent="异常";
+  }else if(i>data.bad){
+   node.classList.add("warning");
+   status.classList.add("warn");
+   status.textContent="待检查";
+  }else{
+   status.textContent="正常";
+  }
+ }
+}
+
+function update(){
+ const data=cases[currentCase];
+
+ $("inputCount").textContent=data.values[0];
+ $("sampleCount").textContent=data.values[1];
+ $("filterCount").textContent=data.values[2];
+ $("outputCount").textContent=data.values[3];
+
+ $("inputStatus").textContent=data.bad===0?"异常":"正常";
+ $("sampleStatus").textContent=data.bad===1?"异常":data.bad>1?"待检查":"正常";
+ $("filterStatus").textContent=data.bad===2?"异常":data.bad>2?"待检查":"正常";
+ $("outputStatus").textContent=data.bad===3?"异常":"待检查";
+
+ ["inputStatus","sampleStatus","filterStatus","outputStatus"].forEach(id=>{
+  $(id).classList.toggle("bad",$(id).textContent==="异常");
+ });
+
+ $("diagnosisTitle").textContent=data.title;
+ $("diagnosisText").textContent=data.diagnosis;
+
+ setStatus();
+ showNode(activeNode);
+}
+
+function showNode(index){
+ activeNode=index;
+ document.querySelectorAll(".flow-node").forEach(node=>{
+  node.classList.toggle("active",Number(node.dataset.node)===index);
+ });
+
+ const names=[
+  "输入数据 Input",
+  "候选点 Sampling",
+  "过滤结果 Filtering",
+  "生成输出 Spawning"
+ ];
+ $("detailTitle").textContent=names[index];
+ $("detailText").textContent=cases[currentCase].details[index];
+}
+
+document.querySelectorAll(".case-btn").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".case-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  currentCase=btn.dataset.case;
+  activeNode=0;
+  update();
+ });
+});
+
+document.querySelectorAll(".flow-node").forEach(node=>{
+ node.addEventListener("click",()=>{
+  showNode(Number(node.dataset.node));
+ });
+});
+
+$("nextBtn").addEventListener("click",()=>{
+ activeNode=(activeNode+1)%4;
+ showNode(activeNode);
+});
+
+$("resetBtn").addEventListener("click",()=>{
+ currentCase="input";
+ activeNode=0;
+ document.querySelectorAll(".case-btn").forEach(b=>{
+  b.classList.toggle("active",b.dataset.case==="input");
+ });
+ update();
+});
+
+update();
+</script>
+</body>
+</html>

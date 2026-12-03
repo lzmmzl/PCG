@@ -1,0 +1,412 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>11｜认识 UE5 PCG 框架</title>
+    <link rel="stylesheet" href="../css/common.css">
+
+    <style>
+        .framework-intro {
+            margin: 22px 0;
+        }
+
+        .framework-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .framework-card {
+            padding: 18px;
+            border: 1px solid rgba(120, 170, 220, .22);
+            border-radius: 12px;
+            background: rgba(30, 60, 95, .22);
+        }
+
+        .framework-card .num {
+            display: block;
+            margin-bottom: 8px;
+            color: #66c7ff;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .framework-card h3 {
+            margin: 0 0 8px;
+            font-size: 19px;
+        }
+
+        .framework-card p {
+            margin: 0;
+            line-height: 1.7;
+            color: #b9c9d9;
+            font-size: 14px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 30px 0 14px;
+            font-size: 21px;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 21px;
+            border-radius: 4px;
+            background: #55baff;
+        }
+
+        /* 四张图片：一行两列 */
+        .operation-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .operation {
+            display: grid;
+            grid-template-columns: 1fr;
+            align-content: start;
+            gap: 10px;
+            padding: 16px;
+            border: 1px solid rgba(120, 170, 220, .2);
+            border-radius: 12px;
+            background: rgba(20, 42, 68, .28);
+        }
+
+        .operation-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .operation-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: rgba(65, 165, 230, .18);
+            color: #69c9ff;
+            font-weight: bold;
+        }
+
+        .operation h3 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .operation-desc {
+            margin: 0;
+            color: #b9c9d9;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .operation figure {
+            margin: 4px 0 0;
+        }
+
+        .operation img {
+            display: block;
+            width: 100%;
+            height: 260px;
+            object-fit: contain;
+            border: 1px solid rgba(140, 180, 220, .2);
+            border-radius: 8px;
+            background: #101b29;
+        }
+
+        .operation figcaption {
+            margin-top: 7px;
+            color: #8fa9c0;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .flow-panel {
+            margin-top: 28px;
+            padding: 20px;
+            border: 1px solid rgba(100, 180, 240, .25);
+            border-radius: 12px;
+            background: rgba(25, 55, 85, .25);
+        }
+
+        .flow-title {
+            margin: 0 0 18px;
+            font-size: 18px;
+        }
+
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .flow-node {
+            min-width: 130px;
+            padding: 13px 16px;
+            text-align: center;
+            border: 1px solid rgba(90, 180, 240, .35);
+            border-radius: 9px;
+            background: rgba(50, 110, 160, .2);
+        }
+
+        .flow-node b {
+            display: block;
+            color: #75ceff;
+            font-size: 15px;
+        }
+
+        .flow-node small {
+            display: block;
+            margin-top: 5px;
+            color: #a9bfd2;
+            font-size: 12px;
+        }
+
+        .flow-arrow {
+            color: #64bfff;
+            font-size: 22px;
+        }
+
+        .task-panel {
+            margin-top: 20px;
+            padding: 18px 20px;
+            border-left: 3px solid #59baff;
+            border-radius: 8px;
+            background: rgba(45, 105, 155, .13);
+        }
+
+        .task-panel h3 {
+            margin: 0 0 10px;
+            font-size: 17px;
+        }
+
+        .task-panel p {
+            margin: 5px 0;
+            color: #b9c9d9;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 700px) {
+            .framework-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .operation-list {
+                grid-template-columns: 1fr;
+            }
+
+            .operation img {
+                height: auto;
+                max-height: 340px;
+            }
+
+            .flow {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="slide">
+
+    <div class="kicker">第一课时｜认识 PCG　/　11</div>
+
+    <h2>认识 UE5 PCG 框架</h2>
+
+    <p class="lead">
+        UE5 PCG 并不是单独的生成按钮，而是一套由组件管理、节点组织、
+        数据驱动的程序化生成框架。
+    </p>
+
+    <!-- 一、核心组成 -->
+    <section class="framework-intro">
+        <div class="framework-grid">
+
+            <div class="framework-card">
+                <span class="num">01 / COMPONENT</span>
+                <h3>PCG Component</h3>
+                <p>
+                    生成组件。将 PCG 生成能力关联到关卡中的对象，
+                    负责关联图表并管理生成。
+                </p>
+            </div>
+
+            <div class="framework-card">
+                <span class="num">02 / GRAPH</span>
+                <h3>PCG Graph</h3>
+                <p>
+                    规则图表。通过节点与连线组织数据处理过程，
+                    决定场景内容如何生成。
+                </p>
+            </div>
+
+            <div class="framework-card">
+                <span class="num">03 / DATA</span>
+                <h3>Input & Output</h3>
+                <p>
+                    输入与输出。输入提供地形、样条线等空间数据，
+                    输出将处理结果转化为场景对象。
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 二、UE5 中如何工作 -->
+    <h3 class="section-title">在 UE5 中认识 PCG 的四个关键环节</h3>
+
+    <div class="operation-list">
+
+        <article class="operation">
+            <div class="operation-header">
+                <span class="operation-number">01</span>
+                <h3>创建 PCG Component：关联生成能力</h3>
+            </div>
+
+            <p class="operation-desc">
+                在关卡中选中一个 Actor，添加 PCG Component，
+                或创建 PCG Volume。随后在 Details 面板中指定要使用的 PCG Graph。
+            </p>
+
+            <figure>
+                <img src="../assets/images/11-1.png"
+                     alt="UE5 PCG Component 属性面板截图">
+                <figcaption>
+                    图 1｜PCG Component 属性面板示意：重点观察组件、Graph 属性及生成控制入口。
+                    请放入 UE5 实际操作截图。
+                </figcaption>
+            </figure>
+        </article>
+
+        <article class="operation">
+            <div class="operation-header">
+                <span class="operation-number">02</span>
+                <h3>创建 PCG Graph：组织生成规则</h3>
+            </div>
+
+            <p class="operation-desc">
+                打开 PCG Graph 编辑器，通过节点和连线描述生成逻辑。
+                例如：获取地形数据 → 表面采样 → 过滤点 → 调整变换 → 生成网格体。
+            </p>
+
+            <figure>
+                <img src="../assets/images/11-2.png"
+                     alt="UE5 PCG Graph 节点编辑器截图">
+                <figcaption>
+                    图 2｜PCG Graph 编辑器示意：节点负责处理数据，连线决定数据的传递顺序。
+                    请放入包含多个处理节点的 UE5 实际截图。
+                </figcaption>
+            </figure>
+        </article>
+
+        <article class="operation">
+            <div class="operation-header">
+                <span class="operation-number">03</span>
+                <h3>设置 Input Data：确定生成依据</h3>
+            </div>
+
+            <p class="operation-desc">
+                PCG 可以读取不同类型的空间数据。
+                Landscape 提供地形表面，Spline 可以提供道路或路径，
+                Volume 可以限定生成区域，Actor 也可以作为输入对象。
+            </p>
+
+            <figure>
+                <img src="../assets/images/11-3.png"
+                     alt="UE5 PCG 输入数据场景截图">
+                <figcaption>
+                    图 3｜PCG 输入数据示意：观察地形、样条线或体积区域如何为生成过程提供空间依据。
+                    请放入 UE5 实际截图。
+                </figcaption>
+            </figure>
+        </article>
+
+        <article class="operation">
+            <div class="operation-header">
+                <span class="operation-number">04</span>
+                <h3>生成 Output：查看最终场景结果</h3>
+            </div>
+
+            <p class="operation-desc">
+                图表处理完成后，可以通过 Static Mesh Spawner 等节点，
+                将采样和处理后的点转化为树木、石块、建筑等场景对象。
+            </p>
+
+            <figure>
+                <img src="../assets/images/11-4.png"
+                     alt="UE5 PCG 程序化生成场景结果截图">
+                <figcaption>
+                    图 4｜PCG 生成结果示意：观察规则生成的场景对象及其空间分布。
+                    请放入 UE5 实际生成效果截图。
+                </figcaption>
+            </figure>
+        </article>
+
+    </div>
+
+    <!-- 三、框架关系 -->
+    <section class="flow-panel">
+        <h3 class="flow-title">PCG 框架的整体关系</h3>
+
+        <div class="flow">
+            <div class="flow-node">
+                <b>Input Data</b>
+                <small>地形 / 样条线 / 区域</small>
+            </div>
+
+            <span class="flow-arrow">→</span>
+
+            <div class="flow-node">
+                <b>PCG Component</b>
+                <small>关联与管理生成</small>
+            </div>
+
+            <span class="flow-arrow">→</span>
+
+            <div class="flow-node">
+                <b>PCG Graph</b>
+                <small>节点处理与规则控制</small>
+            </div>
+
+            <span class="flow-arrow">→</span>
+
+            <div class="flow-node">
+                <b>Output</b>
+                <small>生成场景对象</small>
+            </div>
+        </div>
+    </section>
+
+    <!-- 四、课堂任务 -->
+    <section class="task-panel">
+        <h3>课堂观察任务</h3>
+        <p>① 在 UE5 中找到 PCG Component，观察它与关卡对象的关系。</p>
+        <p>② 打开一个 PCG Graph，识别节点和连线。</p>
+        <p>③ 思考：如果要生成一片森林，需要哪些输入数据？最终输出什么？</p>
+    </section>
+
+</main>
+
+<script src="../js/slide-11.js"></script>
+</body>
+</html>

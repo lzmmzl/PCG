@@ -1,0 +1,701 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>17｜过滤 Filter：剔除不合理候选点</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+.filter-intro{
+    margin-top:18px;
+    padding:15px 18px;
+    border:1px solid rgba(90,180,240,.25);
+    border-radius:12px;
+    background:rgba(25,55,85,.28);
+    color:#c4d6e7;
+    font-size:14px;
+    line-height:1.8;
+}
+.filter-intro strong{color:#70caff}
+
+.section-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:23px 0 13px;
+    font-size:19px;
+}
+.section-title:before{
+    content:"";
+    width:4px;
+    height:19px;
+    border-radius:4px;
+    background:#59baff;
+}
+
+.compare{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+.compare-card{
+    padding:13px;
+    border:1px solid rgba(110,170,220,.22);
+    border-radius:11px;
+    background:rgba(20,43,68,.3);
+}
+.compare-card h3{
+    margin:8px 0 5px;
+    font-size:15px;
+}
+.compare-card p{
+    margin:0;
+    color:#aebfd0;
+    font-size:12px;
+    line-height:1.6;
+}
+.compare-card svg{
+    width:100%;
+    display:block;
+    border-radius:8px;
+    background:#102031;
+}
+.tag{
+    display:inline-block;
+    padding:3px 8px;
+    border-radius:5px;
+    font-size:10px;
+    color:#b8dfff;
+    background:rgba(75,155,210,.16);
+}
+.rules{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+.rule-card{
+    padding:13px;
+    border:1px solid rgba(110,170,220,.22);
+    border-radius:11px;
+    background:rgba(20,43,68,.28);
+}
+.rule-card .icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:75px;
+    margin-bottom:10px;
+    border-radius:8px;
+    background:rgba(35,75,110,.28);
+}
+.rule-card svg{
+    width:100%;
+    height:100%;
+}
+.rule-card h3{
+    margin:0 0 7px;
+    font-size:15px;
+    color:#d9edff;
+}
+.rule-card p{
+    margin:0;
+    color:#aebfd0;
+    font-size:12px;
+    line-height:1.7;
+}
+.rule-card b{color:#74caff}
+
+.demo-panel{
+    padding:15px;
+    border:1px solid rgba(110,170,220,.23);
+    border-radius:12px;
+    background:rgba(17,39,62,.35);
+}
+.demo-layout{
+    display:grid;
+    grid-template-columns:1.35fr .8fr;
+    gap:16px;
+    align-items:stretch;
+}
+.demo-stage{
+    overflow:hidden;
+    border-radius:9px;
+    background:#101e2d;
+    border:1px solid rgba(110,170,220,.18);
+}
+.demo-stage svg{
+    display:block;
+    width:100%;
+}
+.demo-controls{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+.demo-controls label{
+    color:#bcd0e1;
+    font-size:13px;
+}
+.filter-options{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:7px;
+}
+.filter-btn{
+    padding:9px 10px;
+    border:1px solid rgba(105,175,225,.25);
+    border-radius:7px;
+    color:#c5d8e8;
+    background:rgba(35,75,110,.18);
+    text-align:left;
+    font-size:12px;
+    cursor:pointer;
+}
+.filter-btn.active{
+    border-color:#62c2ff;
+    background:rgba(55,140,195,.3);
+    color:#fff;
+}
+.filter-btn:hover{border-color:#62c2ff}
+.control-value{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:12px;
+    color:#b9ccdc;
+}
+.control-value strong{
+    color:#75caff;
+    font-size:15px;
+}
+.demo-controls input{
+    width:100%;
+    accent-color:#55baff;
+}
+.demo-result{
+    padding:11px;
+    border-radius:8px;
+    background:rgba(55,105,150,.16);
+    color:#b7cadd;
+    font-size:12px;
+    line-height:1.7;
+}
+.demo-result strong{color:#75caff}
+.legend{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-top:10px;
+    color:#aebfd0;
+    font-size:11px;
+}
+.legend span{
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+.legend i{
+    display:inline-block;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+}
+.workflow{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+}
+.flow-step{
+    position:relative;
+    padding:12px 6px;
+    text-align:center;
+    border:1px solid rgba(110,170,220,.2);
+    border-radius:9px;
+    background:rgba(25,55,85,.28);
+}
+.flow-step .num{
+    display:block;
+    color:#69c6ff;
+    font-size:11px;
+    margin-bottom:5px;
+}
+.flow-step b{
+    display:block;
+    font-size:13px;
+    color:#d9edff;
+}
+.flow-step small{
+    display:block;
+    margin-top:5px;
+    color:#9eb4c8;
+    font-size:10px;
+}
+.question{
+    padding:15px 17px;
+    border-left:3px solid #59baff;
+    border-radius:8px;
+    background:rgba(45,105,155,.13);
+}
+.question h3{
+    margin:0 0 7px;
+    font-size:15px;
+}
+.question p{
+    margin:0;
+    color:#bdcede;
+    font-size:13px;
+    line-height:1.7;
+}
+@media(max-width:760px){
+    .rules{grid-template-columns:1fr}
+    .demo-layout{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+    .compare{grid-template-columns:1fr}
+    .workflow{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+<div class="kicker">第一课时｜认识 PCG　/　17</div>
+
+<h2>过滤 Filter：剔除不合理候选点</h2>
+
+<p class="lead">
+过滤根据条件判断候选点是否保留。例如坡度过大、距离道路太近或处于禁入区域的点，可以被剔除。
+</p>
+
+<!-- 01 核心概念 -->
+<section class="filter-intro">
+    <strong>Filter 的核心作用：</strong>
+    对生成的候选点进行条件判断，只保留符合规则的位置。
+    它不是重新生成点，而是对已有点数据进行筛选。
+</section>
+
+<!-- 02 过滤前后 -->
+<h3 class="section-title">01｜过滤前后：让生成结果更合理</h3>
+
+<div class="compare">
+
+    <div class="compare-card">
+        <span class="tag">BEFORE FILTER</span>
+        <h3>过滤前｜候选点未经筛选</h3>
+
+        <svg viewBox="0 0 360 190">
+            <defs>
+                <pattern id="gridBefore" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M20 0H0V20" fill="none" stroke="#29445c" stroke-width="1"/>
+                </pattern>
+            </defs>
+
+            <rect width="360" height="190" fill="#122438"/>
+            <rect width="360" height="190" fill="url(#gridBefore)"/>
+
+            <!-- 道路 -->
+            <rect x="0" y="76" width="360" height="39" fill="#657587" opacity=".75"/>
+            <path d="M0 95H360" stroke="#e8dba1" stroke-width="2" stroke-dasharray="12 9"/>
+
+            <!-- 建筑 -->
+            <rect x="235" y="15" width="88" height="42" rx="3" fill="#536c84"/>
+            <rect x="245" y="24" width="18" height="12" fill="#a6c6dd"/>
+            <rect x="276" y="24" width="18" height="12" fill="#a6c6dd"/>
+
+            <!-- 陡坡 -->
+            <path d="M10 145L85 120L150 190H10Z" fill="#795d4c" opacity=".7"/>
+            <path d="M10 145L85 120L150 190" fill="none" stroke="#d1a77e" stroke-width="2"/>
+
+            <!-- 候选点 -->
+            <g fill="#71d5ff" stroke="#e2f7ff" stroke-width="1">
+                <circle cx="28" cy="28" r="5"/><circle cx="75" cy="40" r="5"/>
+                <circle cx="130" cy="30" r="5"/><circle cx="190" cy="35" r="5"/>
+                <circle cx="220" cy="25" r="5"/><circle cx="340" cy="35" r="5"/>
+                <circle cx="40" cy="90" r="5"/><circle cx="100" cy="100" r="5"/>
+                <circle cx="155" cy="90" r="5"/><circle cx="205" cy="105" r="5"/>
+                <circle cx="270" cy="90" r="5"/><circle cx="330" cy="105" r="5"/>
+                <circle cx="35" cy="160" r="5"/><circle cx="75" cy="145" r="5"/>
+                <circle cx="110" cy="165" r="5"/><circle cx="180" cy="150" r="5"/>
+                <circle cx="220" cy="165" r="5"/><circle cx="330" cy="155" r="5"/>
+            </g>
+
+            <g fill="#ff7777" font-size="10">
+                <text x="10" y="185">陡坡区域</text>
+                <text x="250" y="70">建筑区域</text>
+            </g>
+        </svg>
+
+        <p>候选点可能出现在道路、建筑附近或不适合生成的地形上。</p>
+    </div>
+
+    <div class="compare-card">
+        <span class="tag">AFTER FILTER</span>
+        <h3>过滤后｜只保留合理位置</h3>
+
+        <svg viewBox="0 0 360 190">
+            <defs>
+                <pattern id="gridAfter" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M20 0H0V20" fill="none" stroke="#29445c" stroke-width="1"/>
+                </pattern>
+            </defs>
+
+            <rect width="360" height="190" fill="#122438"/>
+            <rect width="360" height="190" fill="url(#gridAfter)"/>
+
+            <rect x="0" y="76" width="360" height="39" fill="#657587" opacity=".75"/>
+            <path d="M0 95H360" stroke="#e8dba1" stroke-width="2" stroke-dasharray="12 9"/>
+
+            <rect x="235" y="15" width="88" height="42" rx="3" fill="#536c84"/>
+            <rect x="245" y="24" width="18" height="12" fill="#a6c6dd"/>
+            <rect x="276" y="24" width="18" height="12" fill="#a6c6dd"/>
+
+            <path d="M10 145L85 120L150 190H10Z" fill="#795d4c" opacity=".7"/>
+            <path d="M10 145L85 120L150 190" fill="none" stroke="#d1a77e" stroke-width="2"/>
+
+            <!-- 保留点 -->
+            <g fill="#72d6a0" stroke="#e1fff0" stroke-width="1">
+                <circle cx="28" cy="28" r="5"/><circle cx="75" cy="40" r="5"/>
+                <circle cx="130" cy="30" r="5"/><circle cx="190" cy="35" r="5"/>
+                <circle cx="340" cy="35" r="5"/>
+                <circle cx="180" cy="50" r="5"/>
+                <circle cx="35" cy="160" r="5"/><circle cx="180" cy="150" r="5"/>
+                <circle cx="220" cy="165" r="5"/><circle cx="330" cy="155" r="5"/>
+            </g>
+
+            <!-- 被剔除标记 -->
+            <g stroke="#ff7777" stroke-width="2" stroke-linecap="round">
+                <path d="M93 84l10 10m0-10l-10 10"/>
+                <path d="M148 84l10 10m0-10l-10 10"/>
+                <path d="M265 84l10 10m0-10l-10 10"/>
+                <path d="M30 150l10 10m0-10l-10 10"/>
+                <path d="M75 135l10 10m0-10l-10 10"/>
+            </g>
+        </svg>
+
+        <p>剔除不符合规则的点，保留适合生成对象的位置。</p>
+    </div>
+
+</div>
+
+<!-- 03 三种过滤方式 -->
+<h3 class="section-title">02｜三类常见过滤规则</h3>
+
+<div class="rules">
+
+    <div class="rule-card">
+        <div class="icon">
+            <svg viewBox="0 0 150 75">
+                <path d="M12 60L48 18L83 48L125 12" fill="none" stroke="#8ab8d8" stroke-width="2"/>
+                <path d="M12 60L125 60" stroke="#47657d" stroke-width="1"/>
+                <path d="M48 18L48 60" stroke="#ff9b6c" stroke-dasharray="3 3"/>
+                <circle cx="48" cy="18" r="5" fill="#ff9b6c"/>
+                <circle cx="83" cy="48" r="5" fill="#69c9ff"/>
+                <text x="55" y="13" fill="#ffb08c" font-size="9">坡度过大</text>
+            </svg>
+        </div>
+        <h3>① 地形过滤</h3>
+        <p>
+            根据地形属性判断位置是否适合生成。<br>
+            <b>坡度：</b>剔除陡坡位置。<br>
+            <b>高度：</b>限制生成高度范围。<br>
+            <b>法线：</b>判断地表朝向。
+        </p>
+    </div>
+
+    <div class="rule-card">
+        <div class="icon">
+            <svg viewBox="0 0 150 75">
+                <rect x="8" y="27" width="134" height="23" rx="3" fill="#536d83"/>
+                <path d="M8 38H142" stroke="#f1dda0" stroke-width="2" stroke-dasharray="8 6"/>
+                <rect x="8" y="14" width="134" height="49" rx="5" fill="#ff9d69" opacity=".12" stroke="#ff9d69" stroke-dasharray="4 3"/>
+                <g fill="#ff9d69">
+                    <circle cx="22" cy="8" r="3"/><circle cx="75" cy="8" r="3"/>
+                    <circle cx="130" cy="8" r="3"/><circle cx="22" cy="68" r="3"/>
+                    <circle cx="75" cy="68" r="3"/><circle cx="130" cy="68" r="3"/>
+                </g>
+            </svg>
+        </div>
+        <h3>② 距离过滤</h3>
+        <p>
+            根据候选点与其他对象的距离筛选。<br>
+            <b>道路距离：</b>避免树木紧贴道路。<br>
+            <b>建筑距离：</b>避免对象重叠。<br>
+            <b>安全范围：</b>保留必要空间。
+        </p>
+    </div>
+
+    <div class="rule-card">
+        <div class="icon">
+            <svg viewBox="0 0 150 75">
+                <defs>
+                    <linearGradient id="attrGradient">
+                        <stop offset="0%" stop-color="#e7f5ff"/>
+                        <stop offset="100%" stop-color="#263c54"/>
+                    </linearGradient>
+                </defs>
+                <rect x="12" y="10" width="126" height="52" rx="5" fill="url(#attrGradient)"/>
+                <g fill="#5ed2a0">
+                    <circle cx="30" cy="25" r="4"/><circle cx="60" cy="42" r="4"/>
+                    <circle cx="90" cy="22" r="4"/>
+                </g>
+                <g stroke="#ff7777" stroke-width="2">
+                    <path d="M112 35l10 10m0-10l-10 10"/>
+                </g>
+            </svg>
+        </div>
+        <h3>③ 属性过滤</h3>
+        <p>
+            根据点数据携带的属性进行筛选。<br>
+            <b>标签：</b>只保留指定标签。<br>
+            <b>类别：</b>筛选指定对象类型。<br>
+            <b>密度/遮罩：</b>根据属性值判断。
+        </p>
+    </div>
+
+</div>
+
+<!-- 04 交互演示 -->
+<h3 class="section-title">03｜交互演示：哪些点应该被剔除？</h3>
+
+<section class="demo-panel">
+    <div class="demo-layout">
+
+        <div>
+            <div class="demo-stage">
+                <svg id="filterScene" viewBox="0 0 600 300">
+                    <defs>
+                        <pattern id="sceneGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                            <path d="M30 0H0V30" fill="none" stroke="#304b63" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+
+                    <rect width="600" height="300" fill="#142638"/>
+                    <rect width="600" height="300" fill="url(#sceneGrid)"/>
+
+                    <!-- 道路 -->
+                    <rect x="0" y="118" width="600" height="48" fill="#627589"/>
+                    <path d="M0 142H600" stroke="#eadca4" stroke-width="2" stroke-dasharray="15 12"/>
+
+                    <!-- 建筑 -->
+                    <rect x="405" y="25" width="115" height="67" rx="4" fill="#546e85"/>
+                    <rect x="417" y="36" width="23" height="17" fill="#9fc3df"/>
+                    <rect x="454" y="36" width="23" height="17" fill="#9fc3df"/>
+                    <rect x="490" y="36" width="18" height="17" fill="#9fc3df"/>
+                    <text x="462" y="19" fill="#b5c9d9" font-size="11" text-anchor="middle">建筑</text>
+
+                    <!-- 坡地 -->
+                    <path d="M0 220L125 175L240 300H0Z" fill="#755b49" opacity=".85"/>
+                    <path d="M0 220L125 175L240 300" stroke="#d1a77e" stroke-width="2" fill="none"/>
+                    <text x="75" y="252" fill="#f1c6a0" font-size="12">陡坡区域</text>
+
+                    <!-- 候选点 -->
+                    <g id="filterPoints"></g>
+
+                    <text x="16" y="285" fill="#91abc0" font-size="10">
+                        PCG FILTER SIMULATION / 示意场景
+                    </text>
+                </svg>
+            </div>
+
+            <div class="legend">
+                <span><i style="background:#72d6a0"></i>保留点</span>
+                <span><i style="background:#ff7777"></i>剔除点</span>
+                <span><i style="background:#72caff"></i>候选点</span>
+            </div>
+        </div>
+
+        <div class="demo-controls">
+
+            <label>选择过滤规则</label>
+
+            <div class="filter-options">
+                <button type="button" class="filter-btn active" data-rule="slope">
+                    ① 地形过滤｜剔除陡坡上的点
+                </button>
+                <button type="button" class="filter-btn" data-rule="road">
+                    ② 距离过滤｜避开道路区域
+                </button>
+                <button type="button" class="filter-btn" data-rule="building">
+                    ③ 距离过滤｜避开建筑区域
+                </button>
+            </div>
+
+            <div class="control-value">
+                <label for="filterStrength">过滤范围</label>
+                <strong id="filterValue">50%</strong>
+            </div>
+
+            <input id="filterStrength" type="range"
+                   min="20" max="100" step="5" value="50">
+
+            <div class="demo-result" id="filterResult" aria-live="polite">
+                <strong>地形过滤</strong><br>
+                剔除陡坡区域内的候选点，避免在不适合的地形上生成树木。
+            </div>
+
+            <p style="font-size:11px;color:#8fa9bf;line-height:1.6;margin:0">
+                尝试切换不同规则，观察红色剔除点与绿色保留点的变化。
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- 05 流程 -->
+<h3 class="section-title">04｜PCG 过滤工作流程</h3>
+
+<div class="workflow">
+    <div class="flow-step">
+        <span class="num">STEP 01</span>
+        <b>生成候选点</b>
+        <small>Surface Sampler</small>
+    </div>
+    <div class="flow-step">
+        <span class="num">STEP 02</span>
+        <b>读取属性</b>
+        <small>坡度 / 距离 / 标签</small>
+    </div>
+    <div class="flow-step">
+        <span class="num">STEP 03</span>
+        <b>条件过滤</b>
+        <small>保留或剔除</small>
+    </div>
+    <div class="flow-step">
+        <span class="num">STEP 04</span>
+        <b>生成对象</b>
+        <small>Static Mesh Spawner</small>
+    </div>
+</div>
+
+<!-- 06 思考 -->
+<h3 class="section-title">05｜课堂思考</h3>
+
+<section class="question">
+    <h3>如果要在校园内生成一片树林……</h3>
+    <p>
+        如何避免树木出现在道路上？如何避免树木与建筑重叠？
+        如何剔除坡度过大的位置？
+        <br>
+        <strong style="color:#73caff">思考：能否组合多种过滤条件，形成一套完整的场景生成规则？</strong>
+    </p>
+</section>
+
+</main>
+
+<script>
+(() => {
+    const group = document.getElementById('filterPoints');
+    const slider = document.getElementById('filterStrength');
+    const valueLabel = document.getElementById('filterValue');
+    const result = document.getElementById('filterResult');
+    const buttons = [...document.querySelectorAll('.filter-btn')];
+
+    if (!group || !slider) return;
+
+    const points = [];
+
+    // 生成固定位置的候选点
+    for (let i = 0; i < 75; i++) {
+        const x = 18 + ((i * 83 + 29) % 564);
+        const y = 15 + ((i * 47 + 13) % 270);
+
+        // 左下方为陡坡区域
+        const slope = x < 240 && y > 175 &&
+            y > 218 - x * .19;
+
+        // 道路附近区域
+        const road = y > 95 && y < 190;
+
+        // 建筑周围区域
+        const building = x > 380 && x < 545 &&
+            y > 8 && y < 110;
+
+        points.push({x,y,slope,road,building});
+    }
+
+    let currentRule = 'slope';
+
+    const descriptions = {
+        slope: {
+            title: '地形过滤',
+            text: '剔除陡坡区域内的候选点，避免在不适合的地形上生成树木。'
+        },
+        road: {
+            title: '道路距离过滤',
+            text: '剔除道路附近的候选点，为道路保留通行空间，避免树木侵入道路。'
+        },
+        building: {
+            title: '建筑距离过滤',
+            text: '剔除建筑周围的候选点，减少树木与建筑之间的空间冲突。'
+        }
+    };
+
+    function render() {
+        const strength = Number(slider.value) / 100;
+        const info = descriptions[currentRule];
+
+        let kept = 0;
+        let removed = 0;
+
+        group.innerHTML = points.map(p => {
+            const inArea = p[currentRule];
+
+            // 过滤范围越大，越容易剔除规则区域内的点
+            const threshold = currentRule === 'slope'
+                ? strength
+                : strength;
+
+            const remove = inArea &&
+                ((p.x * 7 + p.y * 13) % 100) < threshold * 100;
+
+            if (remove) removed++;
+            else kept++;
+
+            const color = remove ? '#ff7777' : '#72d6a0';
+            const opacity = remove ? .9 : .95;
+
+            return `
+                <circle
+                    cx="${p.x}"
+                    cy="${p.y}"
+                    r="${remove ? 4 : 4.3}"
+                    fill="${color}"
+                    fill-opacity="${opacity}"
+                    stroke="${remove ? '#ffd0c7' : '#dffff0'}"
+                    stroke-width="1"
+                />
+            `;
+        }).join('');
+
+        valueLabel.textContent = slider.value + '%';
+
+        result.innerHTML = `
+            <strong>${info.title}</strong><br>
+            ${info.text}
+            <br><br>
+            <span style="color:#72d6a0">保留 ${kept} 个点</span>
+            <span style="color:#ff8989;margin-left:10px">剔除 ${removed} 个点</span>
+        `;
+    }
+
+    buttons.forEach(button => {
+        button.addEventListener('click', () => {
+            buttons.forEach(b => b.classList.remove('active'));
+            button.classList.add('active');
+            currentRule = button.dataset.rule;
+            render();
+        });
+    });
+
+    slider.addEventListener('input',render);
+
+    render();
+})();
+</script>
+
+<script src="../js/slide-17.js"></script>
+</body>
+</html>

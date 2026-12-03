@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>01｜UE5 程序化内容生成 PCG</title>
+
+    <link rel="stylesheet" href="../css/common.css">
+
+    <style>
+        /* ==============================
+           第一页专属样式
+        ============================== */
+
+        .slide {
+            position: relative;
+        }
+
+        /* 主视觉区域 */
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            align-items: center;
+            gap: 34px;
+            margin-top: 28px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 5vw, 76px);
+            line-height: 1.12;
+            letter-spacing: -2px;
+            margin: 20px 0;
+        }
+
+        .hero h1 em {
+            color: #4ed9e9;
+            font-style: normal;
+        }
+
+        .eyebrow {
+            color: #4ed9e9;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .lead {
+            color: #d2e0ee;
+            font-size: 19px;
+            line-height: 1.9;
+            max-width: 650px;
+        }
+
+        /* 右侧图片容器 */
+
+        .hero-visual {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            overflow: hidden;
+            border-radius: 18px;
+            border: 1px solid rgba(83, 211, 235, .42);
+            background: #0b1b2b;
+            box-shadow:
+                0 18px 50px rgba(0, 0, 0, .35),
+                0 0 25px rgba(47, 188, 220, .08);
+        }
+
+        .hero-visual img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform .6s ease;
+        }
+
+        .hero-visual:hover img {
+            transform: scale(1.025);
+        }
+
+        .image-caption {
+            position: absolute;
+            left: 16px;
+            bottom: 16px;
+            z-index: 2;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: rgba(4, 15, 27, .86);
+            border: 1px solid rgba(83, 211, 235, .38);
+            color: #d9f5ff;
+            font-size: 13px;
+            backdrop-filter: blur(8px);
+        }
+
+        .image-caption .dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-right: 7px;
+            border-radius: 50%;
+            background: #4ed9e9;
+            box-shadow: 0 0 9px #4ed9e9;
+        }
+
+        /* 课程标签 */
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .tags span {
+            padding: 8px 15px;
+            border: 1px solid rgba(83, 180, 220, .45);
+            border-radius: 30px;
+            color: #c7e8f5;
+            font-size: 13px;
+            background: rgba(22, 57, 82, .24);
+        }
+
+        /* ==============================
+           课程导入问题
+        ============================== */
+
+        .think {
+            margin-top: 28px;
+            padding: 22px 25px;
+            border: 1px solid rgba(79, 201, 230, .3);
+            border-left: 3px solid #4ed9e9;
+            border-radius: 12px;
+            background: linear-gradient(100deg,
+                    rgba(22, 67, 91, .38),
+                    rgba(10, 30, 49, .6));
+        }
+
+        .think small {
+            display: block;
+            margin-bottom: 10px;
+            color: #4ed9e9;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        .think strong {
+            display: block;
+            color: #f0f7ff;
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+
+        .think p {
+            margin: 0;
+            color: #c1d2e2;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        /* ==============================
+           PCG 三步生成流程
+        ============================== */
+
+        .forest-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 22px;
+        }
+
+        .forest-strip>div {
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(82, 170, 210, .25);
+            background: rgba(16, 42, 64, .45);
+            transition: .3s ease;
+        }
+
+        .forest-strip>div:hover {
+            border-color: #4ed9e9;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(35, 193, 225, .1);
+        }
+
+        .forest-strip b {
+            display: block;
+            color: #4ed9e9;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .forest-strip span {
+            color: #c5d8e8;
+            font-size: 13px;
+        }
+
+        /* ==============================
+           传统制作与 PCG 对比
+        ============================== */
+
+        .comparison {
+            margin-top: 32px;
+        }
+
+        .section-heading {
+            margin-bottom: 17px;
+        }
+
+        .section-heading small {
+            display: block;
+            color: #4ed9e9;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 7px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            color: #f0f7ff;
+            font-size: 23px;
+        }
+
+        .section-heading p {
+            margin: 8px 0 0;
+            color: #a9c0d4;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .compare-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 13px;
+            border: 1px solid rgba(83, 180, 220, .28);
+            background: linear-gradient(145deg,
+                    rgba(18, 45, 68, .9),
+                    rgba(8, 25, 42, .95));
+            transition: .3s ease;
+        }
+
+        .compare-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(78, 217, 233, .7);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+        }
+
+        .compare-card.pcg {
+            border-color: rgba(78, 217, 233, .5);
+            background: linear-gradient(145deg,
+                    rgba(15, 58, 77, .9),
+                    rgba(8, 28, 48, .96));
+        }
+
+        /* 对比图片 */
+
+        .compare-image {
+            height: 175px;
+            position: relative;
+            overflow: hidden;
+            background: #102b40;
+        }
+
+        .compare-image img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            transition: transform .5s ease;
+        }
+
+        .compare-card:hover .compare-image img {
+            transform: scale(1.05);
+        }
+
+        .compare-image-label {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            padding: 6px 11px;
+            border-radius: 5px;
+            background: rgba(3, 15, 27, .82);
+            color: #e5f7ff;
+            font-size: 12px;
+            border: 1px solid rgba(125, 200, 225, .25);
+        }
+
+        /* 手工搭建示意图 */
+
+        .manual-scene {
+            height: 100%;
+            min-height: 175px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse at 50% 120%,
+                    rgba(58, 119, 80, .65),
+                    transparent 65%),
+                linear-gradient(160deg, #142f43, #0a1b2c);
+        }
+
+        .manual-scene::before {
+            content: "";
+            position: absolute;
+            width: 130%;
+            height: 70px;
+            bottom: -36px;
+            left: -15%;
+            border-radius: 50%;
+            background: #294e3d;
+            transform: rotate(-5deg);
+        }
+
+        .manual-trees {
+            position: relative;
+            z-index: 1;
+            width: 85%;
+            display: flex;
+            justify-content: space-around;
+            align-items: end;
+        }
+
+        .manual-tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            transition: transform .3s ease;
+        }
+
+        .manual-tree:nth-child(even) {
+            transform: translateY(-15px);
+        }
+
+        .manual-tree .leaves {
+            color: #54a879;
+            font-size: 37px;
+            line-height: 1;
+            text-shadow: 0 0 12px rgba(82, 190, 123, .25);
+        }
+
+        .manual-tree .trunk {
+            width: 5px;
+            height: 17px;
+            background: #8e7251;
+            border-radius: 2px;
+        }
+
+        .manual-tree:nth-child(3) .leaves {
+            color: #75a95d;
+            font-size: 49px;
+        }
+
+        .manual-tree:nth-child(5) .leaves {
+            color: #3c926c;
+            font-size: 30px;
+        }
+
+        .manual-point {
+            position: absolute;
+            color: #f3c56b;
+            font-size: 13px;
+        }
+
+        .manual-point.p1 {
+            top: 25px;
+            left: 15%;
+        }
+
+        .manual-point.p2 {
+            top: 65px;
+            left: 40%;
+        }
+
+        .manual-point.p3 {
+            top: 20px;
+            right: 17%;
+        }
+
+        .manual-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 13px;
+            z-index: 2;
+            color: #c8d7d0;
+            font-size: 11px;
+        }
+
+        /* 卡片文字 */
+
+        .compare-content {
+            padding: 17px 19px 19px;
+        }
+
+        .compare-content h3 {
+            margin: 0 0 9px;
+            color: #f0f7ff;
+            font-size: 19px;
+        }
+
+        .compare-content p {
+            margin: 0 0 13px;
+            color: #b9ccdc;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .compare-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .compare-features span {
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: rgba(20, 58, 78, .48);
+            color: #c9e2ee;
+            font-size: 12px;
+        }
+
+        .compare-features span::before {
+            content: "•";
+            color: #4ed9e9;
+            margin-right: 6px;
+        }
+
+        .manual .compare-features span::before {
+            color: #e9bd75;
+        }
+
+        /* 对比结论 */
+
+        .compare-summary {
+            margin-top: 17px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            border: 1px solid rgba(78, 217, 233, .25);
+            border-radius: 9px;
+            background: rgba(18, 66, 83, .24);
+        }
+
+        .summary-icon {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4ed9e9;
+            font-size: 19px;
+            background: rgba(78, 217, 233, .12);
+        }
+
+        .compare-summary p {
+            margin: 0;
+            color: #c8dce9;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .compare-summary strong {
+            color: #4ed9e9;
+        }
+
+        /* ==============================
+           学习路线
+        ============================== */
+
+        .route {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .route>div {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border: 1px solid rgba(75, 170, 205, .25);
+            border-radius: 9px;
+            background: rgba(14, 38, 58, .5);
+            transition: .3s ease;
+        }
+
+        .route>div:hover {
+            border-color: #4ed9e9;
+            background: rgba(25, 75, 100, .45);
+        }
+
+        .route b {
+            color: #4ed9e9;
+            font-size: 22px;
+        }
+
+        .route span {
+            color: #d8e6f4;
+            font-size: 14px;
+        }
+
+        /* ==============================
+           页面响应式布局
+        ============================== */
+
+        @media (max-width: 850px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-visual {
+                aspect-ratio: 16 / 9;
+            }
+
+            .forest-strip {
+                grid-template-columns: 1fr;
+            }
+
+            .route {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .compare-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 44px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .route {
+                grid-template-columns: 1fr;
+            }
+
+            .think strong {
+                font-size: 19px;
+            }
+
+            .compare-features {
+                grid-template-columns: 1fr;
+            }
+
+            .compare-image {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="slide">
+
+        <!-- ==============================
+         页面标题
+    ============================== -->
+
+        <div class="kicker">
+            课程导入　/　01
+        </div>
+
+
+        <!-- ==============================
+         主视觉区域
+    ============================== -->
+
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <div class="eyebrow">
+                    UNREAL ENGINE 5 · PROCEDURAL CONTENT GENERATION
+                </div>
+
+                <h1>
+                    UE5 程序化<br>
+                    <em>内容生成 PCG</em>
+                </h1>
+
+                <p class="lead">
+                    从规则系统到可探索的数字世界。
+                    让创作意图变成可调节、可复用的生成规则。
+                </p>
+
+                <div class="tags">
+                    <span>2 × 45 分钟</span>
+                    <span>UE 5游戏引擎</span>
+                    <span>交互实验</span>
+                    <span>数字媒体技术</span>
+                </div>
+
+            </div>
+
+            <div class="hero-visual">
+
+                <img src="../assets/images/pcg-forest-editor.png" alt="UE5 PCG 程序化森林生成场景">
+
+                <div class="image-caption">
+                    <span class="dot"></span>
+                    UE5 PCG · Procedural Forest Generation
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==============================
+         课程导入问题
+    ============================== -->
+
+        <section class="think">
+
+            <small>
+                THINK ABOUT IT / 课程导入
+            </small>
+
+            <strong>
+                如果要生成一片森林，你会怎么做？
+            </strong>
+
+            <p>
+                逐棵摆放、批量复制，还是让规则决定树木在哪里生长？
+                想一想：如何同时控制密度、坡度、道路边界与自然变化？
+            </p>
+
+        </section>
+
+
+        <!-- ==============================
+         PCG 生成流程
+    ============================== -->
+
+        <section class="forest-strip">
+
+            <div>
+                <b>01 / DEFINE</b>
+                <span>定义生成区域与空间约束</span>
+            </div>
+
+            <div>
+                <b>02 / SAMPLE</b>
+                <span>产生候选点并筛选位置</span>
+            </div>
+
+            <div>
+                <b>03 / GENERATE</b>
+                <span>实例化资产，形成场景</span>
+            </div>
+
+        </section>
+
+
+        <!-- ==============================
+         传统手工制作 VS PCG
+    ============================== -->
+
+        <section class="comparison">
+
+            <div class="section-heading">
+
+                <small>
+                    FROM MANUAL TO PROCEDURAL
+                    / 技术变革
+                </small>
+
+                <h2>
+                    从手工搭建到程序化生成
+                </h2>
+
+                <p>
+                    当三维场景越来越复杂，我们能否让计算机代替重复劳动？
+                    PCG 正是解决这一问题的重要技术。
+                </p>
+
+            </div>
+
+
+            <div class="compare-grid">
+
+                <!-- 传统手工制作 -->
+
+                <article class="compare-card manual">
+
+                    <div class="compare-image">
+
+                        <img src="../assets/images/traditional.png" alt="TRADITIONAL · 传统方式">
+
+                        <div class="compare-image-label">
+                            TRADITIONAL · 传统方式
+                        </div>
+
+                    </div>
+
+
+                    <div class="compare-content">
+
+                        <h3>
+                            传统手工制作
+                        </h3>
+
+                        <p>
+                            开发者需要逐个摆放树木、岩石、草地等模型，
+                            通过手动调整位置、旋转和缩放来完成场景搭建。
+                        </p>
+
+                        <div class="compare-features">
+
+                            <span>逐个摆放模型</span>
+                            <span>重复操作较多</span>
+                            <span>修改成本较高</span>
+                            <span>依赖人工调整</span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- PCG 程序化生成 -->
+
+                <article class="compare-card pcg">
+
+                    <div class="compare-image">
+
+                        <img src="../assets/images/pcg.png" alt="UE5 PCG 程序化森林生成效果">
+
+                        <div class="compare-image-label">
+                            UE5 PCG · PROCEDURAL
+                        </div>
+
+                    </div>
+
+
+                    <div class="compare-content">
+
+                        <h3>
+                            PCG 程序化生成
+                        </h3>
+
+                        <p>
+                            开发者不需要手动操作，而是通过节点、规则和算法设定生成条件，
+                            由计算机自动完成场景元素的分布与实例化。
+                        </p>
+
+
+
+                        <div class="compare-features">
+
+                            <span>规则控制生成</span>
+                            <span>批量创建场景</span>
+                            <span>参数灵活调整</span>
+                            <span>规则重复利用</span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- 对比总结 -->
+
+            <div class="compare-summary">
+
+                <div class="summary-icon">
+                    ✦
+                </div>
+
+                <p>
+                    <strong>核心转变：</strong>
+                    从手动决定每一个模型的位置，
+                    转变为通过规则决定模型如何生成。
+                    让重复的工作交给计算机，让设计者专注于创意与规则。
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==============================
+         课程学习路线
+    ============================== -->
+
+        <section class="route">
+
+            <div>
+                <b>01</b>
+                <span>认识 PCG</span>
+            </div>
+
+            <div>
+                <b>02</b>
+                <span>理解节点</span>
+            </div>
+
+            <div>
+                <b>03</b>
+                <span>构建规则</span>
+            </div>
+
+            <div>
+                <b>04</b>
+                <span>生成场景</span>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- 第一页原有专属脚本 -->
+
+    <script src="../js/slide-01.js"></script>
+
+</body>
+
+</html>

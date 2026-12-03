@@ -1,0 +1,620 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>23｜性能基础：数量、资产与更新频率</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+.performance-lab{
+  display:grid;
+  grid-template-columns: 0.9fr 1.35fr 0.9fr;
+  gap:16px;
+  margin-top:22px;
+}
+.lab-panel{
+  min-width:0;
+  padding:17px;
+  border:1px solid rgba(100,170,230,.2);
+  border-radius:12px;
+  background:rgba(15,32,52,.72);
+}
+.panel-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  color:#8fc9ff;
+  font-size:14px;
+  font-weight:700;
+}
+.panel-title span{
+  color:#718da8;
+  font-size:10px;
+  letter-spacing:1px;
+}
+.control-group{margin-bottom:19px}
+.control-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:9px;
+  color:#dceafa;
+  font-size:12px;
+}
+.control-head strong{
+  color:#62c6ff;
+  font-size:13px;
+}
+.lab-panel input[type=range]{
+  width:100%;
+  accent-color:#42b9ff;
+  cursor:pointer;
+}
+.option-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.option{
+  flex:1;
+  min-width:55px;
+  padding:8px 5px;
+  border:1px solid #29435d;
+  border-radius:6px;
+  background:#14283d;
+  color:#a9c0d6;
+  font-size:11px;
+  cursor:pointer;
+}
+.option.active{
+  border-color:#43baff;
+  background:rgba(40,143,211,.2);
+  color:#8bd5ff;
+}
+.scene-box{
+  position:relative;
+  height:245px;
+  overflow:hidden;
+  border-radius:9px;
+  background:linear-gradient(180deg,#17344c 0%,#294d56 52%,#1c342d 53%,#10251f 100%);
+}
+.scene-sky{
+  position:absolute;
+  top:18px;
+  right:22px;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  background:rgba(255,220,145,.8);
+  box-shadow:0 0 35px rgba(255,210,120,.35);
+}
+.scene-hill{
+  position:absolute;
+  bottom:0;
+  width:120%;
+  height:90px;
+  left:-10%;
+  background:#1b4435;
+  border-radius:50% 50% 0 0;
+}
+#forestObjects{
+  position:absolute;
+  inset:0;
+}
+.tree{
+  position:absolute;
+  bottom:25px;
+  width:0;
+  height:0;
+  border-left:12px solid transparent;
+  border-right:12px solid transparent;
+  border-bottom:48px solid #3e9870;
+  transform-origin:bottom center;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.2));
+}
+.tree:before{
+  content:"";
+  position:absolute;
+  top:17px;
+  left:-9px;
+  border-left:9px solid transparent;
+  border-right:9px solid transparent;
+  border-bottom:36px solid #286b54;
+}
+.tree:after{
+  content:"";
+  position:absolute;
+  top:42px;
+  left:-2px;
+  width:4px;
+  height:15px;
+  background:#75553a;
+}
+.rock{
+  position:absolute;
+  bottom:25px;
+  width:15px;
+  height:10px;
+  border-radius:45% 55% 35% 35%;
+  background:#8999a0;
+  box-shadow:inset -3px -2px 3px #53646b;
+}
+.grass{
+  position:absolute;
+  bottom:25px;
+  width:3px;
+  height:12px;
+  background:#79ad65;
+  transform:rotate(20deg);
+}
+.scene-label{
+  position:absolute;
+  left:12px;
+  top:10px;
+  color:#d2e8f6;
+  font-size:10px;
+  letter-spacing:1px;
+}
+.scene-footer{
+  display:flex;
+  justify-content:space-between;
+  margin-top:10px;
+  color:#9bb1c6;
+  font-size:11px;
+}
+.metric-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-bottom:14px;
+}
+.metric{
+  padding:11px;
+  border-radius:8px;
+  background:#12283c;
+}
+.metric small{
+  display:block;
+  color:#829db6;
+  font-size:10px;
+}
+.metric strong{
+  display:block;
+  margin-top:5px;
+  color:#e6f4ff;
+  font-size:20px;
+}
+.metric strong.good{color:#66d6a1}
+.metric strong.warn{color:#ffc46b}
+.metric strong.bad{color:#ff8585}
+.status{
+  padding:10px;
+  border-radius:7px;
+  background:rgba(48,166,121,.12);
+  border:1px solid rgba(80,210,155,.2);
+  color:#83dfb5;
+  font-size:11px;
+  line-height:1.7;
+}
+.status.warning{
+  background:rgba(220,155,55,.1);
+  border-color:rgba(240,180,80,.25);
+  color:#f1c37c;
+}
+.status.danger{
+  background:rgba(220,80,80,.1);
+  border-color:rgba(240,100,100,.25);
+  color:#ffaaaa;
+}
+.lab-button{
+  width:100%;
+  padding:9px;
+  margin-top:12px;
+  border:1px solid #3379a7;
+  border-radius:6px;
+  background:#173d5c;
+  color:#bce5ff;
+  font-size:11px;
+  cursor:pointer;
+}
+.lab-button:hover{background:#20577f}
+.asset-info{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin-top:12px;
+}
+.asset-item{
+  padding:9px 5px;
+  border-radius:7px;
+  background:#13283b;
+  text-align:center;
+}
+.asset-item b{
+  display:block;
+  color:#c7e5fb;
+  font-size:12px;
+}
+.asset-item small{
+  color:#819ab1;
+  font-size:9px;
+}
+.bottom-knowledge{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:17px;
+}
+.knowledge{
+  padding:13px 15px;
+  border-left:3px solid #3b9fd8;
+  border-radius:6px;
+  background:rgba(25,53,78,.55);
+}
+.knowledge b{
+  display:block;
+  color:#8dcfff;
+  font-size:13px;
+  margin-bottom:5px;
+}
+.knowledge p{
+  margin:0;
+  color:#a9bed0;
+  font-size:11px;
+  line-height:1.7;
+}
+@media(max-width:760px){
+  .performance-lab{grid-template-columns:1fr}
+  .bottom-knowledge{grid-template-columns:1fr}
+  .scene-box{height:220px}
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+<div class="kicker">第一课时｜认识 PCG　/　23</div>
+<h2>性能基础：数量、资产与更新频率</h2>
+<p class="lead">
+生成数量、资产复杂度、碰撞设置和重生成频率都会影响项目性能。
+</p>
+
+<div class="performance-lab">
+
+<!-- 左侧：性能参数 -->
+<section class="lab-panel">
+  <div class="panel-title">
+    性能参数
+    <span>01 / CONTROL</span>
+  </div>
+
+  <div class="control-group">
+    <div class="control-head">
+      <label for="density">生成数量 / 密度</label>
+      <strong id="densityValue">50%</strong>
+    </div>
+    <input id="density" type="range" min="10" max="100" value="50">
+    <div class="scene-footer">
+      <span>稀疏</span><span>密集</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <div class="control-head">
+      <span>资产复杂度</span>
+      <strong id="assetValue">标准</strong>
+    </div>
+    <div class="option-row">
+      <button class="option" data-asset="low">低</button>
+      <button class="option active" data-asset="medium">标准</button>
+      <button class="option" data-asset="high">高</button>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <div class="control-head">
+      <span>碰撞设置</span>
+      <strong id="collisionValue">按需开启</strong>
+    </div>
+    <div class="option-row">
+      <button class="option active" data-collision="selective">按需</button>
+      <button class="option" data-collision="all">全部开启</button>
+      <button class="option" data-collision="none">关闭</button>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <div class="control-head">
+      <span>更新策略</span>
+      <strong id="updateValue">按需重生成</strong>
+    </div>
+    <div class="option-row">
+      <button class="option" data-update="realtime">实时</button>
+      <button class="option" data-update="instance">实例化</button>
+      <button class="option active" data-update="ondemand">按需</button>
+    </div>
+  </div>
+
+  <button class="lab-button" id="resetBtn">↺ 恢复默认参数</button>
+</section>
+
+<!-- 中间：场景预览 -->
+<section class="lab-panel">
+  <div class="panel-title">
+    PCG 场景预览
+    <span>02 / SCENE</span>
+  </div>
+
+  <div class="scene-box">
+    <div class="scene-sky"></div>
+    <div class="scene-hill"></div>
+    <div class="scene-label">PROCEDURAL FOREST</div>
+    <div id="forestObjects"></div>
+  </div>
+
+  <div class="scene-footer">
+    <span>程序化森林生成示意</span>
+    <span id="objectCount">对象数量：约 50</span>
+  </div>
+
+  <div class="asset-info">
+    <div class="asset-item">
+      <b id="treeCount">25</b>
+      <small>树木</small>
+    </div>
+    <div class="asset-item">
+      <b id="rockCount">12</b>
+      <small>岩石</small>
+    </div>
+    <div class="asset-item">
+      <b id="grassCount">13</b>
+      <small>草丛</small>
+    </div>
+  </div>
+</section>
+
+<!-- 右侧：性能诊断 -->
+<section class="lab-panel">
+  <div class="panel-title">
+    性能诊断
+    <span>03 / ANALYSIS</span>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric">
+      <small>性能负载指数</small>
+      <strong id="loadValue">42</strong>
+    </div>
+    <div class="metric">
+      <small>帧率参考</small>
+      <strong id="fpsValue" class="good">60 FPS</strong>
+    </div>
+    <div class="metric">
+      <small>资产复杂度</small>
+      <strong id="complexityValue">标准</strong>
+    </div>
+    <div class="metric">
+      <small>碰撞开销</small>
+      <strong id="collisionCost">适中</strong>
+    </div>
+  </div>
+
+  <div class="status" id="statusBox">
+    当前配置较为均衡。可以在保证视觉效果的同时控制生成开销。
+  </div>
+
+  <div style="margin-top:15px">
+    <div class="control-head">
+      <span>性能负载示意</span>
+      <strong id="loadPercent">42%</strong>
+    </div>
+    <div style="height:8px;background:#243b50;border-radius:10px;overflow:hidden">
+      <div id="loadBar" style="height:100%;width:42%;background:#54d6a0;border-radius:10px;transition:width .25s"></div>
+    </div>
+  </div>
+
+  <p style="font-size:10px;color:#829bb2;line-height:1.7;margin-top:13px">
+    注：负载指数和 FPS 为教学模拟数据，用于理解参数之间的关系，不代表 UE5 实际性能测试结果。
+  </p>
+</section>
+
+</div>
+
+<!-- 底部知识总结 -->
+<div class="bottom-knowledge">
+  <div class="knowledge">
+    <b>01 / 数量控制</b>
+    <p>控制采样密度，避免生成过多无效对象。</p>
+  </div>
+  <div class="knowledge">
+    <b>02 / 资产成本</b>
+    <p>关注模型面数、材质数量、碰撞设置与 LOD。</p>
+  </div>
+  <div class="knowledge">
+    <b>03 / 更新策略</b>
+    <p>结合实例化、分区管理与按需重生成降低开销。</p>
+  </div>
+</div>
+
+</main>
+
+<script>
+const density = document.getElementById('density');
+const forest = document.getElementById('forestObjects');
+
+const assetValue = document.getElementById('assetValue');
+const collisionValue = document.getElementById('collisionValue');
+const updateValue = document.getElementById('updateValue');
+
+let asset = 'medium';
+let collision = 'selective';
+let update = 'ondemand';
+
+function seededRandom(seed){
+  let value = seed;
+  return function(){
+    value = (value * 9301 + 49297) % 233280;
+    return value / 233280;
+  };
+}
+
+function renderScene(){
+  const amount = Math.round(Number(density.value) / 100 * 90);
+  const random = seededRandom(23);
+  forest.innerHTML = '';
+
+  let trees = 0;
+  let rocks = 0;
+  let grasses = 0;
+
+  for(let i=0;i<amount;i++){
+    const r = random();
+    const element = document.createElement('div');
+    const x = 3 + random() * 93;
+    const bottom = 25 + random() * 40;
+    const scale = .55 + random() * .75;
+
+    element.style.left = x + '%';
+    element.style.bottom = bottom + 'px';
+
+    if(r < .55){
+      element.className = 'tree';
+      element.style.transform = `scale(${scale})`;
+      if(asset === 'high'){
+        element.style.borderBottomColor = '#58b38a';
+      }else if(asset === 'low'){
+        element.style.borderBottomColor = '#347d61';
+      }
+      trees++;
+    }else if(r < .78){
+      element.className = 'rock';
+      element.style.transform = `scale(${scale})`;
+      rocks++;
+    }else{
+      element.className = 'grass';
+      element.style.transform = `scale(${scale}) rotate(${random()*35}deg)`;
+      grasses++;
+    }
+
+    forest.appendChild(element);
+  }
+
+  document.getElementById('treeCount').textContent = trees;
+  document.getElementById('rockCount').textContent = rocks;
+  document.getElementById('grassCount').textContent = grasses;
+  document.getElementById('objectCount').textContent = '对象数量：' + amount;
+  document.getElementById('densityValue').textContent = density.value + '%';
+
+  updateMetrics(amount);
+}
+
+function updateMetrics(amount){
+  const assetCost = {low:10,medium:25,high:45}[asset];
+  const collisionCost = {none:0,selective:10,all:25}[collision];
+  const updateCost = {realtime:25,instance:5,ondemand:0}[update];
+
+  const load = Math.min(100,Math.round(
+    amount * .48 + assetCost + collisionCost + updateCost
+  ));
+
+  const fps = Math.max(18,Math.round(60 - load * .38));
+
+  document.getElementById('loadValue').textContent = load;
+  document.getElementById('loadPercent').textContent = load + '%';
+  document.getElementById('loadBar').style.width = load + '%';
+
+  const bar = document.getElementById('loadBar');
+  const fpsElement = document.getElementById('fpsValue');
+  const status = document.getElementById('statusBox');
+
+  if(load < 45){
+    bar.style.background = '#54d6a0';
+    fpsElement.className = 'good';
+    status.className = 'status';
+    status.textContent = '当前配置较为均衡。可以在保证视觉效果的同时控制生成开销。';
+  }else if(load < 75){
+    bar.style.background = '#efbd61';
+    fpsElement.className = 'warn';
+    status.className = 'status warning';
+    status.textContent = '当前负载有所增加。建议检查资产复杂度、碰撞设置和生成密度。';
+  }else{
+    bar.style.background = '#f07878';
+    fpsElement.className = 'bad';
+    status.className = 'status danger';
+    status.textContent = '当前配置负载较高！建议降低采样密度，优化资产，并减少不必要的重生成。';
+  }
+
+  fpsElement.textContent = fps + ' FPS';
+  document.getElementById('complexityValue').textContent =
+    {low:'低',medium:'标准',high:'高'}[asset];
+
+  document.getElementById('collisionCost').textContent =
+    {none:'无',selective:'适中',all:'较高'}[collision];
+}
+
+density.addEventListener('input',renderScene);
+
+document.querySelectorAll('[data-asset]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    asset = button.dataset.asset;
+    document.querySelectorAll('[data-asset]').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    assetValue.textContent = {low:'低',medium:'标准',high:'高'}[asset];
+    renderScene();
+  });
+});
+
+document.querySelectorAll('[data-collision]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    collision = button.dataset.collision;
+    document.querySelectorAll('[data-collision]').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    collisionValue.textContent =
+      {selective:'按需开启',all:'全部开启',none:'关闭'}[collision];
+    renderScene();
+  });
+});
+
+document.querySelectorAll('[data-update]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    update = button.dataset.update;
+    document.querySelectorAll('[data-update]').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    updateValue.textContent =
+      {realtime:'实时更新',instance:'实例化',ondemand:'按需重生成'}[update];
+    renderScene();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  density.value = 50;
+  asset = 'medium';
+  collision = 'selective';
+  update = 'ondemand';
+
+  document.querySelectorAll('[data-asset]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.asset === asset);
+  });
+  document.querySelectorAll('[data-collision]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.collision === collision);
+  });
+  document.querySelectorAll('[data-update]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.update === update);
+  });
+
+  assetValue.textContent = '标准';
+  collisionValue.textContent = '按需开启';
+  updateValue.textContent = '按需重生成';
+
+  renderScene();
+});
+
+renderScene();
+</script>
+
+</body>
+</html>

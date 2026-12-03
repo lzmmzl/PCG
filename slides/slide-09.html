@@ -1,0 +1,1383 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>09｜随机与规则</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+/* ==============================
+   页面基础
+============================== */
+.slide{
+  max-width:1400px;
+  margin:0 auto;
+  padding-bottom:40px;
+}
+
+.lead{
+  max-width:1100px;
+  line-height:1.8;
+  margin-bottom:24px;
+}
+
+/* ==============================
+   三个知识卡片
+============================== */
+.knowledge-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin:24px 0;
+}
+
+.knowledge-card{
+  overflow:hidden;
+  border:1px solid rgba(100,170,220,.25);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(24,50,76,.95),rgba(10,26,43,.96));
+}
+
+.knowledge-visual{
+  width:100%;
+  aspect-ratio:16/8;
+  background:#102b40;
+}
+
+.knowledge-visual svg{
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+.knowledge-body{
+  padding:17px 19px 19px;
+}
+
+.knowledge-index{
+  color:#60d3ff;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1.5px;
+}
+
+.knowledge-body h3{
+  color:#f1f7ff;
+  font-size:19px;
+  margin:8px 0 10px;
+}
+
+.knowledge-body p{
+  color:#b9cfe1;
+  font-size:13px;
+  line-height:1.8;
+  margin:5px 0;
+}
+
+.knowledge-tip{
+  margin-top:12px;
+  padding-top:11px;
+  border-top:1px solid rgba(120,180,220,.18);
+  color:#69d8ff;
+  font-size:12px;
+  line-height:1.7;
+}
+
+/* ==============================
+   随机与规则对比
+============================== */
+.compare-section{
+  margin:26px 0;
+}
+
+.section-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.section-heading h3{
+  color:#f0f7ff;
+  font-size:19px;
+  margin:0;
+}
+
+.section-heading span{
+  color:#70c9ed;
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+.compare-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+.compare-card{
+  padding:17px;
+  border:1px solid rgba(100,170,220,.25);
+  border-radius:13px;
+  background:rgba(17,39,61,.8);
+}
+
+.compare-title{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#eaf5ff;
+  font-weight:700;
+  font-size:15px;
+  margin-bottom:12px;
+}
+
+.compare-symbol{
+  display:flex;
+  width:27px;
+  height:27px;
+  align-items:center;
+  justify-content:center;
+  border-radius:7px;
+  background:rgba(83,190,230,.15);
+  color:#65d5ff;
+}
+
+.compare-card p{
+  color:#afc8dc;
+  font-size:13px;
+  line-height:1.8;
+  margin:5px 0;
+}
+
+.compare-card .highlight{
+  color:#65d5ff;
+  font-weight:600;
+}
+
+/* ==============================
+   互动实验
+============================== */
+.experiment{
+  margin-top:30px;
+  padding:23px;
+  border:1px solid rgba(80,170,225,.35);
+  border-radius:17px;
+  background:linear-gradient(145deg,#112d46,#091c2d);
+}
+
+.experiment-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.experiment-header h3{
+  color:#f0f7ff;
+  font-size:20px;
+  margin:0;
+}
+
+.experiment-tag{
+  color:#66d7ff;
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+.experiment-desc{
+  color:#b4cce0;
+  font-size:13px;
+  line-height:1.8;
+  margin:0 0 19px;
+}
+
+.experiment-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);
+  gap:18px;
+  align-items:stretch;
+}
+
+/* 场景预览 */
+.scene-panel{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid rgba(100,175,220,.25);
+  border-radius:13px;
+  background:#091a29;
+}
+
+.scene-topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px 15px;
+  background:rgba(29,61,88,.8);
+  border-bottom:1px solid rgba(100,175,220,.2);
+}
+
+.scene-topbar strong{
+  color:#e8f5ff;
+  font-size:14px;
+}
+
+.scene-count{
+  color:#65d8ff;
+  font-size:12px;
+  white-space:nowrap;
+}
+
+#forestCanvas{
+  display:block;
+  width:100%;
+  aspect-ratio:2/1;
+  background:#244c42;
+}
+
+.scene-legend{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:13px;
+  padding:11px 14px;
+  color:#a9c3d8;
+  font-size:11px;
+  border-top:1px solid rgba(100,175,220,.15);
+}
+
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.legend-color{
+  width:10px;
+  height:10px;
+  border-radius:3px;
+  display:inline-block;
+}
+
+/* 控制面板 */
+.control-panel{
+  padding:19px;
+  border:1px solid rgba(100,175,220,.25);
+  border-radius:13px;
+  background:rgba(18,43,66,.8);
+}
+
+.control-panel h4{
+  color:#f0f7ff;
+  font-size:16px;
+  margin:0 0 19px;
+}
+
+.control-group{
+  margin-bottom:21px;
+}
+
+.control-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.control-heading label{
+  color:#dceeff;
+  font-size:13px;
+  font-weight:600;
+}
+
+.control-value{
+  color:#62d5ff;
+  font-size:14px;
+  font-weight:700;
+}
+
+.control-panel input[type="range"]{
+  width:100%;
+  accent-color:#43c9f5;
+  cursor:pointer;
+}
+
+.range-labels{
+  display:flex;
+  justify-content:space-between;
+  color:#809db5;
+  font-size:10px;
+  margin-top:5px;
+}
+
+.rule-heading{
+  color:#dceeff;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:11px;
+}
+
+.rule-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:11px 8px;
+}
+
+.rule-list label{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:#b9d0e3;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.rule-list input{
+  accent-color:#42c9f4;
+  width:14px;
+  height:14px;
+}
+
+.control-note{
+  min-height:46px;
+  margin-top:15px;
+  padding:10px;
+  border-radius:8px;
+  background:rgba(35,85,112,.25);
+  color:#9fc2dc;
+  font-size:11px;
+  line-height:1.7;
+}
+
+.generate-btn{
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  border:0;
+  border-radius:8px;
+  color:#071c2e;
+  background:linear-gradient(100deg,#53d8f7,#72aaff);
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.generate-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 18px rgba(60,190,240,.25);
+}
+
+.reset-btn{
+  width:100%;
+  padding:9px;
+  margin-top:8px;
+  border:1px solid rgba(110,180,220,.3);
+  border-radius:8px;
+  color:#b9d8ed;
+  background:transparent;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.reset-btn:hover{
+  border-color:#65d5ff;
+  color:#fff;
+}
+
+/* 实验结果 */
+.result-box{
+  margin-top:17px;
+  padding:13px 15px;
+  border:1px solid rgba(90,170,220,.2);
+  border-radius:10px;
+  background:rgba(25,67,91,.3);
+}
+
+.result-title{
+  color:#68d9ff;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+
+.result-text{
+  color:#c2d8e9;
+  font-size:12px;
+  line-height:1.8;
+}
+
+.result-text strong{
+  color:#fff;
+}
+
+/* ==============================
+   总结
+============================== */
+.page-summary{
+  margin-top:21px;
+  padding:17px 20px;
+  border:1px solid rgba(75,165,220,.25);
+  border-radius:12px;
+  background:rgba(30,82,117,.25);
+  color:#dceefa;
+  font-size:14px;
+  line-height:1.9;
+}
+
+.page-summary strong{
+  color:#65d7ff;
+}
+
+/* ==============================
+   响应式
+============================== */
+@media(max-width:900px){
+  .knowledge-grid{
+    grid-template-columns:1fr;
+  }
+
+  .experiment-layout{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:650px){
+  .compare-grid{
+    grid-template-columns:1fr;
+  }
+
+  .experiment{
+    padding:14px;
+  }
+
+  .rule-list{
+    grid-template-columns:1fr 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="slide">
+
+  <div class="kicker">第一课时｜认识 PCG　/　09</div>
+
+  <h2>随机与规则</h2>
+
+  <p class="lead">
+    随机性提供变化，规则负责控制边界。没有规则的随机，
+    容易产生穿插、堆叠和不合理结果。
+    通过随机变量与空间约束的配合，可以生成自然且符合设计要求的场景。
+  </p>
+
+
+  <!-- ==========================
+       一、三个核心知识模块
+  =========================== -->
+  <section class="knowledge-grid">
+
+    <!-- 随机变量 -->
+    <article class="knowledge-card">
+
+      <div class="knowledge-visual">
+        <svg viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="randomBg" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#193b58"/>
+              <stop offset="1" stop-color="#10263b"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="420" height="170" fill="url(#randomBg)"/>
+
+          <path d="M0 130 Q110 105 210 130 T420 120 V170 H0Z"
+                fill="#285b4d"/>
+
+          <!-- 不同位置、大小和旋转的树 -->
+          <g transform="translate(65 100) rotate(-10)">
+            <path d="M-5 0 H5 L7 27 H-7Z" fill="#986c49"/>
+            <circle cy="-13" r="22" fill="#3da878"/>
+            <circle cx="-12" cy="-6" r="14" fill="#53bd88"/>
+          </g>
+
+          <g transform="translate(145 78) rotate(15) scale(1.2)">
+            <path d="M-5 0 H5 L7 27 H-7Z" fill="#986c49"/>
+            <circle cy="-13" r="22" fill="#348d6d"/>
+            <circle cx="-12" cy="-6" r="14" fill="#55bc86"/>
+          </g>
+
+          <g transform="translate(245 110) rotate(25) scale(.75)">
+            <path d="M-5 0 H5 L7 27 H-7Z" fill="#986c49"/>
+            <circle cy="-13" r="22" fill="#3da878"/>
+            <circle cx="-12" cy="-6" r="14" fill="#53bd88"/>
+          </g>
+
+          <g transform="translate(340 75) rotate(-20) scale(1.1)">
+            <path d="M-5 0 H5 L7 27 H-7Z" fill="#986c49"/>
+            <circle cy="-13" r="22" fill="#348d6d"/>
+            <circle cx="-12" cy="-6" r="14" fill="#55bc86"/>
+          </g>
+
+          <g fill="#8bdfff" font-size="11" font-family="Arial">
+            <text x="20" y="23">位置变化</text>
+            <text x="160" y="23">旋转变化</text>
+            <text x="305" y="23">缩放变化</text>
+          </g>
+
+          <g stroke="#78d8ff" stroke-width="1" stroke-dasharray="3 3" opacity=".7">
+            <path d="M75 30 L65 67"/>
+            <path d="M205 30 L150 50"/>
+            <path d="M340 30 L340 47"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="knowledge-body">
+        <div class="knowledge-index">01 / RANDOM VARIABLES</div>
+        <h3>随机变量：提供变化</h3>
+        <p>通过随机参数，让相同类型的对象呈现不同形态。</p>
+        <p>• 位置：改变对象分布位置</p>
+        <p>• 旋转：改变对象朝向</p>
+        <p>• 缩放：改变对象大小</p>
+        <div class="knowledge-tip">
+          核心作用：减少重复感，让场景更加自然丰富。
+        </div>
+      </div>
+
+    </article>
+
+
+    <!-- 空间约束 -->
+    <article class="knowledge-card">
+
+      <div class="knowledge-visual">
+        <svg viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg">
+          <rect width="420" height="170" fill="#142f46"/>
+
+          <!-- 地形 -->
+          <path d="M0 115 Q80 55 160 105 T300 80 T420 100 V170 H0Z"
+                fill="#315d51"/>
+
+          <!-- 坡度区域 -->
+          <path d="M0 0 L105 0 L165 170 H0Z"
+                fill="#bb915a" opacity=".5"/>
+
+          <path d="M15 35 Q65 50 115 20 M10 55 Q65 70 125 40
+                   M5 78 Q65 90 135 62"
+                fill="none" stroke="#e8c18a" stroke-width="2" opacity=".7"/>
+
+          <!-- 道路 -->
+          <path d="M190 0 Q230 70 190 170"
+                stroke="#c4b79a" stroke-width="27" fill="none"/>
+          <path d="M190 0 Q230 70 190 170"
+                stroke="#f3e5c7" stroke-width="1.5"
+                stroke-dasharray="8 7" fill="none"/>
+
+          <!-- 安全间距圆 -->
+          <g fill="none" stroke="#72d9ff" stroke-width="1.3"
+             stroke-dasharray="4 3">
+            <circle cx="300" cy="67" r="27"/>
+            <circle cx="365" cy="120" r="27"/>
+          </g>
+
+          <!-- 树木 -->
+          <g fill="#4eb786">
+            <circle cx="300" cy="67" r="14"/>
+            <circle cx="365" cy="120" r="14"/>
+          </g>
+
+          <g fill="#d7f3ff" font-size="11" font-family="Arial">
+            <text x="18" y="22">坡度限制</text>
+            <text x="218" y="23">道路避让</text>
+            <text x="285" y="158">间距约束</text>
+          </g>
+
+          <path d="M70 28 L85 50" stroke="#e8c18a" stroke-width="1.2"/>
+          <path d="M270 28 L220 50" stroke="#e8c18a" stroke-width="1.2"/>
+        </svg>
+      </div>
+
+      <div class="knowledge-body">
+        <div class="knowledge-index">02 / SPATIAL CONSTRAINTS</div>
+        <h3>空间约束：控制边界</h3>
+        <p>并不是所有位置都适合生成，需要满足空间条件。</p>
+        <p>• 坡度：避开过于陡峭的区域</p>
+        <p>• 高度：限定对象生成范围</p>
+        <p>• 间距：避免对象过度堆叠</p>
+        <p>• 道路距离：保持道路通畅</p>
+        <div class="knowledge-tip">
+          核心作用：过滤不符合空间条件的位置。
+        </div>
+      </div>
+
+    </article>
+
+
+    <!-- 设计约束 -->
+    <article class="knowledge-card">
+
+      <div class="knowledge-visual">
+        <svg viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg">
+          <rect width="420" height="170" fill="#17344a"/>
+
+          <!-- 地面 -->
+          <path d="M0 110 Q110 80 220 110 T420 100 V170 H0Z"
+                fill="#315c4d"/>
+
+          <!-- 入口区域 -->
+          <rect x="145" y="25" width="130" height="105" rx="8"
+                fill="#d6b982" opacity=".17"
+                stroke="#f0d59f" stroke-dasharray="5 4"/>
+
+          <!-- 入口 -->
+          <path d="M180 110 L180 65 L240 65 L240 110"
+                fill="#b89a6a" stroke="#e5cb9b" stroke-width="3"/>
+          <path d="M180 65 L210 40 L240 65"
+                fill="#d8b77d" stroke="#f0d59f" stroke-width="3"/>
+
+          <!-- 两侧植被 -->
+          <g fill="#43a779">
+            <circle cx="60" cy="90" r="25"/>
+            <circle cx="100" cy="115" r="20"/>
+            <circle cx="325" cy="90" r="25"/>
+            <circle cx="370" cy="115" r="20"/>
+          </g>
+
+          <g fill="#7de0ad">
+            <circle cx="52" cy="82" r="10"/>
+            <circle cx="318" cy="82" r="10"/>
+          </g>
+
+          <!-- 视线 -->
+          <path d="M210 145 L210 75"
+                stroke="#6cddff" stroke-width="2"
+                stroke-dasharray="5 4"/>
+          <path d="M200 87 L210 75 L220 87"
+                stroke="#6cddff" stroke-width="2"
+                fill="none"/>
+
+          <g fill="#d9f3ff" font-size="11" font-family="Arial">
+            <text x="20" y="25">植被分布</text>
+            <text x="165" y="17">入口留白</text>
+            <text x="292" y="25">视线通道</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="knowledge-body">
+        <div class="knowledge-index">03 / DESIGN CONSTRAINTS</div>
+        <h3>设计约束：保证合理</h3>
+        <p>除了空间条件，还要考虑场景的实际使用需求。</p>
+        <p>• 视线：避免遮挡重要景观</p>
+        <p>• 入口：保持出入口畅通</p>
+        <p>• 重要区域：预留活动和展示空间</p>
+        <div class="knowledge-tip">
+          核心作用：让生成结果符合场景设计意图。
+        </div>
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- ==========================
+       二、纯随机与规则约束对比
+  =========================== -->
+  <section class="compare-section">
+
+    <div class="section-heading">
+      <h3>纯随机生成 vs 随机 + 规则约束</h3>
+      <span>RANDOMNESS × CONSTRAINTS</span>
+    </div>
+
+    <div class="compare-grid">
+
+      <article class="compare-card">
+        <div class="compare-title">
+          <span class="compare-symbol">×</span>
+          只有随机，没有规则
+        </div>
+        <p>• 树木可能生成在道路中央。</p>
+        <p>• 对象之间可能过度靠近、相互堆叠。</p>
+        <p>• 重要入口和视线区域可能被遮挡。</p>
+        <p>• 部分对象可能出现在不适合生成的地形上。</p>
+        <p class="highlight">结果：有变化，但不一定合理。</p>
+      </article>
+
+      <article class="compare-card">
+        <div class="compare-title">
+          <span class="compare-symbol">✓</span>
+          随机 + 规则约束
+        </div>
+        <p>• 道路附近设置避让范围。</p>
+        <p>• 通过最小间距避免过度堆叠。</p>
+        <p>• 为入口和重要区域保留空间。</p>
+        <p>• 根据坡度和高度筛选生成位置。</p>
+        <p class="highlight">结果：保留变化，同时保证合理。</p>
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- ==========================
+       三、森林生成互动实验
+  =========================== -->
+  <section class="experiment">
+
+    <div class="experiment-header">
+      <h3>互动实验：森林随机生成</h3>
+      <span class="experiment-tag">INTERACTIVE EXPERIENCE</span>
+    </div>
+
+    <p class="experiment-desc">
+      假设我们需要在一片地形中生成森林。尝试改变随机程度和生成密度，
+      再开启不同的约束规则，观察哪些树木会被保留，哪些位置会被过滤。
+    </p>
+
+    <div class="experiment-layout">
+
+      <!-- 场景预览 -->
+      <div class="scene-panel">
+
+        <div class="scene-topbar">
+          <strong>森林生成预览 · 俯视场景</strong>
+          <span class="scene-count" id="treeCount">生成树木：0 棵</span>
+        </div>
+
+        <canvas id="forestCanvas"
+                width="720"
+                height="360"
+                role="img"
+                aria-label="森林随机生成及空间约束效果图">
+          当前浏览器不支持 Canvas。
+        </canvas>
+
+        <div class="scene-legend">
+          <span class="legend-item">
+            <i class="legend-color" style="background:#4dbb7b"></i>
+            生成树木
+          </span>
+          <span class="legend-item">
+            <i class="legend-color" style="background:#c8b99a"></i>
+            道路区域
+          </span>
+          <span class="legend-item">
+            <i class="legend-color" style="background:#dcae6d"></i>
+            坡度限制区域
+          </span>
+          <span class="legend-item">
+            <i class="legend-color" style="background:#6fcdf2"></i>
+            设计留白区域
+          </span>
+        </div>
+
+      </div>
+
+
+      <!-- 参数控制 -->
+      <div class="control-panel">
+
+        <h4>生成参数控制</h4>
+
+        <div class="control-group">
+          <div class="control-heading">
+            <label for="density">① 树木生成密度</label>
+            <span class="control-value" id="densityValue">55%</span>
+          </div>
+
+          <input type="range"
+                 id="density"
+                 min="10"
+                 max="100"
+                 step="5"
+                 value="55">
+
+          <div class="range-labels">
+            <span>稀疏</span>
+            <span>适中</span>
+            <span>密集</span>
+          </div>
+        </div>
+
+
+        <div class="control-group">
+          <div class="control-heading">
+            <label for="randomness">② 随机变化程度</label>
+            <span class="control-value" id="randomnessValue">60%</span>
+          </div>
+
+          <input type="range"
+                 id="randomness"
+                 min="0"
+                 max="100"
+                 step="5"
+                 value="60">
+
+          <div class="range-labels">
+            <span>规则排列</span>
+            <span>自然变化</span>
+            <span>高度随机</span>
+          </div>
+        </div>
+
+
+        <div class="rule-heading">③ 开启空间与设计约束</div>
+
+        <div class="rule-list">
+
+          <label>
+            <input type="checkbox" id="slopeRule" checked>
+            坡度限制
+          </label>
+
+          <label>
+            <input type="checkbox" id="heightRule" checked>
+            高度限制
+          </label>
+
+          <label>
+            <input type="checkbox" id="spacingRule" checked>
+            最小间距
+          </label>
+
+          <label>
+            <input type="checkbox" id="roadRule" checked>
+            道路避让
+          </label>
+
+          <label>
+            <input type="checkbox" id="entranceRule" checked>
+            入口留白
+          </label>
+
+        </div>
+
+        <div class="control-note" id="ruleStatus">
+          当前开启多项约束，系统将对候选位置进行筛选。
+        </div>
+
+        <button class="generate-btn" id="generateBtn">
+          ↻ 重新生成森林
+        </button>
+
+        <button class="reset-btn" id="resetBtn">
+          恢复默认参数
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- 实验结果 -->
+    <div class="result-box">
+      <div class="result-title">生成结果分析</div>
+      <div class="result-text" id="resultText" aria-live="polite">
+        正在生成森林场景……
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ==========================
+       四、页面总结
+  =========================== -->
+  <div class="page-summary">
+    <strong>本页小结：</strong>
+    随机性决定场景如何变化，空间约束与设计约束决定哪些变化可以发生。
+    <strong>随机提供变化，规则保证合理。</strong>
+  </div>
+
+
+
+</main>
+
+
+<script src="../js/slide-09.js"></script>
+
+<script>
+/* =========================================
+   森林随机生成实验
+   随机采样 + 规则过滤 + Canvas 可视化
+========================================= */
+(function(){
+
+  const canvas = document.getElementById("forestCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const densityInput = document.getElementById("density");
+  const randomnessInput = document.getElementById("randomness");
+
+  const densityValue = document.getElementById("densityValue");
+  const randomnessValue = document.getElementById("randomnessValue");
+
+  const treeCount = document.getElementById("treeCount");
+  const resultText = document.getElementById("resultText");
+  const ruleStatus = document.getElementById("ruleStatus");
+
+  const generateBtn = document.getElementById("generateBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  const rules = {
+    slope:document.getElementById("slopeRule"),
+    height:document.getElementById("heightRule"),
+    spacing:document.getElementById("spacingRule"),
+    road:document.getElementById("roadRule"),
+    entrance:document.getElementById("entranceRule")
+  };
+
+  const W = 720;
+  const H = 360;
+
+  let trees = [];
+  let lastStats = null;
+
+
+  /* 随机数 */
+  function random(min,max){
+    return Math.random()*(max-min)+min;
+  }
+
+
+  /* 道路中心线 */
+  function roadY(x){
+    return 175 + 25*Math.sin(x/105);
+  }
+
+
+  /* 坡度区域 */
+  function isSlopeArea(x,y){
+    return x < 125 && y < 285;
+  }
+
+
+  /* 高度限制区域 */
+  function isHighArea(x,y){
+    return y < 55 + 13*Math.sin(x/80);
+  }
+
+
+  /* 道路距离检测 */
+  function isNearRoad(x,y){
+    return Math.abs(y-roadY(x)) < 30;
+  }
+
+
+  /* 入口留白区域 */
+  function isEntranceArea(x,y){
+    return x > 555 && x < 700 && y > 245 && y < 345;
+  }
+
+
+  /* 绘制地形 */
+  function drawTerrain(){
+
+    ctx.clearRect(0,0,W,H);
+
+    // 基础地面
+    const bg = ctx.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,"#315f4d");
+    bg.addColorStop(1,"#183f3b");
+
+    ctx.fillStyle=bg;
+    ctx.fillRect(0,0,W,H);
+
+    // 地形纹理
+    ctx.strokeStyle="rgba(190,220,160,.12)";
+    ctx.lineWidth=1;
+
+    for(let i=0;i<8;i++){
+      ctx.beginPath();
+      ctx.moveTo(0,35+i*38);
+      ctx.bezierCurveTo(160,10+i*38,300,70+i*38,720,25+i*38);
+      ctx.stroke();
+    }
+
+    // 坡度限制区域
+    if(rules.slope.checked){
+
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(125,0);
+      ctx.lineTo(155,H);
+      ctx.lineTo(0,H);
+      ctx.closePath();
+
+      ctx.fillStyle="rgba(220,169,101,.35)";
+      ctx.fill();
+
+      ctx.strokeStyle="rgba(255,211,146,.6)";
+      ctx.setLineDash([5,5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle="rgba(255,220,170,.35)";
+
+      for(let i=0;i<5;i++){
+        ctx.beginPath();
+        ctx.moveTo(0,35+i*38);
+        ctx.quadraticCurveTo(55,20+i*38,125,50+i*38);
+        ctx.stroke();
+      }
+    }
+
+    // 高度限制区域
+    if(rules.height.checked){
+
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(W,0);
+
+      for(let x=W;x>=0;x-=10){
+        ctx.lineTo(x,55+13*Math.sin(x/80));
+      }
+
+      ctx.closePath();
+
+      ctx.fillStyle="rgba(89,141,190,.3)";
+      ctx.fill();
+
+      ctx.strokeStyle="rgba(137,201,238,.55)";
+      ctx.setLineDash([4,5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 道路
+    ctx.beginPath();
+
+    for(let x=0;x<=W;x+=5){
+      const y=roadY(x);
+
+      if(x===0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+
+    ctx.strokeStyle="#b6a88b";
+    ctx.lineWidth=48;
+    ctx.lineCap="round";
+    ctx.stroke();
+
+    ctx.beginPath();
+
+    for(let x=0;x<=W;x+=5){
+      const y=roadY(x);
+
+      if(x===0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+
+    ctx.strokeStyle="#eee0bf";
+    ctx.lineWidth=2;
+    ctx.setLineDash([12,10]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 道路避让范围提示
+    if(rules.road.checked){
+
+      ctx.beginPath();
+
+      for(let x=0;x<=W;x+=5){
+        const y=roadY(x)-30;
+
+        if(x===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      }
+
+      for(let x=W;x>=0;x-=5){
+        ctx.lineTo(x,roadY(x)+30);
+      }
+
+      ctx.closePath();
+
+      ctx.fillStyle="rgba(230,205,158,.13)";
+      ctx.fill();
+    }
+
+    // 入口留白
+    if(rules.entrance.checked){
+
+      ctx.fillStyle="rgba(94,197,237,.22)";
+      ctx.fillRect(555,245,145,100);
+
+      ctx.strokeStyle="#75d7f7";
+      ctx.lineWidth=2;
+      ctx.setLineDash([6,5]);
+      ctx.strokeRect(555,245,145,100);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle="#e4f6ff";
+      ctx.font="14px sans-serif";
+      ctx.textAlign="center";
+      ctx.fillText("入口 / 重要区域",627,294);
+
+      ctx.font="11px sans-serif";
+      ctx.fillStyle="#bcecff";
+      ctx.fillText("保留空间",627,315);
+    }
+
+  }
+
+
+  /* 绘制一棵树 */
+  function drawTree(tree){
+
+    const {x,y,size,rotation,color} = tree;
+
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(rotation);
+    ctx.scale(size,size);
+
+    // 阴影
+    ctx.beginPath();
+    ctx.ellipse(3,5,13,7,0,0,Math.PI*2);
+    ctx.fillStyle="rgba(5,25,20,.25)";
+    ctx.fill();
+
+    // 树冠
+    ctx.beginPath();
+    ctx.arc(0,0,12,0,Math.PI*2);
+    ctx.fillStyle=color;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(-5,-4,7,0,Math.PI*2);
+    ctx.fillStyle="#7bd39a";
+    ctx.globalAlpha=.75;
+    ctx.fill();
+    ctx.globalAlpha=1;
+
+    // 树冠高光
+    ctx.beginPath();
+    ctx.arc(3,-5,3,0,Math.PI*2);
+    ctx.fillStyle="#b1e8a8";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+
+  /* 规则过滤 */
+  function checkRules(tree,accepted){
+
+    const {x,y} = tree;
+
+    if(rules.slope.checked && isSlopeArea(x,y)){
+      return "坡度限制";
+    }
+
+    if(rules.height.checked && isHighArea(x,y)){
+      return "高度限制";
+    }
+
+    if(rules.road.checked && isNearRoad(x,y)){
+      return "道路避让";
+    }
+
+    if(rules.entrance.checked && isEntranceArea(x,y)){
+      return "入口留白";
+    }
+
+    if(rules.spacing.checked){
+
+      for(const other of accepted){
+
+        const dx=tree.x-other.x;
+        const dy=tree.y-other.y;
+
+        const distance=Math.sqrt(dx*dx+dy*dy);
+
+        const minDistance=tree.size*other.size*17;
+
+        if(distance<minDistance){
+          return "最小间距";
+        }
+      }
+    }
+
+    return null;
+  }
+
+
+  /* 生成森林 */
+  function generateForest(){
+
+    const density=Number(densityInput.value);
+    const randomness=Number(randomnessInput.value);
+
+    const accepted=[];
+    const rejected={
+      "坡度限制":0,
+      "高度限制":0,
+      "道路避让":0,
+      "入口留白":0,
+      "最小间距":0
+    };
+
+    // 密度控制候选对象数量
+    const candidateCount=Math.round(25+density*2.2);
+
+    // 随机程度控制位置变化
+    for(let i=0;i<candidateCount;i++){
+
+      const baseX=35+(i%12)*57;
+      const baseY=35+Math.floor(i/12)*48;
+
+      const jitter=randomness/100;
+
+      const x=baseX+random(-28,28)*jitter+random(-5,5);
+      const y=baseY+random(-24,24)*jitter+random(-5,5);
+
+      const size=0.75+Math.random()*0.55*jitter+0.15;
+
+      const tree={
+        x:Math.max(12,Math.min(W-12,x)),
+        y:Math.max(12,Math.min(H-12,y)),
+        size,
+        rotation:random(-Math.PI,Math.PI)*jitter,
+        color:["#318c60","#3da975","#287e59","#4aab70"][Math.floor(Math.random()*4)]
+      };
+
+      const reason=checkRules(tree,accepted);
+
+      if(reason){
+        rejected[reason]++;
+      }else{
+        accepted.push(tree);
+      }
+    }
+
+    trees=accepted;
+    lastStats={
+      density,
+      randomness,
+      candidateCount,
+      acceptedCount:accepted.length,
+      rejected
+    };
+
+    render();
+    updateResult();
+  }
+
+
+  /* 绘制场景 */
+  function render(){
+
+    drawTerrain();
+
+    // 按照纵向位置排序，模拟前后关系
+    trees.sort((a,b)=>a.y-b.y);
+
+    trees.forEach(drawTree);
+
+    // 场景边界
+    ctx.strokeStyle="rgba(210,240,255,.45)";
+    ctx.lineWidth=2;
+    ctx.strokeRect(1,1,W-2,H-2);
+  }
+
+
+  /* 更新结果说明 */
+  function updateResult(){
+
+    if(!lastStats) return;
+
+    const {density,randomness,candidateCount,acceptedCount,rejected}=lastStats;
+
+    const rejectedCount=candidateCount-acceptedCount;
+
+    const activeRules=Object.values(rules).filter(r=>r.checked).length;
+
+    let densityName=
+      density<35?"稀疏":
+      density<70?"适中":"密集";
+
+    let randomnessName=
+      randomness<30?"较低":
+      randomness<70?"适中":"较高";
+
+    const rejectionDetails=Object.entries(rejected)
+      .filter(([name,count])=>count>0)
+      .map(([name,count])=>`${name} ${count} 个`)
+      .join("、");
+
+    treeCount.textContent=`生成树木：${acceptedCount} 棵`;
+
+    ruleStatus.textContent=
+      activeRules===0
+      ?"当前没有开启约束，候选位置不会经过规则筛选。"
+      :`当前开启 ${activeRules} 项约束，系统会过滤不符合条件的候选位置。`;
+
+    resultText.innerHTML=
+      `当前采用<strong>${densityName}密度</strong>、`+
+      `<strong>${randomnessName}随机变化</strong>，`+
+      `共生成 ${candidateCount} 个候选位置，最终保留 `+
+      `<strong>${acceptedCount} 棵树木</strong>，过滤 ${rejectedCount} 个位置。`+
+      (rejectionDetails
+        ?`<br>过滤原因：${rejectionDetails}。`
+        :"<br>当前规则没有过滤候选位置。");
+  }
+
+
+  /* 参数变化时更新数值 */
+  densityInput.addEventListener("input",function(){
+    densityValue.textContent=this.value+"%";
+  });
+
+  randomnessInput.addEventListener("input",function(){
+    randomnessValue.textContent=this.value+"%";
+  });
+
+
+  /* 点击生成 */
+  generateBtn.addEventListener("click",generateForest);
+
+
+  /* 切换约束后重新生成 */
+  Object.values(rules).forEach(input=>{
+    input.addEventListener("change",generateForest);
+  });
+
+
+  /* 恢复默认 */
+  resetBtn.addEventListener("click",function(){
+
+    densityInput.value=55;
+    randomnessInput.value=60;
+
+    densityValue.textContent="55%";
+    randomnessValue.textContent="60%";
+
+    Object.values(rules).forEach(input=>{
+      input.checked=true;
+    });
+
+    generateForest();
+  });
+
+
+  /* 初始化 */
+  generateForest();
+
+})();
+</script>
+
+</body>
+</html>

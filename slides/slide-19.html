@@ -1,0 +1,371 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>19｜变换 Transform：位置、旋转与缩放</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+*{box-sizing:border-box}
+body{background:#08111f;color:#e8f0fa}
+.slide{max-width:1440px;margin:auto}
+.lead{max-width:900px;color:#9eafc4}
+.transform-lab{
+  display:grid;
+  grid-template-columns:260px minmax(360px,1fr) 250px;
+  gap:16px;
+  margin-top:22px;
+}
+.panel{
+  background:linear-gradient(145deg,#14243a,#101b2c);
+  border:1px solid #263b55;
+  border-radius:14px;
+  padding:18px;
+  min-width:0;
+}
+.panel-title{
+  display:flex;align-items:center;justify-content:space-between;
+  color:#e8f1fc;font-weight:700;margin-bottom:16px;
+}
+.panel-title small{font-size:10px;color:#6f8aa9;letter-spacing:1px}
+.control-group{margin:20px 0}
+.control-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;margin-bottom:10px
+}
+.control-head b{color:#60a5fa;font-variant-numeric:tabular-nums}
+.control-group input[type=range]{width:100%;accent-color:#38a5ff;cursor:pointer}
+.range-hint{display:flex;justify-content:space-between;color:#6e829c;font-size:10px;margin-top:5px}
+.axis-label{font-size:11px;color:#8da3bd;margin-top:8px}
+.scene{
+  min-height:420px;position:relative;overflow:hidden;
+  border-radius:12px;border:1px solid #304965;
+  background:
+    linear-gradient(180deg,rgba(10,23,40,.1),rgba(8,17,31,.25)),
+    url("https://images.unsplash.com/photo-1448375240586-882707db888b?w=1400&q=85") center/cover;
+}
+.scene:before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(0deg,rgba(9,22,31,.65),transparent 58%);
+  pointer-events:none
+}
+.scene-top{
+  position:absolute;z-index:3;top:14px;left:16px;
+  font-size:11px;letter-spacing:1.5px;color:#d7e7f8
+}
+.scene-tag{
+  position:absolute;z-index:3;right:14px;top:12px;
+  padding:6px 10px;border-radius:20px;
+  background:#0b1b2ccc;border:1px solid #5a7896;
+  font-size:10px;color:#c9e4ff
+}
+.scene-ground{
+  position:absolute;left:0;right:0;bottom:0;height:27%;
+  background:linear-gradient(180deg,#344b3c,#172c2a);
+  clip-path:polygon(0 20%,100% 0,100% 100%,0 100%);
+  opacity:.9
+}
+.grid-floor{
+  position:absolute;left:-10%;right:-10%;bottom:-18%;
+  height:55%;transform:perspective(300px) rotateX(55deg);
+  transform-origin:bottom;
+  background-image:
+    linear-gradient(rgba(151,196,190,.16) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(151,196,190,.16) 1px,transparent 1px);
+  background-size:36px 36px;
+  z-index:1;opacity:.7
+}
+.asset{
+  position:absolute;z-index:2;
+  width:86px;height:160px;
+  transform-origin:50% 100%;
+  transition:transform .22s ease,left .22s ease,bottom .22s ease;
+  filter:drop-shadow(0 9px 9px rgba(0,0,0,.35));
+}
+.asset svg{width:100%;height:100%;overflow:visible}
+.asset-label{
+  position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);
+  font-size:10px;color:#d9e8f4;white-space:nowrap;
+  text-shadow:0 1px 4px #000
+}
+.transform-origin{
+  position:absolute;z-index:4;width:10px;height:10px;border-radius:50%;
+  background:#fbbf24;border:2px solid white;
+  left:50%;bottom:0;transform:translate(-50%,50%);
+  box-shadow:0 0 12px #fbbf24
+}
+.axis{
+  position:absolute;z-index:4;left:50%;bottom:0;
+  width:80px;height:80px;pointer-events:none;
+  transform:translate(-50%,50%)
+}
+.axis:before,.axis:after{
+  content:"";position:absolute;left:50%;bottom:0;
+  transform-origin:bottom
+}
+.axis:before{height:75px;width:2px;background:#fb7185;transform:rotate(90deg)}
+.axis:after{height:65px;width:2px;background:#4ade80}
+.scene-caption{
+  position:absolute;z-index:4;left:16px;bottom:15px;
+  font-size:11px;color:#d2e0ed
+}
+.scene-caption strong{color:#7dd3fc}
+.result-list{display:grid;gap:13px}
+.result-item{
+  border-bottom:1px solid #293d55;padding-bottom:12px
+}
+.result-item:last-child{border:0}
+.result-item span{display:block;font-size:11px;color:#8ba1bb;margin-bottom:5px}
+.result-item strong{font-size:19px;color:#e8f3ff;font-variant-numeric:tabular-nums}
+.result-item small{color:#6e88a5;font-size:10px;margin-left:5px}
+.rule{
+  margin-top:16px;padding:12px;border-radius:9px;
+  background:#0c1b2b;border:1px solid #263d55;
+  font-size:11px;color:#a9bdd2;line-height:1.8
+}
+.rule b{color:#7dd3fc}
+.action-row{display:flex;gap:8px;margin-top:15px}
+.action-row button{
+  flex:1;border:1px solid #38536e;background:#1a3048;color:#dcecff;
+  padding:9px;border-radius:8px;cursor:pointer;font-size:12px
+}
+.action-row button:hover{background:#25486a}
+.bottom-ideas{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin-top:16px
+}
+.idea{
+  padding:14px;border:1px solid #263b55;border-radius:11px;
+  background:#101d2e
+}
+.idea b{display:block;font-size:13px;margin-bottom:6px}
+.idea p{margin:0;color:#91a6be;font-size:11px;line-height:1.7}
+.idea em{font-style:normal;color:#60a5fa}
+@media(max-width:900px){
+ .transform-lab{grid-template-columns:1fr}
+ .scene{min-height:360px}
+ .bottom-ideas{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+  <div class="kicker">第一课时｜认识 PCG　/　19</div>
+  <h2>变换 Transform：位置、旋转与缩放</h2>
+  <p class="lead">
+    变换节点用于调整点的空间状态，让生成对象更贴合场景和资产特征。
+    拖动参数，观察同一棵树在场景中的位置、朝向与大小如何变化。
+  </p>
+
+  <section class="transform-lab">
+
+    <!-- 左侧：参数控制 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>变换参数</span><small>TRANSFORM INPUT</small>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <span>位置偏移 Position X</span>
+          <b id="posValue">0</b>
+        </div>
+        <input id="pos" type="range" min="-100" max="100" value="0">
+        <div class="range-hint"><span>-100</span><span>0</span><span>+100</span></div>
+        <div class="axis-label">沿 X 轴移动资产，打破整齐排列</div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <span>旋转 Rotation Z</span>
+          <b id="rotValue">0°</b>
+        </div>
+        <input id="rot" type="range" min="-180" max="180" value="0">
+        <div class="range-hint"><span>-180°</span><span>0°</span><span>180°</span></div>
+        <div class="axis-label">改变对象朝向，形成自然变化</div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <span>缩放 Scale</span>
+          <b id="scaleValue">1.0×</b>
+        </div>
+        <input id="scale" type="range" min="50" max="160" value="100">
+        <div class="range-hint"><span>0.5×</span><span>1.0×</span><span>1.6×</span></div>
+        <div class="axis-label">调整资产尺寸，丰富场景层次</div>
+      </div>
+
+      <div class="action-row">
+        <button id="randomBtn">随机变换</button>
+        <button id="resetBtn">重置参数</button>
+      </div>
+    </div>
+
+    <!-- 中间：场景预览 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>实时场景预览</span><small>SCENE PREVIEW</small>
+      </div>
+
+      <div class="scene" id="scene">
+        <div class="scene-top">PCG FOREST / ASSET PREVIEW</div>
+        <div class="scene-tag">TRANSFORM ACTIVE</div>
+        <div class="scene-ground"></div>
+        <div class="grid-floor"></div>
+
+        <!-- 作为对照的背景树木 -->
+        <div class="asset" style="left:16%;bottom:25%;width:62px;height:116px;opacity:.65;transform:scale(.85)">
+          <svg viewBox="0 0 100 180">
+            <path d="M47 180 L53 180 L53 105 L47 105Z" fill="#75543b"/>
+            <path d="M50 5 L12 75 L35 75 L5 125 L95 125 L65 75 L88 75Z" fill="#3d8065"/>
+            <path d="M50 5 L50 125 L95 125 L65 75 L88 75Z" fill="#285c4d" opacity=".6"/>
+          </svg>
+        </div>
+
+        <div class="asset" style="left:76%;bottom:25%;width:65px;height:120px;opacity:.7;transform:scale(.9)">
+          <svg viewBox="0 0 100 180">
+            <path d="M46 180 L54 180 L54 105 L46 105Z" fill="#75543b"/>
+            <path d="M50 5 L12 75 L35 75 L5 125 L95 125 L65 75 L88 75Z" fill="#3d8065"/>
+            <path d="M50 5 L50 125 L95 125 L65 75 L88 75Z" fill="#285c4d" opacity=".6"/>
+          </svg>
+        </div>
+
+        <!-- 主操作资产 -->
+        <div class="asset" id="mainAsset" style="left:50%;bottom:25%">
+          <svg viewBox="0 0 100 180" id="treeSvg">
+            <path d="M46 180 L54 180 L54 105 L46 105Z" fill="#8b6344"/>
+            <path d="M50 5 L12 75 L35 75 L5 125 L95 125 L65 75 L88 75Z" fill="#55a77a"/>
+            <path d="M50 5 L50 125 L95 125 L65 75 L88 75Z" fill="#32765a" opacity=".65"/>
+            <path d="M50 15 L50 120" stroke="#a1d8a9" stroke-width="2" opacity=".4"/>
+          </svg>
+          <div class="transform-origin"></div>
+          <div class="asset-label">Selected Asset</div>
+        </div>
+
+        <div class="axis"></div>
+        <div class="scene-caption">
+          当前资产：<strong>Tree_01</strong>　|　黄色圆点：变换原点
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：结果 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>变换结果</span><small>OUTPUT</small>
+      </div>
+
+      <div class="result-list">
+        <div class="result-item">
+          <span>位置偏移 / Position</span>
+          <strong id="outPos">0</strong><small>units</small>
+        </div>
+        <div class="result-item">
+          <span>旋转角度 / Rotation</span>
+          <strong id="outRot">0°</strong>
+        </div>
+        <div class="result-item">
+          <span>缩放比例 / Scale</span>
+          <strong id="outScale">1.0×</strong>
+        </div>
+      </div>
+
+      <div class="rule">
+        <b>PCG 变换逻辑</b><br>
+        点数据 → Transform → 实例化资产<br>
+        <span id="ruleText">保持默认位置、朝向和尺寸。</span>
+      </div>
+
+      <div class="rule">
+        <b>场景观察</b><br>
+        <span id="observation">当前资产处于默认变换状态，可拖动左侧参数进行调整。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部：知识归纳 -->
+  <section class="bottom-ideas">
+    <div class="idea">
+      <b><em>01</em> 位置偏移 Position</b>
+      <p>在原始点位置基础上增加偏移，让树木、石块不再机械地排列在固定位置。</p>
+    </div>
+    <div class="idea">
+      <b><em>02</em> 旋转变化 Rotation</b>
+      <p>改变对象的朝向，使不同实例呈现不同方向，增强场景的自然感。</p>
+    </div>
+    <div class="idea">
+      <b><em>03</em> 缩放变化 Scale</b>
+      <p>在合理范围内调整资产大小，形成高低、大小不同的空间层次。</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const pos = $("pos");
+const rot = $("rot");
+const scale = $("scale");
+const asset = $("mainAsset");
+
+function update(){
+  const x = Number(pos.value);
+  const r = Number(rot.value);
+  const s = Number(scale.value) / 100;
+
+  $("posValue").textContent = x;
+  $("rotValue").textContent = r + "°";
+  $("scaleValue").textContent = s.toFixed(1) + "×";
+
+  $("outPos").textContent = x;
+  $("outRot").textContent = r + "°";
+  $("outScale").textContent = s.toFixed(1) + "×";
+
+  // 位置偏移：改变资产在场景中的水平位置
+  const left = 50 + x * 0.28;
+
+  // 旋转与缩放：作用于选中的树木资产
+  asset.style.left = left + "%";
+  asset.style.transform = `translateX(-50%) rotate(${r}deg) scale(${s})`;
+
+  const messages = [];
+  if(x !== 0) messages.push("资产已沿 X 轴偏移 " + x + " 个单位");
+  if(r !== 0) messages.push("资产朝向已旋转 " + r + "°");
+  if(s !== 1) messages.push("资产尺寸调整为原来的 " + s.toFixed(1) + " 倍");
+
+  $("ruleText").textContent = messages.length
+    ? messages.join("；") + "。"
+    : "保持默认位置、朝向和尺寸。";
+
+  let observation = "当前资产处于默认变换状态。";
+  if(Math.abs(x) > 50) observation = "位置偏移较明显，资产已经远离原始采样点。";
+  else if(Math.abs(r) > 90) observation = "旋转角度较大，资产朝向发生明显变化。";
+  else if(s > 1.3) observation = "资产尺寸明显增大，可用于形成场景中的视觉层次。";
+  else if(s < .8) observation = "资产尺寸缩小，可用于表现较小的植被或道具。";
+  else if(x !== 0 || r !== 0 || s !== 1) observation = "变换已生效，观察资产相对周围对象的空间关系。";
+
+  $("observation").textContent = observation;
+}
+
+[pos,rot,scale].forEach(el => el.addEventListener("input",update));
+
+$("randomBtn").addEventListener("click",()=>{
+  pos.value = Math.round(Math.random()*120-60);
+  rot.value = Math.round(Math.random()*360-180);
+  scale.value = Math.round(Math.random()*70+70);
+  update();
+});
+
+$("resetBtn").addEventListener("click",()=>{
+  pos.value = 0;
+  rot.value = 0;
+  scale.value = 100;
+  update();
+});
+
+update();
+</script>
+</body>
+</html>

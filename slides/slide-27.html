@@ -1,0 +1,765 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>27｜场景生成的设计拆解</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+*{box-sizing:border-box}
+
+.slide{
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+}
+
+.lead{margin-bottom:0}
+
+/* 顶部场景展示 */
+.scene-overview{
+  display:grid;
+  grid-template-columns:1.25fr .75fr;
+  gap:14px;
+}
+
+.main-visual{
+  position:relative;
+  height:245px;
+  overflow:hidden;
+  border-radius:11px;
+  background:#142333;
+  border:1px solid rgba(120,165,205,.24);
+}
+
+.main-visual img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:opacity .25s;
+}
+
+.main-visual:after{
+  content:"";
+  position:absolute;
+  inset:45% 0 0;
+  background:linear-gradient(transparent,rgba(5,13,22,.88));
+  pointer-events:none;
+}
+
+.visual-label{
+  position:absolute;
+  z-index:2;
+  left:12px;
+  top:12px;
+  padding:6px 9px;
+  border-radius:5px;
+  background:rgba(5,15,27,.78);
+  border:1px solid rgba(160,195,225,.25);
+  color:#d8eaff;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+.visual-text{
+  position:absolute;
+  z-index:2;
+  bottom:13px;
+  left:15px;
+  right:15px;
+  color:#fff;
+}
+
+.visual-text b{
+  display:block;
+  font-size:17px;
+  margin-bottom:5px;
+}
+
+.visual-text span{
+  font-size:11px;
+  color:#c7d7e8;
+  line-height:1.6;
+}
+
+/* 四维拆解选择 */
+.dimension-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+
+.dimension{
+  position:relative;
+  min-height:112px;
+  padding:0;
+  overflow:hidden;
+  text-align:left;
+  color:inherit;
+  border:1px solid rgba(125,160,195,.22);
+  border-radius:9px;
+  background:#182a3d;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.dimension img{
+  display:block;
+  width:100%;
+  height:68px;
+  object-fit:cover;
+  opacity:.8;
+  transition:.2s;
+}
+
+.dimension:hover img,
+.dimension.active img{
+  opacity:1;
+}
+
+.dimension.active{
+  border-color:#64b5f0;
+  box-shadow:inset 0 0 0 1px rgba(100,181,240,.2);
+}
+
+.dimension-info{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:7px 9px;
+  gap:5px;
+}
+
+.dimension-info b{
+  color:#e3effc;
+  font-size:12px;
+}
+
+.dimension-info span{
+  color:#75bdf4;
+  font-size:10px;
+}
+
+/* 技术拆解 */
+.tech-panel{
+  border:1px solid rgba(115,160,205,.24);
+  background:rgba(19,34,51,.72);
+  border-radius:11px;
+  padding:13px 15px;
+}
+
+.tech-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.tech-header h3{
+  margin:0;
+  color:#e3effc;
+  font-size:15px;
+}
+
+.tech-tag{
+  font-size:10px;
+  color:#81c6ff;
+  letter-spacing:1px;
+}
+
+.tech-description{
+  color:#aabdd1;
+  font-size:12px;
+  line-height:1.7;
+  margin:0 0 10px;
+}
+
+.tech-details{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.detail-item{
+  padding:9px 11px;
+  border-radius:7px;
+  background:rgba(42,65,88,.42);
+  border:1px solid rgba(112,157,195,.15);
+}
+
+.detail-item b{
+  display:block;
+  color:#cfe6fc;
+  font-size:12px;
+  margin-bottom:5px;
+}
+
+.detail-item p{
+  color:#9fb3c9;
+  font-size:11px;
+  line-height:1.65;
+  margin:0;
+}
+
+.detail-item em{
+  color:#79bdf2;
+  font-style:normal;
+}
+
+/* 节点流程 */
+.node-panel{
+  margin-top:10px;
+  padding:10px 11px;
+  border-radius:7px;
+  background:rgba(8,20,32,.55);
+  border:1px solid rgba(100,150,190,.16);
+}
+
+.node-title{
+  font-size:11px;
+  color:#86c5f5;
+  margin-bottom:9px;
+}
+
+.node-flow{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.node{
+  font-size:10px;
+  color:#d3e5f6;
+  padding:6px 8px;
+  border:1px solid rgba(110,163,208,.35);
+  border-radius:5px;
+  background:rgba(48,79,108,.5);
+}
+
+.node-arrow{
+  color:#6ca8d9;
+  font-size:11px;
+}
+
+/* 参数实验 */
+.parameter-panel{
+  display:grid;
+  grid-template-columns:.72fr 1.28fr;
+  gap:14px;
+  border:1px solid rgba(115,160,205,.23);
+  background:rgba(19,34,51,.65);
+  border-radius:11px;
+  padding:13px 15px;
+}
+
+.parameter-heading{
+  color:#e1edfa;
+  font-size:14px;
+  font-weight:700;
+  margin-bottom:4px;
+}
+
+.parameter-sub{
+  color:#8fa7bf;
+  font-size:10px;
+  line-height:1.6;
+  margin-bottom:10px;
+}
+
+.controls{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px 14px;
+}
+
+.control label{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:#c7d9eb;
+  font-size:11px;
+  margin-bottom:5px;
+}
+
+.control label strong{
+  color:#7dc4fa;
+  font-size:11px;
+}
+
+.control input{
+  width:100%;
+  accent-color:#5caeea;
+  cursor:pointer;
+}
+
+.result-area{
+  padding:10px 12px;
+  background:rgba(7,19,31,.55);
+  border-radius:8px;
+  border:1px solid rgba(105,154,197,.17);
+}
+
+.result-title{
+  color:#cfe5f8;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+
+.result-line{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin:6px 0;
+  font-size:10px;
+  color:#9fb3c8;
+}
+
+.result-line strong{
+  color:#82c6fa;
+  font-weight:600;
+  text-align:right;
+}
+
+.result-bar{
+  height:5px;
+  margin-top:4px;
+  background:#263d52;
+  border-radius:8px;
+  overflow:hidden;
+}
+
+.result-bar i{
+  display:block;
+  width:50%;
+  height:100%;
+  background:#54a8e5;
+  border-radius:8px;
+  transition:width .2s;
+}
+
+.rule-tip{
+  color:#8fa8bf;
+  font-size:10px;
+  line-height:1.6;
+  margin:8px 0 0;
+}
+
+/* 底部总结 */
+.summary{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+
+.summary-item{
+  padding:9px 10px;
+  border-radius:7px;
+  background:rgba(34,54,75,.5);
+  border:1px solid rgba(120,160,200,.15);
+}
+
+.summary-item b{
+  display:block;
+  color:#cfe5f8;
+  font-size:11px;
+  margin-bottom:4px;
+}
+
+.summary-item span{
+  color:#9eb2c8;
+  font-size:10px;
+  line-height:1.5;
+  display:block;
+}
+
+@media(max-width:760px){
+  .scene-overview{grid-template-columns:1fr}
+  .main-visual{height:220px}
+  .parameter-panel{grid-template-columns:1fr}
+  .summary{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:420px){
+  .tech-details{grid-template-columns:1fr}
+  .controls{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+<div class="kicker">第二课时｜构建场景　/　27</div>
+
+<h2>场景生成的设计拆解</h2>
+
+<p class="lead">
+先把场景拆成可描述的空间区域、资产类别、分布规律和限制条件，
+再将场景需求转化为 PCG Graph 中可执行的生成规则。
+</p>
+
+<!-- 一、UE5场景与四维拆解 -->
+<section class="scene-overview">
+
+  <div class="main-visual">
+    <span class="visual-label">UNREAL ENGINE 5 / SCENE BREAKDOWN</span>
+
+    <img id="mainImage"
+      src="https://cdn.80.lv/api/upload/content/5b/65cefb7870cca.jpg"
+      alt="UE5程序化森林场景与编辑器">
+
+    <div class="visual-text">
+      <b id="visualTitle">山地森林：从完整场景到生成规则</b>
+      <span id="visualDesc">
+        观察地形、植被、岩石和道路之间的空间关系，确定生成区域与对象。
+      </span>
+    </div>
+  </div>
+
+  <div class="dimension-list">
+
+    <button class="dimension active" data-type="space">
+      <img src="https://images.squarespace-cdn.com/content/v1/679372736e3e0b4b31e36a3e/71b8a9a8-e6ad-4458-98a1-91159ebd4ec5/Unreal_Engine_5_Roads_Easy_Biomes.png" alt="UE5场景空间与道路区域">
+      <div class="dimension-info">
+        <b>01 空间区域</b><span>SPACE</span>
+      </div>
+    </button>
+
+    <button class="dimension" data-type="asset">
+      <img src="https://cdn.80.lv/api/upload/content/e3/65cefb703731f.jpg" alt="UE5场景资产类别">
+      <div class="dimension-info">
+        <b>02 资产类别</b><span>ASSET</span>
+      </div>
+    </button>
+
+    <button class="dimension" data-type="distribution">
+      <img src="https://images.squarespace-cdn.com/content/v1/679372736e3e0b4b31e36a3e/f5ba135e-e5cc-4834-8df3-3b2664295a3a/Unreal_Engine_5_Biome_Easy_Biomes.png" alt="UE5森林植被分布">
+      <div class="dimension-info">
+        <b>03 分布规律</b><span>DISTRIBUTION</span>
+      </div>
+    </button>
+
+    <button class="dimension" data-type="constraint">
+      <img src="https://cdn.80.lv/api/upload/content/26/65e933e917b67.jpg" alt="UE5道路与周边植被">
+      <div class="dimension-info">
+        <b>04 限制条件</b><span>CONSTRAINT</span>
+      </div>
+    </button>
+
+  </div>
+</section>
+
+<!-- 二、技术拆解详情 -->
+<section class="tech-panel">
+
+  <div class="tech-header">
+    <h3 id="techTitle">01｜空间区域：定义生成边界</h3>
+    <span class="tech-tag">DESIGN ANALYSIS</span>
+  </div>
+
+  <p class="tech-description" id="techDescription">
+    先确定 PCG 能够工作的空间范围，再对不同区域设置独立的生成规则。
+    例如森林区域允许生成树木和草丛，道路、水面和建筑占地则需要排除。
+  </p>
+
+  <div class="tech-details" id="techDetails">
+
+    <div class="detail-item">
+      <b>生成区域｜Generation Area</b>
+      <p>
+        使用 <em>PCG Volume</em> 定义三维生成范围；
+        使用 <em>Get Landscape Data</em> 获取地形表面，
+        通过 <em>Surface Sampler</em> 在地表生成候选点。
+      </p>
+    </div>
+
+    <div class="detail-item">
+      <b>区域排除｜Exclusion Area</b>
+      <p>
+        将道路、水面或建筑区域转化为排除范围；
+        使用 <em>Difference</em> 做空间差集，
+        从候选区域中移除禁止生成的部分。
+      </p>
+    </div>
+
+  </div>
+
+  <div class="node-panel">
+    <div class="node-title">UE5 PCG 节点组合示意</div>
+    <div class="node-flow" id="nodeFlow">
+      <span class="node">Get Landscape Data</span>
+      <span class="node-arrow">→</span>
+      <span class="node">Surface Sampler</span>
+      <span class="node-arrow">→</span>
+      <span class="node">Difference</span>
+      <span class="node-arrow">→</span>
+      <span class="node">Output</span>
+    </div>
+  </div>
+
+</section>
+
+<!-- 三、参数控制实验 -->
+<section class="parameter-panel">
+
+  <div>
+    <div class="parameter-heading">生成规则参数实验</div>
+    <div class="parameter-sub">
+      调整参数，观察场景规则如何变化。以下为教学模拟配置，并非 UE5 实时运行结果。
+    </div>
+
+    <div class="controls">
+
+      <div class="control">
+        <label>采样密度 <strong id="densityValue">60%</strong></label>
+        <input id="density" type="range" min="10" max="100" value="60">
+      </div>
+
+      <div class="control">
+        <label>最大坡度 <strong id="slopeValue">35°</strong></label>
+        <input id="slope" type="range" min="5" max="60" value="35">
+      </div>
+
+      <div class="control">
+        <label>最小间距 <strong id="spacingValue">300 cm</strong></label>
+        <input id="spacing" type="range" min="100" max="800" step="50" value="300">
+      </div>
+
+      <div class="control">
+        <label>道路避让 <strong id="roadValue">500 cm</strong></label>
+        <input id="road" type="range" min="100" max="1200" step="50" value="500">
+      </div>
+
+    </div>
+  </div>
+
+  <div class="result-area">
+    <div class="result-title">当前生成规则预览</div>
+
+    <div class="result-line">
+      <span>采样点密度</span>
+      <strong id="densityResult">中高密度</strong>
+    </div>
+    <div class="result-bar"><i id="densityBar" style="width:60%"></i></div>
+
+    <div class="result-line">
+      <span>坡度过滤范围</span>
+      <strong id="slopeResult">≤ 35°</strong>
+    </div>
+    <div class="result-bar"><i id="slopeBar" style="width:58%"></i></div>
+
+    <div class="result-line">
+      <span>资产最小间距</span>
+      <strong id="spacingResult">300 cm</strong>
+    </div>
+    <div class="result-line">
+      <span>道路排除范围</span>
+      <strong id="roadResult">500 cm</strong>
+    </div>
+
+    <p class="rule-tip" id="ruleTip">
+      当前规则：中高密度采样，限制陡坡区域，控制树木间距，并在道路两侧建立避让范围。
+    </p>
+  </div>
+
+</section>
+
+<!-- 四、底部归纳 -->
+<section class="summary">
+
+  <div class="summary-item">
+    <b>空间区域</b>
+    <span>Volume、Landscape、Spline、区域差集</span>
+  </div>
+
+  <div class="summary-item">
+    <b>资产类别</b>
+    <span>Static Mesh、Mesh Selector、Weighted Selector</span>
+  </div>
+
+  <div class="summary-item">
+    <b>分布规律</b>
+    <span>Surface Sampler、Density、Random、Self Pruning</span>
+  </div>
+
+  <div class="summary-item">
+    <b>限制条件</b>
+    <span>Slope、Distance、Attribute Filter、Bounds</span>
+  </div>
+
+</section>
+
+</main>
+
+<script>
+const dimensionData={
+
+  space:{
+    image:"https://images.squarespace-cdn.com/content/v1/679372736e3e0b4b31e36a3e/71b8a9a8-e6ad-4458-98a1-91159ebd4ec5/Unreal_Engine_5_Roads_Easy_Biomes.png",
+    visualTitle:"空间区域｜确定生成边界",
+    visualDesc:"将地形、道路、森林区域划分为不同空间范围，明确哪里允许生成、哪里需要排除。",
+    title:"01｜空间区域：定义生成边界",
+    description:"先确定 PCG 能够工作的空间范围，再对不同区域设置独立的生成规则。例如森林区域允许生成树木和草丛，道路、水面和建筑占地则需要排除。",
+    details:[
+      ["生成区域｜Generation Area","使用 <em>PCG Volume</em> 定义三维生成范围；使用 <em>Get Landscape Data</em> 获取地形表面，通过 <em>Surface Sampler</em> 在地表生成候选点。"],
+      ["区域排除｜Exclusion Area","将道路、水面或建筑区域转化为排除范围；使用 <em>Difference</em> 做空间差集，从候选区域中移除禁止生成的部分。"]
+    ],
+    nodes:["Get Landscape Data","Surface Sampler","Difference","Output"]
+  },
+
+  asset:{
+    image:"https://cdn.80.lv/api/upload/content/e3/65cefb703731f.jpg",
+    visualTitle:"资产类别｜建立资产层级",
+    visualDesc:"按照模型尺寸、场景功能和视觉重要程度，将场景资产分组管理。",
+    title:"02｜资产类别：建立资产分类体系",
+    description:"不要把所有静态网格体放进同一个生成器。先建立资产集合，再根据类别、权重和条件选择合适的模型。",
+    details:[
+      ["大型资产｜Large Assets","乔木、大型岩石、地标物。重点控制模型包围盒、占地范围和遮挡关系。可通过 <em>Static Mesh Spawner</em> 配置资产集合。"],
+      ["中小型资产｜Medium & Small","灌木、草丛、碎石、落叶。通过不同的 Mesh Selector 或 Weighted Selector 控制资产选择，并为不同资产设置独立密度和缩放范围。"]
+    ],
+    nodes:["Point Data","Attribute Filter","Weighted Selector","Static Mesh Spawner"]
+  },
+
+  distribution:{
+    image:"https://images.squarespace-cdn.com/content/v1/679372736e3e0b4b31e36a3e/f5ba135e-e5cc-4834-8df3-3b2664295a3a/Unreal_Engine_5_Biome_Easy_Biomes.png",
+    visualTitle:"分布规律｜从随机散布到自然群落",
+    visualDesc:"通过密度、聚集和最小间距，控制植被与岩石的空间分布。",
+    title:"03｜分布规律：控制空间排列方式",
+    description:"随机不等于自然。需要根据资产的场景作用设计分布模式，例如乔木形成群落，灌木填充林下空间，草本覆盖地表。",
+    details:[
+      ["密度与聚集｜Density & Clustering","使用 <em>Density</em> 控制候选点保留概率；结合空间噪声或区域属性形成高低密度分区。聚集分布可以通过区域掩码或局部采样实现。"],
+      ["间距与随机｜Spacing & Random","使用 <em>Self Pruning</em> 根据点间距剔除过近候选点；使用 <em>Transform Points</em> 调整位置、旋转和缩放，避免资产重复感。"]
+    ],
+    nodes:["Surface Sampler","Density","Transform Points","Self Pruning","Static Mesh Spawner"]
+  },
+
+  constraint:{
+    image:"https://cdn.80.lv/api/upload/content/26/65e933e917b67.jpg",
+    visualTitle:"限制条件｜保证生成结果合理",
+    visualDesc:"道路、陡坡和景观视线都可能成为生成约束，避免资产出现在不合理的位置。",
+    title:"04｜限制条件：建立空间过滤规则",
+    description:"生成点必须同时满足多个条件。可将坡度、高度、距离和属性过滤串联，形成多重约束，避免树木长在道路中央或岩石悬浮在陡坡上。",
+    details:[
+      ["地形约束｜Terrain Constraints","通过地表法线计算坡度：Slope = arccos(N·Up)。结合 <em>Normal To Density</em> 和 <em>Density Filter</em> 控制陡坡上的生成概率；根据高度属性筛选海拔范围。"],
+      ["空间约束｜Spatial Constraints","通过 <em>Distance</em> 计算与道路或障碍物的距离，再配合 <em>Difference</em> 或过滤节点排除区域。视线约束通常需要额外的射线检测、遮挡检测或预先制作的可视区域掩码。"]
+    ],
+    nodes:["Surface Sampler","Normal To Density","Density Filter","Distance / Difference","Static Mesh Spawner"]
+  }
+};
+
+const mainImage=document.getElementById("mainImage");
+
+function updateDimension(type){
+  const d=dimensionData[type];
+
+  mainImage.style.opacity="0";
+  setTimeout(()=>{
+    mainImage.src=d.image;
+    mainImage.style.opacity="1";
+  },120);
+
+  document.getElementById("visualTitle").textContent=d.visualTitle;
+  document.getElementById("visualDesc").textContent=d.visualDesc;
+  document.getElementById("techTitle").textContent=d.title;
+  document.getElementById("techDescription").textContent=d.description;
+
+  const details=document.getElementById("techDetails");
+  details.innerHTML="";
+
+  d.details.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="detail-item";
+    div.innerHTML="<b>"+item[0]+"</b><p>"+item[1]+"</p>";
+    details.appendChild(div);
+  });
+
+  const flow=document.getElementById("nodeFlow");
+  flow.innerHTML="";
+
+  d.nodes.forEach((name,index)=>{
+    const node=document.createElement("span");
+    node.className="node";
+    node.textContent=name;
+    flow.appendChild(node);
+
+    if(index<d.nodes.length-1){
+      const arrow=document.createElement("span");
+      arrow.className="node-arrow";
+      arrow.textContent="→";
+      flow.appendChild(arrow);
+    }
+  });
+
+  document.querySelectorAll(".dimension").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.type===type);
+  });
+}
+
+document.querySelectorAll(".dimension").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    updateDimension(btn.dataset.type);
+  });
+});
+
+/* 参数交互 */
+const density=document.getElementById("density");
+const slope=document.getElementById("slope");
+const spacing=document.getElementById("spacing");
+const road=document.getElementById("road");
+
+function updateParameters(){
+
+  const d=Number(density.value);
+  const s=Number(slope.value);
+  const p=Number(spacing.value);
+  const r=Number(road.value);
+
+  document.getElementById("densityValue").textContent=d+"%";
+  document.getElementById("slopeValue").textContent=s+"°";
+  document.getElementById("spacingValue").textContent=p+" cm";
+  document.getElementById("roadValue").textContent=r+" cm";
+
+  let densityText="低密度";
+  if(d>=70)densityText="高密度";
+  else if(d>=40)densityText="中高密度";
+  else if(d>=20)densityText="中低密度";
+
+  document.getElementById("densityResult").textContent=densityText;
+  document.getElementById("densityBar").style.width=d+"%";
+
+  document.getElementById("slopeResult").textContent="≤ "+s+"°";
+  document.getElementById("slopeBar").style.width=(s/60*100)+"%";
+
+  document.getElementById("spacingResult").textContent=p+" cm";
+  document.getElementById("roadResult").textContent=r+" cm";
+
+  let spacingText="较密集";
+  if(p>=550)spacingText="稀疏分布";
+  else if(p>=300)spacingText="中等间距";
+
+  let roadText="较窄避让区";
+  if(r>=800)roadText="较宽避让区";
+  else if(r>=400)roadText="中等避让区";
+
+  document.getElementById("ruleTip").textContent=
+    "当前规则："+densityText+"采样；最大坡度 "+s+
+    "°；资产最小间距 "+p+" cm（"+spacingText+
+    "）；道路避让距离 "+r+" cm（"+roadText+"）。";
+}
+
+[density,slope,spacing,road].forEach(input=>{
+  input.addEventListener("input",updateParameters);
+});
+
+updateParameters();
+updateDimension("space");
+</script>
+
+</body>
+</html>

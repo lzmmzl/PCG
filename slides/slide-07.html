@@ -1,0 +1,824 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07｜为什么需要 PCG？</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+/* ===== 页面整体 ===== */
+.slide{
+  max-width:1400px;
+  margin:0 auto;
+  padding-bottom:40px;
+}
+
+.slide h2{
+  margin-bottom:14px;
+}
+
+.lead{
+  max-width:1100px;
+  line-height:1.8;
+  margin-bottom:26px;
+}
+
+/* ===== 三个核心模块 ===== */
+.reason-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin:25px 0 30px;
+}
+
+.reason-card{
+  position:relative;
+  padding:22px;
+  min-height:190px;
+  overflow:hidden;
+  border:1px solid rgba(90,170,230,.28);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(25,54,82,.85),rgba(10,25,43,.9));
+}
+
+.reason-number{
+  color:#59d7ff;
+  font-size:13px;
+  letter-spacing:2px;
+  font-weight:700;
+}
+
+.reason-card h3{
+  margin:13px 0 10px;
+  font-size:22px;
+  color:#fff;
+}
+
+.reason-card .description{
+  color:#b9d4ed;
+  line-height:1.8;
+  font-size:14px;
+}
+
+.reason-card .solution{
+  margin-top:13px;
+  padding-top:12px;
+  border-top:1px solid rgba(120,180,220,.18);
+  color:#65d8ff;
+  font-size:13px;
+  line-height:1.7;
+}
+
+.reason-icon{
+  position:absolute;
+  right:20px;
+  top:18px;
+  font-size:32px;
+  opacity:.8;
+}
+
+/* ===== 交互实验区 ===== */
+.experiment{
+  margin-top:30px;
+  padding:24px;
+  border:1px solid rgba(70,160,220,.4);
+  border-radius:18px;
+  background:linear-gradient(145deg,#102941,#091a2b 70%);
+  box-shadow:0 10px 35px rgba(0,0,0,.18);
+}
+
+.experiment-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.experiment-title{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.experiment-title h3{
+  margin:0;
+  color:#fff;
+  font-size:21px;
+}
+
+.experiment-title span{
+  color:#5cdbff;
+  font-size:12px;
+  letter-spacing:1px;
+}
+
+.experiment-intro{
+  color:#b8cfe4;
+  font-size:14px;
+  line-height:1.8;
+  margin:0 0 20px;
+}
+
+/* ===== 控制区 ===== */
+.experiment-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);
+  gap:20px;
+  align-items:stretch;
+}
+
+.scene-panel{
+  min-width:0;
+  border:1px solid rgba(95,175,230,.25);
+  border-radius:14px;
+  overflow:hidden;
+  background:#071625;
+}
+
+.scene-topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 16px;
+  background:rgba(24,55,82,.7);
+  border-bottom:1px solid rgba(95,175,230,.2);
+}
+
+.scene-topbar strong{
+  font-size:14px;
+  color:#e6f5ff;
+}
+
+.scene-topbar span{
+  color:#71cfff;
+  font-size:12px;
+}
+
+#buildingScene{
+  width:100%;
+  display:block;
+  aspect-ratio: 16 / 9;
+  min-height:250px;
+}
+
+.scene-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  padding:12px 16px;
+  color:#a9c6df;
+  font-size:12px;
+  border-top:1px solid rgba(95,175,230,.15);
+}
+
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.legend-dot{
+  width:9px;
+  height:9px;
+  border-radius:3px;
+  display:inline-block;
+}
+
+/* ===== 参数控制面板 ===== */
+.control-panel{
+  padding:20px;
+  border:1px solid rgba(95,175,230,.25);
+  border-radius:14px;
+  background:rgba(17,39,60,.8);
+}
+
+.control-panel h4{
+  color:#fff;
+  font-size:16px;
+  margin:0 0 20px;
+}
+
+.control-group{
+  margin-bottom:24px;
+}
+
+.control-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.control-heading label{
+  color:#d9ecff;
+  font-size:14px;
+  font-weight:600;
+}
+
+.control-value{
+  color:#5edaff;
+  font-size:15px;
+  font-weight:700;
+}
+
+.control-panel input[type="range"]{
+  width:100%;
+  accent-color:#36c9ff;
+  cursor:pointer;
+}
+
+.range-labels{
+  display:flex;
+  justify-content:space-between;
+  color:#829db6;
+  font-size:11px;
+  margin-top:6px;
+}
+
+.control-panel select{
+  width:100%;
+  padding:11px 12px;
+  color:#e6f4ff;
+  background:#102c45;
+  border:1px solid rgba(100,180,230,.4);
+  border-radius:8px;
+  outline:none;
+  font-size:13px;
+}
+
+.rule-description{
+  color:#9fbcd5;
+  font-size:12px;
+  line-height:1.7;
+  margin-top:10px;
+  min-height:40px;
+}
+
+.generate-btn{
+  width:100%;
+  border:0;
+  border-radius:9px;
+  padding:13px 16px;
+  color:#06192b;
+  font-weight:700;
+  font-size:14px;
+  background:linear-gradient(100deg,#55d9ff,#65aaff);
+  cursor:pointer;
+  transition:.2s;
+}
+
+.generate-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 20px rgba(55,190,255,.25);
+}
+
+.generate-btn:active{
+  transform:scale(.98);
+}
+
+/* ===== 结果反馈 ===== */
+.result-panel{
+  margin-top:16px;
+  padding:14px 16px;
+  border-radius:10px;
+  background:rgba(20,64,91,.4);
+  border:1px solid rgba(75,175,220,.2);
+}
+
+.result-title{
+  color:#6cdbff;
+  font-size:12px;
+  margin-bottom:7px;
+}
+
+.result-text{
+  color:#c9deef;
+  font-size:13px;
+  line-height:1.8;
+}
+
+.result-text strong{
+  color:#fff;
+}
+
+/* ===== 总结 ===== */
+.summary{
+  margin-top:22px;
+  padding:17px 20px;
+  border-radius:12px;
+  background:linear-gradient(90deg,rgba(22,72,112,.55),rgba(16,42,67,.5));
+  border:1px solid rgba(75,170,230,.28);
+  color:#e2f3ff;
+  line-height:1.8;
+  font-size:14px;
+}
+
+.summary strong{
+  color:#61d9ff;
+}
+
+/* ===== 响应式 ===== */
+@media(max-width:900px){
+  .reason-grid{
+    grid-template-columns:1fr;
+  }
+
+  .experiment-layout{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:600px){
+  .experiment{
+    padding:14px;
+  }
+
+  .reason-card{
+    min-height:auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="slide">
+
+  <div class="kicker">第一课时｜认识 PCG　/　07</div>
+
+  <h2>为什么需要 PCG？</h2>
+
+  <p class="lead">
+    当内容规模扩大、重复元素增多、场景需要多轮修改时，
+    手工制作成本会迅速增加。PCG 通过规则与参数控制，
+    让场景生成更加高效、统一且灵活。
+  </p>
+
+  <!-- 三个核心价值 -->
+  <section class="reason-grid">
+
+    <article class="reason-card">
+      <div class="reason-number">01 / EFFICIENCY</div>
+      <h3>效率：减少重复劳动</h3>
+      <div class="description">
+        <p>传统方式需要逐个放置建筑、树木和其他场景对象。</p>
+        <p>当场景规模扩大时，重复操作会占用大量制作时间。</p>
+      </div>
+      <div class="solution">
+        PCG：根据预设规则，批量生成大量场景对象。
+      </div>
+    </article>
+
+    <article class="reason-card">
+      <div class="reason-number">02 / CONSISTENCY</div>
+      <h3>一致性：保证场景统一</h3>
+      <div class="description">
+        <p>人工摆放容易出现密度不均、尺寸差异和布局混乱。</p>
+        <p>不同区域也可能出现风格和空间规则不统一的问题。</p>
+      </div>
+      <div class="solution">
+        PCG：通过统一规则，控制密度、尺寸和空间边界。
+      </div>
+    </article>
+
+    <article class="reason-card">
+      <div class="reason-number">03 / ITERATION</div>
+      <h3>可迭代：降低修改成本</h3>
+      <div class="description">
+        <p>设计需求变化时，手工制作往往需要逐个调整对象。</p>
+        <p>修改范围越大，重复工作和维护成本越高。</p>
+      </div>
+      <div class="solution">
+        PCG：调整生成参数或规则，快速生成新的场景版本。
+      </div>
+    </article>
+
+  </section>
+
+
+  <!-- PCG 建筑群交互实验 -->
+  <section class="experiment">
+
+    <div class="experiment-header">
+      <div class="experiment-title">
+        <h3>PCG 建筑群生成实验</h3>
+        <span>INTERACTIVE EXPERIENCE</span>
+      </div>
+      <span style="color:#7eaccd;font-size:12px;">
+        调整参数，观察场景变化
+      </span>
+    </div>
+
+    <p class="experiment-intro">
+      假设我们需要生成一个城市建筑群。通过调整建筑密度和遮挡规则，
+      观察 PCG 如何根据不同条件生成不同的建筑布局。
+    </p>
+
+    <div class="experiment-layout">
+
+      <!-- 左侧：建筑群可视化 -->
+      <div class="scene-panel">
+
+        <div class="scene-topbar">
+          <strong>建筑群实时预览</strong>
+          <span id="buildingCount">当前建筑：24 栋</span>
+        </div>
+
+        <svg id="buildingScene"
+             viewBox="0 0 720 405"
+             role="img"
+             aria-label="PCG建筑群生成效果示意图">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#102d49"/>
+              <stop offset="100%" stop-color="#071827"/>
+            </linearGradient>
+
+            <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#163c4b"/>
+              <stop offset="100%" stop-color="#102d3a"/>
+            </linearGradient>
+
+            <pattern id="grid" width="36" height="24" patternUnits="userSpaceOnUse">
+              <path d="M36 0 L0 24 M0 0 L36 24"
+                    stroke="#3d7d9c"
+                    stroke-width=".5"
+                    opacity=".22"/>
+            </pattern>
+          </defs>
+
+          <rect width="720" height="405" fill="url(#sky)"/>
+          <path d="M0 180 L360 85 L720 180 L720 405 L0 405Z"
+                fill="url(#ground)"/>
+          <path d="M0 180 L360 85 L720 180 L720 405 L0 405Z"
+                fill="url(#grid)"/>
+          <g id="buildings"></g>
+        </svg>
+
+        <div class="scene-legend">
+          <span class="legend-item">
+            <i class="legend-dot" style="background:#48b8e9"></i>
+            普通建筑
+          </span>
+          <span class="legend-item">
+            <i class="legend-dot" style="background:#8b9eff"></i>
+            高层建筑
+          </span>
+          <span class="legend-item">
+            <i class="legend-dot" style="background:#f0b66b"></i>
+            特殊建筑
+          </span>
+        </div>
+
+      </div>
+
+
+      <!-- 右侧：参数控制 -->
+      <div class="control-panel">
+
+        <h4>生成参数控制</h4>
+
+        <!-- 密度 -->
+        <div class="control-group">
+
+          <div class="control-heading">
+            <label for="density">① 建筑生成密度</label>
+            <span class="control-value" id="densityValue">50%</span>
+          </div>
+
+          <input
+            type="range"
+            id="density"
+            min="10"
+            max="100"
+            value="50"
+            step="5"
+          >
+
+          <div class="range-labels">
+            <span>稀疏</span>
+            <span>适中</span>
+            <span>密集</span>
+          </div>
+
+        </div>
+
+
+        <!-- 遮挡规则 -->
+        <div class="control-group">
+
+          <div class="control-heading">
+            <label for="occlusion">② 建筑遮挡规则</label>
+          </div>
+
+          <select id="occlusion">
+            <option value="none">不限制遮挡</option>
+            <option value="light" selected>轻度遮挡</option>
+            <option value="avoid">尽量避免遮挡</option>
+          </select>
+
+          <div class="rule-description" id="ruleDescription">
+            允许建筑之间存在少量视觉重叠，兼顾建筑数量与空间层次。
+          </div>
+
+        </div>
+
+
+        <button class="generate-btn" id="generateBtn">
+          ↻ 重新生成建筑群
+        </button>
+
+        <div class="result-panel">
+          <div class="result-title">生成结果</div>
+          <div class="result-text" id="resultText" aria-live="polite">
+            当前采用中等密度与轻度遮挡规则，生成具有一定空间层次的建筑群。
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="summary">
+      <strong>思考：</strong>
+      如果希望城市建筑更加密集，或者让重要建筑不被其他建筑遮挡，
+      我们应该调整什么？——调整生成参数与规则，而不是逐个移动建筑。
+    </div>
+
+  </section>
+
+  <div class="summary" style="margin-top:18px;">
+    <strong>本页小结：</strong>
+    PCG 让场景制作从“逐个摆放”转变为“规则驱动”，
+    实现更高效率、更好的一致性和更灵活的迭代。
+  </div>
+
+</main>
+
+
+<script>
+(function(){
+
+  const densityInput = document.getElementById("density");
+  const densityValue = document.getElementById("densityValue");
+  const occlusionInput = document.getElementById("occlusion");
+  const ruleDescription = document.getElementById("ruleDescription");
+  const generateBtn = document.getElementById("generateBtn");
+  const buildingGroup = document.getElementById("buildings");
+  const buildingCount = document.getElementById("buildingCount");
+  const resultText = document.getElementById("resultText");
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // 伪随机数：保证同一参数下生成效果稳定
+  function seededRandom(seed){
+    let value = seed;
+    return function(){
+      value = (value * 9301 + 49297) % 233280;
+      return value / 233280;
+    };
+  }
+
+  const descriptions = {
+    none:"不进行遮挡筛选，建筑可以自由分布，生成数量较多，但部分建筑可能互相遮挡。",
+    light:"允许建筑之间存在少量视觉重叠，兼顾建筑数量与空间层次。",
+    avoid:"尽量避免建筑轮廓重叠，为建筑保留更清晰的视觉空间，生成数量可能减少。"
+  };
+
+  occlusionInput.addEventListener("change",function(){
+    ruleDescription.textContent = descriptions[this.value];
+  });
+
+  densityInput.addEventListener("input",function(){
+    densityValue.textContent = this.value + "%";
+  });
+
+  // 创建 SVG 图形
+  function createSvg(tag,attrs,parent){
+    const element = document.createElementNS(SVG_NS,tag);
+    Object.keys(attrs).forEach(key=>{
+      element.setAttribute(key,attrs[key]);
+    });
+    parent.appendChild(element);
+    return element;
+  }
+
+  // 绘制单栋建筑
+  function drawBuilding(parent,x,y,w,d,h,type){
+
+    const colors = [
+      {front:"#247ca8",side:"#15506f",top:"#56b7df"},
+      {front:"#4268a8",side:"#283f77",top:"#829de0"},
+      {front:"#267d85",side:"#15545d",top:"#53c2ba"},
+      {front:"#98734b",side:"#65472e",top:"#e3b574"}
+    ];
+
+    const color = colors[type % colors.length];
+
+    // 建筑前后排序后再绘制
+    const topY = y-h;
+
+    // 侧面
+    createSvg("polygon",{
+      points:
+        `${x+w},${topY+d/2} `+
+        `${x+w+d/2},${topY} `+
+        `${x+w+d/2},${y} `+
+        `${x+w},${y+d/2}`,
+      fill:color.side,
+      stroke:"#7fcff1",
+      "stroke-opacity":".28",
+      "stroke-width":"1"
+    },parent);
+
+    // 正面
+    createSvg("polygon",{
+      points:
+        `${x},${topY+d/2} `+
+        `${x+w},${topY+d/2} `+
+        `${x+w},${y+d/2} `+
+        `${x},${y+d/2}`,
+      fill:color.front,
+      stroke:"#8bdcff",
+      "stroke-opacity":".4",
+      "stroke-width":"1"
+    },parent);
+
+    // 顶面
+    createSvg("polygon",{
+      points:
+        `${x},${topY+d/2} `+
+        `${x+d/2},${topY} `+
+        `${x+w+d/2},${topY} `+
+        `${x+w},${topY+d/2}`,
+      fill:color.top,
+      stroke:"#b5edff",
+      "stroke-opacity":".55",
+      "stroke-width":"1"
+    },parent);
+
+    // 正面窗户
+    const windowCount = Math.max(1,Math.floor(w/15));
+
+    for(let i=0;i<windowCount;i++){
+      for(let j=0;j<Math.max(1,Math.floor(h/18));j++){
+        createSvg("rect",{
+          x:x+6+i*13,
+          y:topY+d/2+8+j*17,
+          width:5,
+          height:7,
+          rx:1,
+          fill:"#a9e8ff",
+          opacity:".7"
+        },parent);
+      }
+    }
+
+    // 侧面窗户
+    for(let j=0;j<Math.max(1,Math.floor(h/22));j++){
+      createSvg("path",{
+        d:`M${x+w+7},${topY+d/2-5+j*18} l7,-7 v7 l-7,7`,
+        fill:"#a4dfff",
+        opacity:".45"
+      },parent);
+    }
+  }
+
+  // 建筑之间的简单投影碰撞检测
+  function overlap(a,b){
+    const ax1=a.x, ay1=a.y-a.h;
+    const ax2=a.x+a.w+a.d/2, ay2=a.y+a.d/2;
+
+    const bx1=b.x, by1=b.y-b.h;
+    const bx2=b.x+b.w+b.d/2, by2=b.y+b.d/2;
+
+    return ax1<bx2 && ax2>bx1 && ay1<by2 && ay2>by1;
+  }
+
+  function generate(){
+
+    const density = Number(densityInput.value);
+    const rule = occlusionInput.value;
+
+    const random = seededRandom(
+      20261126 + density * 17 +
+      (rule==="none"?1:rule==="light"?2:3)
+    );
+
+    buildingGroup.innerHTML="";
+
+    const candidates=[];
+
+    // 生成候选位置
+    const rows=6;
+    const cols=10;
+
+    for(let row=0;row<rows;row++){
+      for(let col=0;col<cols;col++){
+
+        if(random()*100>density) continue;
+
+        const x=65+col*59+(random()-.5)*18;
+        const y=170+row*34+(random()-.5)*10;
+
+        const w=24+random()*16;
+        const d=14+random()*10;
+        const h=28+random()*95;
+
+        const type=Math.floor(random()*4);
+
+        candidates.push({
+          x,y,w,d,h,type
+        });
+      }
+    }
+
+    // 按照遮挡规则进行筛选
+    const accepted=[];
+
+    candidates.sort((a,b)=>a.y-b.y);
+
+    candidates.forEach(building=>{
+
+      let canAdd=true;
+
+      if(rule==="avoid"){
+        for(const other of accepted){
+          if(overlap(building,other)){
+            canAdd=false;
+            break;
+          }
+        }
+      }
+
+      if(rule==="light"){
+        // 轻度遮挡：只限制非常接近的建筑
+        for(const other of accepted){
+          const dx=Math.abs(building.x-other.x);
+          const dy=Math.abs(building.y-other.y);
+
+          if(dx<13 && dy<14){
+            canAdd=false;
+            break;
+          }
+        }
+      }
+
+      if(canAdd){
+        accepted.push(building);
+      }
+    });
+
+    // 按照空间深度绘制，后方建筑先绘制
+    accepted.sort((a,b)=>a.y-b.y);
+
+    accepted.forEach(building=>{
+      drawBuilding(
+        buildingGroup,
+        building.x,
+        building.y,
+        building.w,
+        building.d,
+        building.h,
+        building.type
+      );
+    });
+
+    // 建筑数量反馈
+    buildingCount.textContent="当前建筑："+accepted.length+" 栋";
+
+    const densityName =
+      density<35?"稀疏":
+      density<70?"适中":"密集";
+
+    const ruleName = {
+      none:"不限制遮挡",
+      light:"轻度遮挡",
+      avoid:"尽量避免遮挡"
+    }[rule];
+
+    resultText.innerHTML=
+      `当前采用<strong>${densityName}密度</strong>与`+
+      `<strong>${ruleName}</strong>规则，`+
+      `共生成<strong>${accepted.length}栋建筑</strong>。`+
+      (rule==="avoid"
+        ?"系统优先保留空间上不重叠的建筑。"
+        :rule==="light"
+        ?"建筑允许一定程度的视觉重叠，形成空间层次。"
+        :"建筑自由分布，可能出现较多前后遮挡。");
+  }
+
+  generateBtn.addEventListener("click",generate);
+
+  // 初始生成
+  generate();
+
+})();
+</script>
+
+</body>
+</html>

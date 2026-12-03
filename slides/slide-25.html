@@ -1,0 +1,408 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25｜第一课时小结</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+.review-hero{
+  position:relative;
+  margin-top:22px;
+  padding:20px;
+  overflow:hidden;
+  border:1px solid rgba(91,167,221,.25);
+  border-radius:12px;
+  background:linear-gradient(120deg,rgba(23,56,83,.95),rgba(14,32,51,.95));
+}
+.review-hero:after{
+  content:"PCG";
+  position:absolute;
+  right:15px;
+  bottom:-35px;
+  color:rgba(112,183,235,.07);
+  font-size:120px;
+  font-weight:900;
+  pointer-events:none;
+}
+.hero-label{
+  color:#71c4ff;
+  font-size:10px;
+  letter-spacing:2px;
+}
+.hero-text{
+  max-width:650px;
+  margin-top:10px;
+  color:#e0effb;
+  font-size:17px;
+  line-height:1.8;
+  font-weight:600;
+}
+.hero-sub{
+  margin-top:7px;
+  color:#9db7ce;
+  font-size:11px;
+}
+.core-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:20px 0 12px;
+  color:#d6e9f8;
+  font-size:14px;
+}
+.core-title span{
+  color:#7896b0;
+  font-size:10px;
+  letter-spacing:1px;
+}
+.core-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.core-card{
+  padding:15px;
+  border:1px solid rgba(100,165,215,.18);
+  border-radius:9px;
+  background:rgba(19,42,63,.8);
+}
+.core-icon{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  margin-bottom:11px;
+  border-radius:8px;
+  background:#1b4667;
+  color:#80d0ff;
+  font-size:17px;
+}
+.core-card b{
+  display:block;
+  margin-bottom:6px;
+  color:#cce8fc;
+  font-size:14px;
+}
+.core-card p{
+  margin:0;
+  color:#94adc3;
+  font-size:11px;
+  line-height:1.7;
+}
+.flow-section{
+  margin-top:20px;
+  padding:17px;
+  border:1px solid rgba(100,165,215,.2);
+  border-radius:10px;
+  background:rgba(15,33,51,.75);
+}
+.flow-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:16px;
+}
+.flow-heading b{
+  color:#d9edfc;
+  font-size:14px;
+}
+.flow-heading span{
+  color:#7895ad;
+  font-size:10px;
+}
+.flow{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:16px;
+}
+.flow-node{
+  position:relative;
+  padding:13px 5px;
+  border:1px solid #315a78;
+  border-radius:8px;
+  background:linear-gradient(145deg,#1b3d59,#142c43);
+  text-align:center;
+  cursor:pointer;
+  transition:.2s;
+}
+.flow-node:not(:last-child):after{
+  content:"›";
+  position:absolute;
+  right:-14px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#59baff;
+  font-size:23px;
+  font-weight:700;
+}
+.flow-node:hover,.flow-node.active{
+  border-color:#64c5ff;
+  background:#205174;
+  transform:translateY(-2px);
+}
+.flow-node small{
+  display:block;
+  color:#70bde9;
+  font-size:10px;
+}
+.flow-node strong{
+  display:block;
+  margin:6px 0;
+  color:#e2f3ff;
+  font-size:13px;
+}
+.flow-node em{
+  display:block;
+  color:#92adc4;
+  font-size:9px;
+  font-style:normal;
+}
+.flow-detail{
+  margin-top:13px;
+  min-height:52px;
+  padding:11px 13px;
+  border-radius:7px;
+  background:#12283c;
+  color:#a9c5da;
+  font-size:11px;
+  line-height:1.8;
+}
+.flow-detail strong{color:#82ceff}
+.debug-strip{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:15px;
+}
+.debug-item{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:13px;
+  border-radius:8px;
+  background:rgba(23,49,72,.75);
+}
+.debug-number{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:#1e4b6d;
+  color:#82d0ff;
+  font-size:13px;
+  font-weight:700;
+}
+.debug-item b{
+  display:block;
+  color:#cce5f8;
+  font-size:12px;
+}
+.debug-item p{
+  margin:4px 0 0;
+  color:#91abc1;
+  font-size:10px;
+  line-height:1.6;
+}
+.closing{
+  margin-top:17px;
+  padding:16px;
+  border-left:3px solid #51b7ed;
+  border-radius:5px;
+  background:rgba(34,83,117,.23);
+  text-align:center;
+}
+.closing p{
+  margin:0;
+  color:#d9edfb;
+  font-size:14px;
+  line-height:1.8;
+  font-weight:600;
+}
+.closing small{
+  display:block;
+  margin-top:6px;
+  color:#8ba9c2;
+  font-size:10px;
+}
+@media(max-width:700px){
+  .core-grid{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr;gap:8px}
+  .flow-node:not(:last-child):after{
+    content:"↓";
+    right:50%;
+    top:auto;
+    bottom:-17px;
+    transform:translateX(50%);
+    z-index:2;
+  }
+  .debug-strip{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+<div class="kicker">第一课时｜认识 PCG　/　25</div>
+
+<h2>第一课时小结</h2>
+<p class="lead">
+PCG 的核心不是按下按钮自动生成，而是设计一套可解释、可调整、可复用的生成逻辑。
+</p>
+
+<!-- 核心观点 -->
+<section class="review-hero">
+  <div class="hero-label">01 / CORE IDEA</div>
+  <div class="hero-text">
+    PCG = 规则 + 数据 + 参数
+  </div>
+  <div class="hero-sub">
+    规则决定如何生成 · 数据描述生成对象 · 参数控制生成结果
+  </div>
+</section>
+
+<!-- 三个核心知识点 -->
+<div class="core-title">
+  <b>本课时的三个核心知识</b>
+  <span>KEY KNOWLEDGE</span>
+</div>
+
+<div class="core-grid">
+  <div class="core-card">
+    <div class="core-icon">01</div>
+    <b>理解生成逻辑</b>
+    <p>从手工摆放转向规则驱动，理解 PCG 如何利用规则和数据组织场景。</p>
+  </div>
+
+  <div class="core-card">
+    <div class="core-icon">02</div>
+    <b>掌握生成流程</b>
+    <p>理解输入、采样、过滤、变换和生成之间的先后关系。</p>
+  </div>
+
+  <div class="core-card">
+    <div class="core-icon">03</div>
+    <b>学会调试优化</b>
+    <p>检查中间数据，控制生成参数，固定随机种子，保证结果可复现。</p>
+  </div>
+</div>
+
+<!-- PCG 流程回顾 -->
+<section class="flow-section">
+  <div class="flow-heading">
+    <b>PCG 完整生成流程</b>
+    <span>02 / WORKFLOW · 点击节点查看</span>
+  </div>
+
+  <div class="flow">
+    <button class="flow-node active" data-step="0">
+      <small>01 / INPUT</small>
+      <strong>输入</strong>
+      <em>场景与数据</em>
+    </button>
+
+    <button class="flow-node" data-step="1">
+      <small>02 / SAMPLE</small>
+      <strong>采样</strong>
+      <em>生成候选点</em>
+    </button>
+
+    <button class="flow-node" data-step="2">
+      <small>03 / FILTER</small>
+      <strong>过滤</strong>
+      <em>筛选有效点</em>
+    </button>
+
+    <button class="flow-node" data-step="3">
+      <small>04 / TRANSFORM</small>
+      <strong>变换</strong>
+      <em>位置与属性调整</em>
+    </button>
+
+    <button class="flow-node" data-step="4">
+      <small>05 / OUTPUT</small>
+      <strong>生成</strong>
+      <em>放置场景资产</em>
+    </button>
+  </div>
+
+  <div class="flow-detail" id="flowDetail">
+    <strong>输入：</strong>确定生成区域和输入数据，为后续采样提供基础。
+  </div>
+</section>
+
+<!-- 调试与复现 -->
+<div class="debug-strip">
+  <div class="debug-item">
+    <div class="debug-number">A</div>
+    <div>
+      <b>检查中间数据</b>
+      <p>沿着数据流逐步检查输入、候选点、过滤结果和最终输出。</p>
+    </div>
+  </div>
+
+  <div class="debug-item">
+    <div class="debug-number">B</div>
+    <div>
+      <b>固定随机种子</b>
+      <p>记录参数与 Seed，复现生成结果，准确比较不同规则。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 总结 -->
+<div class="closing">
+  <p>从理解规则，到控制数据，再到生成场景。</p>
+  <small>让生成过程可解释、可调整、可复用。</small>
+</div>
+
+</main>
+
+<script>
+const steps = [
+  {
+    title:'输入',
+    desc:'确定生成区域和输入数据，例如 PCG Volume、地形表面或已有场景数据，为后续采样提供基础。'
+  },
+  {
+    title:'采样',
+    desc:'在指定区域内生成候选点，采样密度和分布方式决定候选点的数量与位置。'
+  },
+  {
+    title:'过滤',
+    desc:'根据坡度、距离、密度和属性等条件筛选候选点，排除不符合规则的位置。'
+  },
+  {
+    title:'变换',
+    desc:'调整点的位置、旋转和缩放，让生成对象符合地形特点和资产需求。'
+  },
+  {
+    title:'生成',
+    desc:'根据点数据选择静态网格体等资产，将对象放置到场景中，形成最终生成结果。'
+  }
+];
+
+const nodes = document.querySelectorAll('.flow-node');
+const detail = document.getElementById('flowDetail');
+
+nodes.forEach(node=>{
+  node.addEventListener('click',()=>{
+    nodes.forEach(n=>n.classList.remove('active'));
+    node.classList.add('active');
+
+    const step = steps[Number(node.dataset.step)];
+    detail.innerHTML =
+      '<strong>' + step.title + '：</strong>' + step.desc;
+  });
+});
+</script>
+
+</body>
+</html>

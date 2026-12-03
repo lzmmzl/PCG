@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12｜PCG Volume 与生成区域</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+    .content-section {
+        margin-top: 30px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        font-size: 21px;
+    }
+
+    .section-heading::before {
+        content: "";
+        width: 4px;
+        height: 21px;
+        border-radius: 4px;
+        background: #58baff;
+    }
+
+    .section-desc {
+        margin: 0 0 16px;
+        color: #b9c9d9;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .visual-card {
+        padding: 16px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(120,170,220,.2);
+        border-radius: 12px;
+        background: rgba(20,42,68,.3);
+    }
+
+    .visual-card h3 {
+        margin: 0 0 10px;
+        font-size: 17px;
+    }
+
+    .visual-card p {
+        margin: 0 0 12px;
+        color: #b9c9d9;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .visual-card figure {
+        margin: 0;
+    }
+
+    .visual-card img {
+        display: block;
+        width: 100%;
+        max-height: 360px;
+        object-fit: contain;
+        border-radius: 8px;
+        border: 1px solid rgba(130,180,220,.2);
+        background: #101b29;
+    }
+
+    .visual-card figcaption {
+        margin-top: 8px;
+        color: #8fa9c0;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .comparison-label {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 5px 10px;
+        border-radius: 5px;
+        background: rgba(70,160,220,.15);
+        color: #75caff;
+        font-size: 12px;
+    }
+
+    .flow-panel {
+        padding: 20px;
+        margin-top: 26px;
+        border: 1px solid rgba(100,180,240,.23);
+        border-radius: 12px;
+        background: rgba(25,55,85,.25);
+    }
+
+    .flow-panel h3 {
+        margin: 0 0 18px;
+        font-size: 18px;
+    }
+
+    .flow-list {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 12px;
+    }
+
+    .flow-item {
+        position: relative;
+        padding: 16px 12px;
+        text-align: center;
+        border: 1px solid rgba(90,180,240,.3);
+        border-radius: 9px;
+        background: rgba(50,110,160,.16);
+    }
+
+    .flow-item b {
+        display: block;
+        margin-bottom: 7px;
+        color: #75ceff;
+        font-size: 15px;
+    }
+
+    .flow-item span {
+        color: #a9bfd2;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .question-panel {
+        margin-top: 20px;
+        padding: 18px 20px;
+        border-left: 3px solid #59baff;
+        border-radius: 8px;
+        background: rgba(45,105,155,.13);
+    }
+
+    .question-panel b {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 16px;
+    }
+
+    .question-panel p {
+        margin: 0;
+        color: #b9c9d9;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    @media(max-width:800px) {
+        .flow-list {
+            grid-template-columns: repeat(2,1fr);
+        }
+    }
+
+    @media(max-width:520px) {
+        .flow-list {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+    <div class="kicker">第一课时｜认识 PCG　/　12</div>
+
+    <h2>PCG Volume 与生成区域</h2>
+
+    <p class="lead">
+        生成区域决定内容出现的空间范围，也决定内容是否侵入道路、
+        建筑或其他功能空间。
+    </p>
+
+    <!-- 核心概念 -->
+    <div class="cards">
+        <div class="card">
+            <b>核心内容</b>
+            <p>区域边界定义生成范围</p>
+        </div>
+
+        <div class="card">
+            <b>规则要点</b>
+            <p>区域可以是规则体积，也可以结合地形、路径数据</p>
+        </div>
+
+        <div class="card">
+            <b>课堂提示</b>
+            <p>设计时先回答：在哪里生成？</p>
+        </div>
+    </div>
+
+    <!-- 第一部分 -->
+    <section class="content-section">
+
+        <h3 class="section-heading">01｜认识 PCG Volume</h3>
+
+        <p class="section-desc">
+            PCG Volume 是一种用于定义程序化生成空间范围的体积对象。
+            在关卡中放置并调整 Volume，可以指定 PCG 内容需要覆盖的区域。
+        </p>
+
+        <div class="visual-card">
+            <h3>在关卡中设置生成区域</h3>
+            <p>
+                通过调整 Volume 的位置和尺寸，控制生成区域的大小与空间位置。
+                区域边界为后续的采样和生成提供空间约束。
+            </p>
+
+            <figure>
+                <img src="../assets/images/12-1.png"
+                     alt="UE5 PCG Volume 关卡编辑器截图">
+                <figcaption>
+                    图 1｜UE5 中选中 PCG Volume 的关卡视图。
+                    重点观察体积边界、位置和尺寸。
+                </figcaption>
+            </figure>
+        </div>
+
+    </section>
+
+    <!-- 第二部分 -->
+    <section class="content-section">
+
+        <h3 class="section-heading">02｜区域如何影响生成结果？</h3>
+
+        <p class="section-desc">
+            生成区域不合理，可能导致植被、石块等内容出现在道路或建筑内部。
+            合理设置区域，并结合排除规则，可以让生成结果符合场景规划。
+        </p>
+
+        <div class="visual-card">
+            <span class="comparison-label">情况 A｜区域控制不合理</span>
+            <h3>生成内容侵入功能空间</h3>
+            <p>
+                如果没有合理设置生成范围和空间约束，
+                树木等场景对象可能出现在道路、建筑周围等不合适的位置。
+            </p>
+
+            <figure>
+                <img src="../assets/images/12-2.png"
+                     alt="PCG 生成区域控制不合理的场景截图">
+                <figcaption>
+                    图 2｜区域控制不合理的生成效果示例。
+                    观察生成内容与道路、建筑之间的空间关系。
+                </figcaption>
+            </figure>
+        </div>
+
+        <div class="visual-card">
+            <span class="comparison-label">情况 B｜区域控制合理</span>
+            <h3>生成内容分布在指定区域</h3>
+            <p>
+                通过设置生成边界，并结合道路距离、建筑范围等过滤规则，
+                让生成内容集中在允许的空间内。
+            </p>
+
+            <figure>
+                <img src="../assets/images/12-3.png"
+                     alt="PCG 生成区域控制合理的场景截图">
+                <figcaption>
+                    图 3｜设置区域与排除规则后的生成效果示例。
+                    观察植被与道路之间的空间关系。
+                </figcaption>
+            </figure>
+        </div>
+
+        <div class="visual-card">
+            <h3>常见的生成区域依据</h3>
+            <p><b>规则体积：</b>通过 PCG Volume 定义一个空间范围。</p>
+            <p><b>地形表面：</b>根据 Landscape 的地形数据确定可生成位置。</p>
+            <p><b>路径数据：</b>利用 Spline 描述道路、河流或其他线性区域。</p>
+        </div>
+
+    </section>
+
+    <!-- 第三部分 -->
+    <section class="content-section">
+
+        <h3 class="section-heading">03｜从区域定义到场景生成</h3>
+
+        <p class="section-desc">
+            在实际 PCG 工作流中，先确定生成范围，再读取空间数据，
+            通过规则排除不合适的位置，最后生成场景内容。
+        </p>
+
+        <div class="flow-panel">
+            <h3>生成区域控制流程</h3>
+
+            <div class="flow-list">
+
+                <div class="flow-item">
+                    <b>01 定义区域</b>
+                    <span>设置 PCG Volume<br>确定空间边界</span>
+                </div>
+
+                <div class="flow-item">
+                    <b>02 获取数据</b>
+                    <span>读取地形、路径<br>等空间信息</span>
+                </div>
+
+                <div class="flow-item">
+                    <b>03 设置约束</b>
+                    <span>排除道路、建筑<br>等不允许区域</span>
+                </div>
+
+                <div class="flow-item">
+                    <b>04 生成内容</b>
+                    <span>在有效范围内<br>生成场景对象</span>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- 课堂思考 -->
+    <section class="question-panel">
+        <b>课堂思考｜如果要在校园草坪上生成树木</b>
+        <p>
+            如何确定草坪的生成范围？如何让树木避开道路、教学楼和出入口？
+            仅仅定义一个 PCG Volume 是否就足够了？
+        </p>
+    </section>
+
+</main>
+
+<script src="../js/slide-12.js"></script>
+</body>
+</html>

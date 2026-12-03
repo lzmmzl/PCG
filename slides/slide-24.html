@@ -1,0 +1,540 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24｜交互实验：点采样与过滤</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+.experiment{
+  display:grid;
+  grid-template-columns:.82fr 1.65fr;
+  gap:16px;
+  margin-top:20px;
+}
+.panel{
+  min-width:0;
+  padding:17px;
+  border:1px solid rgba(100,170,230,.2);
+  border-radius:12px;
+  background:rgba(15,32,52,.75);
+}
+.panel h3{
+  margin:0 0 16px;
+  color:#8dcfff;
+  font-size:15px;
+}
+.control{
+  margin-bottom:19px;
+}
+.control-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:9px;
+  color:#d5e7f7;
+  font-size:12px;
+}
+.control-head b{
+  color:#65c7ff;
+  font-size:13px;
+}
+.control input[type=range]{
+  width:100%;
+  accent-color:#43baff;
+}
+.control small{
+  display:flex;
+  justify-content:space-between;
+  margin-top:5px;
+  color:#7893aa;
+  font-size:10px;
+}
+.control select{
+  width:100%;
+  padding:9px;
+  border:1px solid #34536d;
+  border-radius:6px;
+  outline:none;
+  background:#142b40;
+  color:#d9eafa;
+  font-size:12px;
+}
+.primary{
+  width:100%;
+  padding:11px;
+  border:1px solid #328cc2;
+  border-radius:7px;
+  background:#174a70;
+  color:#d6f1ff;
+  font-size:12px;
+  cursor:pointer;
+}
+.primary:hover{background:#21628d}
+.result{
+  padding:11px;
+  margin:13px 0 0;
+  border-radius:7px;
+  background:#132b40;
+  color:#a9c7dc;
+  font-size:11px;
+  line-height:1.8;
+}
+.canvas-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+.canvas-top b{
+  color:#c9e5fa;
+  font-size:12px;
+}
+.canvas-top span{
+  color:#7895ac;
+  font-size:10px;
+}
+.canvas-wrap{
+  position:relative;
+  overflow:hidden;
+  border:1px solid #29445c;
+  border-radius:9px;
+  background:#142b3e;
+}
+canvas{
+  display:block;
+  width:100%;
+  height:auto;
+}
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-top:12px;
+  color:#a9bed1;
+  font-size:11px;
+}
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+}
+.green{background:#54d99b}
+.red{background:#f07878}
+.gray{background:#8ca3b6}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:14px;
+}
+.stat{
+  padding:11px 7px;
+  border-radius:7px;
+  background:#132a3e;
+  text-align:center;
+}
+.stat small{
+  display:block;
+  color:#819db5;
+  font-size:10px;
+}
+.stat strong{
+  display:block;
+  margin-top:5px;
+  color:#d8edff;
+  font-size:19px;
+}
+.stat.keep strong{color:#63dba4}
+.stat.reject strong{color:#ff9696}
+.summary{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:16px;
+}
+.summary-card{
+  padding:12px 14px;
+  border-left:3px solid #429ed5;
+  border-radius:6px;
+  background:rgba(24,51,75,.6);
+}
+.summary-card b{
+  display:block;
+  margin-bottom:5px;
+  color:#8dcfff;
+  font-size:12px;
+}
+.summary-card p{
+  margin:0;
+  color:#a9bfd2;
+  font-size:11px;
+  line-height:1.7;
+}
+@media(max-width:760px){
+  .experiment{grid-template-columns:1fr}
+  .summary{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+<div class="kicker">第一课时｜认识 PCG　/　24</div>
+<h2>交互实验：点采样与过滤</h2>
+<p class="lead">
+调整采样密度、坡度阈值和最小间距，观察候选点如何被保留或过滤。
+</p>
+
+<div class="experiment">
+
+<!-- 左侧参数控制 -->
+<section class="panel">
+  <h3>参数控制台 <span style="color:#7795ae;font-size:10px;font-weight:400">/ CONTROL</span></h3>
+
+  <div class="control">
+    <div class="control-head">
+      <label for="density">采样密度</label>
+      <b id="dv">55%</b>
+    </div>
+    <input id="density" type="range" min="10" max="100" value="55">
+    <small><span>稀疏</span><span>密集</span></small>
+  </div>
+
+  <div class="control">
+    <div class="control-head">
+      <label for="slope">坡度限制</label>
+      <b id="sv">35°</b>
+    </div>
+    <input id="slope" type="range" min="0" max="60" value="35">
+    <small><span>严格过滤</span><span>宽松过滤</span></small>
+  </div>
+
+  <div class="control">
+    <div class="control-head">
+      <label for="spacing">最小间距</label>
+      <b id="pv">22</b>
+    </div>
+    <input id="spacing" type="range" min="4" max="45" value="22">
+    <small><span>点位密集</span><span>点位分散</span></small>
+  </div>
+
+  <div class="control">
+    <div class="control-head">
+      <label for="mode">过滤模式</label>
+    </div>
+    <select id="mode">
+      <option value="all">全部候选点（不启用过滤）</option>
+      <option value="slope">仅坡度过滤</option>
+      <option value="spacing">仅间距过滤</option>
+      <option value="both" selected>坡度 + 间距约束</option>
+    </select>
+  </div>
+
+  <button class="primary" id="regen">↻ 重新采样</button>
+
+  <div class="result" id="labResult">
+    当前实验：坡度 + 间距约束。绿色点表示通过过滤，红色点表示未通过过滤。
+  </div>
+</section>
+
+<!-- 右侧场景实验 -->
+<section class="panel">
+  <div class="canvas-top">
+    <b>地形采样可视化</b>
+    <span>PCG POINT SAMPLING</span>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="lab" width="720" height="390"></canvas>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><i class="dot green"></i>保留点</div>
+    <div class="legend-item"><i class="dot red"></i>被过滤点</div>
+    <div class="legend-item"><i class="dot gray"></i>地形采样区域</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <small>候选点总数</small>
+      <strong id="totalCount">0</strong>
+    </div>
+    <div class="stat keep">
+      <small>保留点</small>
+      <strong id="keepCount">0</strong>
+    </div>
+    <div class="stat reject">
+      <small>过滤点</small>
+      <strong id="rejectCount">0</strong>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- 底部知识归纳 -->
+<div class="summary">
+  <div class="summary-card">
+    <b>01 / 点采样</b>
+    <p>根据采样密度在区域内生成候选点，决定点位的数量与分布。</p>
+  </div>
+  <div class="summary-card">
+    <b>02 / 坡度过滤</b>
+    <p>根据地形坡度限制候选点，排除不适合生成对象的陡坡区域。</p>
+  </div>
+  <div class="summary-card">
+    <b>03 / 间距过滤</b>
+    <p>控制点与点之间的最小距离，避免对象过度聚集或相互重叠。</p>
+  </div>
+</div>
+
+</main>
+
+<script>
+const canvas = document.getElementById('lab');
+const ctx = canvas.getContext('2d');
+
+const density = document.getElementById('density');
+const slope = document.getElementById('slope');
+const spacing = document.getElementById('spacing');
+const mode = document.getElementById('mode');
+
+let seed = 24;
+let points = [];
+
+function randomGenerator(value){
+  let s = value;
+  return function(){
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+// 模拟起伏地形
+function terrainHeight(x){
+  return 265
+    - 34 * Math.sin(x * .010)
+    - 22 * Math.sin(x * .022 + 1.3)
+    - 15 * Math.cos(x * .035);
+}
+
+// 计算当前位置的坡度示意值
+function terrainSlope(x){
+  const delta = 4;
+  const h1 = terrainHeight(x - delta);
+  const h2 = terrainHeight(x + delta);
+  return Math.abs(Math.atan((h2 - h1) / (delta * 2)) * 180 / Math.PI);
+}
+
+function samplePoints(){
+  const random = randomGenerator(seed);
+  const amount = Math.round(15 + Number(density.value) * 1.05);
+  points = [];
+
+  for(let i=0;i<amount;i++){
+    const x = 20 + random() * 680;
+    const y = terrainHeight(x) - 12 - random() * 90;
+
+    points.push({
+      x,
+      y,
+      slope:terrainSlope(x),
+      keep:true,
+      reason:''
+    });
+  }
+
+  filterPoints();
+  drawScene();
+  updateStats();
+}
+
+function filterPoints(){
+  const maxSlope = Number(slope.value);
+  const minSpacing = Number(spacing.value);
+  const filterMode = mode.value;
+
+  // 坡度过滤
+  points.forEach(point=>{
+    point.keep = true;
+    point.reason = '';
+
+    if(filterMode === 'slope' || filterMode === 'both'){
+      if(point.slope > maxSlope){
+        point.keep = false;
+        point.reason = '坡度过大';
+      }
+    }
+  });
+
+  // 间距过滤：按顺序保留符合距离要求的点
+  if(filterMode === 'spacing' || filterMode === 'both'){
+    const accepted = [];
+
+    points.forEach(point=>{
+      if(!point.keep) return;
+
+      const tooClose = accepted.some(other=>{
+        return Math.hypot(point.x-other.x,point.y-other.y) < minSpacing * 2;
+      });
+
+      if(tooClose){
+        point.keep = false;
+        point.reason = '间距不足';
+      }else{
+        accepted.push(point);
+      }
+    });
+  }
+}
+
+function drawTerrain(){
+  ctx.beginPath();
+  ctx.moveTo(0,390);
+  ctx.lineTo(0,terrainHeight(0));
+
+  for(let x=0;x<=720;x+=4){
+    ctx.lineTo(x,terrainHeight(x));
+  }
+
+  ctx.lineTo(720,390);
+  ctx.closePath();
+
+  const gradient = ctx.createLinearGradient(0,220,0,390);
+  gradient.addColorStop(0,'#315d4d');
+  gradient.addColorStop(1,'#142c2c');
+
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  // 地形轮廓线
+  ctx.beginPath();
+  for(let x=0;x<=720;x+=4){
+    if(x===0) ctx.moveTo(x,terrainHeight(x));
+    else ctx.lineTo(x,terrainHeight(x));
+  }
+  ctx.strokeStyle='#72ad8a';
+  ctx.lineWidth=2;
+  ctx.stroke();
+
+  // 网格
+  ctx.strokeStyle='rgba(150,190,210,.10)';
+  ctx.lineWidth=1;
+  for(let x=40;x<720;x+=40){
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,390);
+    ctx.stroke();
+  }
+  for(let y=40;y<390;y+=40){
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(720,y);
+    ctx.stroke();
+  }
+}
+
+function drawScene(){
+  ctx.clearRect(0,0,720,390);
+
+  const bg = ctx.createLinearGradient(0,0,0,390);
+  bg.addColorStop(0,'#18354b');
+  bg.addColorStop(1,'#233f4b');
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,720,390);
+
+  drawTerrain();
+
+  // 绘制坡度阈值参考线
+  ctx.fillStyle='rgba(75,190,145,.08)';
+  ctx.fillRect(0,0,720,terrainHeight(0));
+
+  // 过滤点
+  points.forEach(point=>{
+    ctx.beginPath();
+    ctx.arc(point.x,point.y,5,0,Math.PI*2);
+    ctx.fillStyle=point.keep?'#54dfa0':'#f17d7d';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(point.x,point.y,8,0,Math.PI*2);
+    ctx.strokeStyle=point.keep
+      ?'rgba(84,223,160,.25)'
+      :'rgba(241,125,125,.22)';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+  });
+
+  // 标注
+  ctx.fillStyle='rgba(225,241,252,.75)';
+  ctx.font='11px sans-serif';
+  ctx.fillText('地形采样区域',14,22);
+  ctx.fillText('坡度变化示意',590,22);
+}
+
+function updateStats(){
+  const total = points.length;
+  const kept = points.filter(p=>p.keep).length;
+  const rejected = total-kept;
+
+  document.getElementById('totalCount').textContent=total;
+  document.getElementById('keepCount').textContent=kept;
+  document.getElementById('rejectCount').textContent=rejected;
+
+  const percent = total ? Math.round(kept/total*100) : 0;
+  let text = '';
+
+  if(mode.value==='all'){
+    text='当前未启用过滤，所有候选点均被保留。可以切换过滤模式，观察点位变化。';
+  }else if(mode.value==='slope'){
+    text=`已启用坡度过滤：坡度超过 ${slope.value}° 的点被排除，当前保留率 ${percent}%。`;
+  }else if(mode.value==='spacing'){
+    text=`已启用间距过滤：点与点之间保持最小距离，避免过度聚集，当前保留率 ${percent}%。`;
+  }else{
+    text=`已启用双重过滤：先检查坡度，再检查点间距。当前保留率 ${percent}%。`;
+  }
+
+  document.getElementById('labResult').textContent=text;
+}
+
+function updateLabels(){
+  document.getElementById('dv').textContent=density.value+'%';
+  document.getElementById('sv').textContent=slope.value+'°';
+  document.getElementById('pv').textContent=spacing.value;
+}
+
+[density,slope,spacing].forEach(input=>{
+  input.addEventListener('input',()=>{
+    updateLabels();
+    filterPoints();
+    drawScene();
+    updateStats();
+  });
+});
+
+mode.addEventListener('change',()=>{
+  filterPoints();
+  drawScene();
+  updateStats();
+});
+
+document.getElementById('regen').addEventListener('click',()=>{
+  seed++;
+  samplePoints();
+});
+
+updateLabels();
+samplePoints();
+</script>
+
+</body>
+</html>

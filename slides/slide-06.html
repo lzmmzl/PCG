@@ -1,0 +1,1131 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06｜什么是 PCG？</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+:root {
+    --pcg-cyan: #43d9ff;
+    --pcg-blue: #398cff;
+    --pcg-green: #48dfb1;
+    --pcg-purple: #a99aff;
+    --pcg-orange: #ffbd70;
+    --pcg-border: rgba(92,180,235,.24);
+}
+
+.slide {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.slide::before {
+    content: "";
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    top: -260px;
+    right: -150px;
+    background: radial-gradient(circle,rgba(42,140,255,.15),transparent 68%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+.page-head {
+    position: relative;
+    margin-bottom: 26px;
+}
+
+.page-head .kicker {
+    color: var(--pcg-cyan);
+    letter-spacing: 3px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.page-head h2 {
+    font-size: clamp(34px,4vw,46px);
+    font-weight: 850;
+    margin: 0 0 15px;
+    letter-spacing: 1px;
+}
+
+.page-head .lead {
+    max-width: 1050px;
+    color: #c2d5e8;
+    font-size: 17px;
+    line-height: 1.85;
+    margin: 0;
+}
+
+.definition {
+    margin-top: 18px;
+    padding: 13px 17px;
+    border-left: 3px solid var(--pcg-cyan);
+    background: linear-gradient(90deg,rgba(49,169,224,.12),rgba(49,169,224,.015));
+    color: #d8efff;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 25px 0 15px;
+}
+
+.section-title h3 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 750;
+}
+
+.section-title span {
+    color: #7097b8;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+/* 四大组成卡片 */
+.core-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px;
+}
+
+.core-card {
+    --accent: var(--pcg-cyan);
+
+    position: relative;
+    min-width: 0;
+    padding: 16px 20px 17px;
+    min-height: 0;
+    border-radius: 15px;
+    border: 1px solid var(--pcg-border);
+    background: linear-gradient(135deg,rgba(20,48,76,.93),rgba(10,27,46,.92));
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    transition: transform .3s ease,border-color .3s ease,box-shadow .3s ease;
+}
+
+.core-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 30px rgba(0,130,220,.15);
+}
+
+.core-card::after {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    right: -55px;
+    bottom: -80px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: .08;
+    filter: blur(25px);
+    pointer-events: none;
+}
+
+.core-card.input { --accent: var(--pcg-cyan); }
+.core-card.rules { --accent: var(--pcg-purple); }
+.core-card.parameters { --accent: var(--pcg-green); }
+.core-card.output { --accent: var(--pcg-orange); }
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.card-number {
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+/* 卡片主图 */
+.card-visual {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 145px;
+    margin: 10px 0 8px;
+    border-radius: 11px;
+    overflow: hidden;
+    background: rgba(5,19,34,.55);
+    border: 1px solid rgba(120,190,230,.13);
+}
+
+.card-visual svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: transform .4s ease;
+}
+
+.core-card:hover .card-visual svg {
+    transform: scale(1.045);
+}
+
+.card-name {
+    position: relative;
+    z-index: 1;
+    font-size: 20px;
+    font-weight: 800;
+    color: #f1f8ff;
+}
+
+.card-en {
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 3px;
+}
+
+.card-desc {
+    position: relative;
+    z-index: 1;
+    color: #a9c1d8;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 8px 0 0;
+}
+
+.card-bottom {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(140,190,225,.13);
+}
+
+.card-keywords {
+    color: #86a9c7;
+    font-size: 11px;
+}
+
+.card-more {
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+/* 下方生成内容 */
+.output-section {
+    margin-top: 24px;
+}
+
+.output-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 13px;
+}
+
+.output-heading b { font-size: 16px; }
+
+.output-heading span {
+    color: #7198b9;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.output-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px;
+}
+
+.output-item {
+    padding: 14px 10px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid rgba(95,161,205,.19);
+    background: rgba(19,43,67,.57);
+    transition: .25s;
+}
+
+.output-item:hover {
+    border-color: rgba(67,217,255,.55);
+    background: rgba(30,75,107,.55);
+}
+
+.output-icon {
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.output-item b {
+    display: block;
+    font-size: 13px;
+    color: #e4f2ff;
+    margin-bottom: 4px;
+}
+
+.output-item small {
+    font-size: 10px;
+    color: #86a6c2;
+}
+
+.key-summary {
+    margin-top: 19px;
+    padding: 14px 18px;
+    border-radius: 11px;
+    border: 1px solid rgba(67,190,255,.25);
+    background: linear-gradient(90deg,rgba(39,135,207,.13),rgba(13,42,68,.5));
+}
+
+.key-summary small {
+    display: block;
+    color: var(--pcg-cyan);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.key-summary strong {
+    font-size: 16px;
+    color: #eaf8ff;
+    line-height: 1.6;
+}
+
+/* 弹窗 */
+.pcg-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    background: rgba(2,10,20,.78);
+    backdrop-filter: blur(9px);
+}
+
+.pcg-modal.show {
+    display: flex;
+    animation: maskIn .25s ease;
+}
+
+.modal-panel {
+    position: relative;
+    width: min(700px,100%);
+    max-height: min(88vh,800px);
+    overflow-y: auto;
+    border-radius: 18px;
+    border: 1px solid rgba(74,190,255,.38);
+    background: linear-gradient(145deg,#122c46,#091a2b 75%);
+    box-shadow: 0 25px 90px rgba(0,0,0,.5),0 0 35px rgba(32,150,230,.12);
+    animation: modalIn .32s cubic-bezier(.2,.8,.2,1);
+}
+
+.modal-panel::-webkit-scrollbar { width: 6px; }
+
+.modal-panel::-webkit-scrollbar-thumb {
+    background: rgba(87,166,215,.4);
+    border-radius: 10px;
+}
+
+.modal-top {
+    position: relative;
+    padding: 25px 28px 21px;
+    border-bottom: 1px solid rgba(120,180,220,.16);
+    background: linear-gradient(110deg,rgba(36,125,186,.15),transparent);
+}
+
+.modal-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--modal-accent,var(--pcg-cyan));
+    margin-bottom: 10px;
+}
+
+.modal-title {
+    font-size: 27px;
+    font-weight: 850;
+    color: #f1f8ff;
+    margin: 0;
+}
+
+.modal-subtitle {
+    color: #8db3d2;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
+.modal-close {
+    position: absolute;
+    right: 22px;
+    top: 22px;
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    border: 1px solid rgba(150,195,225,.22);
+    background: rgba(255,255,255,.05);
+    color: #c5deef;
+    font-size: 20px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.modal-close:hover {
+    background: rgba(255,90,90,.15);
+    border-color: rgba(255,120,120,.5);
+    color: white;
+    transform: rotate(90deg);
+}
+
+.modal-content {
+    padding: 22px 28px 27px;
+}
+
+.modal-intro {
+    color: #d2e4f4;
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 0 0 17px;
+}
+
+/* 弹窗配图 */
+.modal-visual {
+    width: 100%;
+    height: 220px;
+    margin: 0 0 22px;
+    border-radius: 13px;
+    overflow: hidden;
+    border: 1px solid rgba(120,190,230,.2);
+    background: rgba(5,19,34,.65);
+}
+
+.modal-visual svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.modal-block { margin-top: 18px; }
+
+.modal-block h4 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    color: var(--modal-accent,var(--pcg-cyan));
+    margin: 0 0 11px;
+}
+
+.modal-block h4::before {
+    content: "";
+    width: 3px;
+    height: 15px;
+    border-radius: 5px;
+    background: var(--modal-accent,var(--pcg-cyan));
+}
+
+.detail-list {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+}
+
+.detail-item {
+    padding: 11px 13px;
+    border: 1px solid rgba(120,180,220,.16);
+    background: rgba(24,57,84,.48);
+    border-radius: 9px;
+}
+
+.detail-item b {
+    display: block;
+    color: #e4f3ff;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.detail-item span {
+    color: #91b0ca;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.example-box {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(47,154,211,.09);
+    border: 1px solid rgba(67,190,255,.2);
+    color: #c9e3f5;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.example-box strong {
+    display: block;
+    color: #5dd9ff;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.modal-footer {
+    margin-top: 19px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(120,180,220,.14);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #7699b7;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+@keyframes maskIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media(max-width:700px) {
+    .core-grid { grid-template-columns: 1fr; }
+    .output-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .detail-list { grid-template-columns: 1fr; }
+    .modal-top,.modal-content {
+        padding-left: 19px;
+        padding-right: 19px;
+    }
+    .modal-title { font-size: 23px; }
+    .card-visual { height: 165px; }
+    .modal-visual { height: 180px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+    <header class="page-head">
+        <div class="kicker">第一课时｜认识 PCG　/　06</div>
+        <h2>什么是 PCG？</h2>
+        <p class="lead">
+            PCG（Procedural Content Generation，程序化内容生成）
+            是利用算法、规则、参数和约束，自动或半自动创建数字内容的方法。
+        </p>
+        <div class="definition">
+            <strong>核心思想：</strong>
+            将内容设计需求转化为计算机能够执行的规则，通过参数控制生成内容。
+        </div>
+    </header>
+
+    <section>
+        <div class="section-title">
+            <h3>PCG 的四个核心组成</h3>
+            <span>FOUR CORE COMPONENTS</span>
+        </div>
+
+        <div class="core-grid">
+
+            <button class="core-card input" type="button" data-modal="input">
+                <div class="card-top">
+                    <span class="card-number">01 / INPUT</span>
+                </div>
+                <div class="card-visual" data-visual="input"></div>
+                <div class="card-name">输入数据</div>
+                <div class="card-en">INPUT DATA</div>
+                <p class="card-desc">提供生成所需的基础信息，确定生成环境、范围和可用资源。</p>
+                <div class="card-bottom">
+                    <span class="card-keywords">区域 · 地形 · 样条线 · 资产</span>
+                    <span class="card-more">点击了解 ↗</span>
+                </div>
+            </button>
+
+            <button class="core-card rules" type="button" data-modal="rules">
+                <div class="card-top">
+                    <span class="card-number">02 / RULES</span>
+                </div>
+                <div class="card-visual" data-visual="rules"></div>
+                <div class="card-name">生成规则</div>
+                <div class="card-en">GENERATION RULES</div>
+                <p class="card-desc">决定内容如何生成，定义采样、筛选、分布和随机变化逻辑。</p>
+                <div class="card-bottom">
+                    <span class="card-keywords">采样 · 过滤 · 分布 · 随机</span>
+                    <span class="card-more">点击了解 ↗</span>
+                </div>
+            </button>
+
+            <button class="core-card parameters" type="button" data-modal="parameters">
+                <div class="card-top">
+                    <span class="card-number">03 / PARAMETERS</span>
+                </div>
+                <div class="card-visual" data-visual="parameters"></div>
+                <div class="card-name">参数控制</div>
+                <div class="card-en">PARAMETER CONTROL</div>
+                <p class="card-desc">通过数值调整生成内容的数量、间距、位置和外观表现。</p>
+                <div class="card-bottom">
+                    <span class="card-keywords">密度 · 间距 · 旋转 · 缩放</span>
+                    <span class="card-more">点击了解 ↗</span>
+                </div>
+            </button>
+
+            <button class="core-card output" type="button" data-modal="output">
+                <div class="card-top">
+                    <span class="card-number">04 / OUTPUT</span>
+                </div>
+                <div class="card-visual" data-visual="output"></div>
+                <div class="card-name">生成结果</div>
+                <div class="card-en">GENERATION OUTPUT</div>
+                <p class="card-desc">将处理后的生成数据转化为具体模型实例和场景内容。</p>
+                <div class="card-bottom">
+                    <span class="card-keywords">模型 · 设施 · 植被 · 场景</span>
+                    <span class="card-more">点击了解 ↗</span>
+                </div>
+            </button>
+
+        </div>
+    </section>
+
+    <section class="output-section">
+        <div class="output-heading">
+            <b>PCG 可以生成哪些内容？</b>
+            <span>CONTENT TYPES</span>
+        </div>
+
+        <div class="output-grid">
+            <div class="output-item">
+                <div class="output-icon">🌲</div>
+                <b>自然植被</b>
+                <small>树木 · 草地 · 灌木</small>
+            </div>
+            <div class="output-item">
+                <div class="output-icon">🏛</div>
+                <b>建筑环境</b>
+                <small>建筑 · 围栏 · 庭院</small>
+            </div>
+            <div class="output-item">
+                <div class="output-icon">💡</div>
+                <b>场景设施</b>
+                <small>路灯 · 护栏 · 标志</small>
+            </div>
+            <div class="output-item">
+                <div class="output-icon">📦</div>
+                <b>场景道具</b>
+                <small>石块 · 箱子 · 装饰物</small>
+            </div>
+        </div>
+    </section>
+
+    <div class="key-summary">
+        <small>KEY CONCEPT / 核心概念</small>
+        <strong>输入数据 + 生成规则 + 参数控制 → 程序化内容生成 → 最终场景</strong>
+    </div>
+</main>
+
+<!-- 弹窗 -->
+<div class="pcg-modal" id="pcgModal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+        <div class="modal-top">
+            <div class="modal-label" id="modalLabel">COMPONENT / 01</div>
+            <h3 class="modal-title" id="modalTitle">输入数据</h3>
+            <div class="modal-subtitle" id="modalSubtitle">INPUT DATA</div>
+            <button class="modal-close" id="modalClose" type="button" aria-label="关闭弹窗">×</button>
+        </div>
+
+        <div class="modal-content">
+            <p class="modal-intro" id="modalIntro"></p>
+
+            <!-- 弹窗专属配图 -->
+            <div class="modal-visual" id="modalVisual"></div>
+
+            <div class="modal-block">
+                <h4>主要包含</h4>
+                <div class="detail-list" id="modalDetails"></div>
+            </div>
+
+            <div class="modal-block">
+                <h4>场景示例</h4>
+                <div class="example-box" id="modalExample"></div>
+            </div>
+
+            <div class="modal-footer">
+                <span>UE5 PROCEDURAL CONTENT GENERATION</span>
+                <span id="modalFooter">01 / 04</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ==============================
+   八张插图：卡片主图 + 弹窗配图
+   使用内嵌 SVG，无需外部图片
+================================= */
+
+const illustrations = {
+
+    /* 输入数据：地形、绿地、模型资源 */
+    input: {
+        card: `
+        <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="inbg" x2="1" y2="1">
+                    <stop stop-color="#153c5b"/>
+                    <stop offset="1" stop-color="#0a2036"/>
+                </linearGradient>
+            </defs>
+            <rect width="600" height="260" fill="url(#inbg)"/>
+            <path d="M0 190 Q130 120 250 175 T600 150 V260 H0Z" fill="#174c55"/>
+            <path d="M0 215 Q150 155 280 205 T600 180" fill="none" stroke="#43d9ff" stroke-width="2" opacity=".6"/>
+            <path d="M45 178 Q170 100 310 160 T560 140" fill="none" stroke="#48dfb1" stroke-width="2" stroke-dasharray="7 7"/>
+            <g fill="#48dfb1">
+                <circle cx="115" cy="144" r="5"/><circle cx="205" cy="132" r="5"/>
+                <circle cx="330" cy="157" r="5"/><circle cx="460" cy="144" r="5"/>
+            </g>
+            <g transform="translate(110 65)">
+                <path d="M0 55 L24 10 L48 55Z" fill="#48dfb1"/>
+                <path d="M9 40 L24 0 L39 40Z" fill="#65e5b7"/>
+                <rect x="20" y="52" width="8" height="22" rx="2" fill="#b88c65"/>
+            </g>
+            <g transform="translate(270 75)">
+                <path d="M0 55 L24 10 L48 55Z" fill="#398cff"/>
+                <path d="M9 40 L24 0 L39 40Z" fill="#65b8ff"/>
+                <rect x="20" y="52" width="8" height="22" rx="2" fill="#b88c65"/>
+            </g>
+            <g transform="translate(430 60)">
+                <path d="M0 55 L24 10 L48 55Z" fill="#48dfb1"/>
+                <path d="M9 40 L24 0 L39 40Z" fill="#65e5b7"/>
+                <rect x="20" y="52" width="8" height="22" rx="2" fill="#b88c65"/>
+            </g>
+            <g fill="#d7efff" font-size="13" font-family="Arial">
+                <text x="35" y="35">地形与空间区域</text>
+                <text x="400" y="225">可用模型资源</text>
+            </g>
+            <path d="M395 214 L460 168" stroke="#43d9ff" stroke-width="1.5"/>
+        </svg>`,
+
+        modal: `
+        <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg">
+            <rect width="700" height="260" fill="#0d263d"/>
+            <path d="M0 190 Q150 115 300 170 T700 145 V260 H0Z" fill="#174c55"/>
+            <path d="M0 212 Q170 145 330 190 T700 170" fill="none" stroke="#43d9ff" stroke-width="2"/>
+            <path d="M40 175 L40 70 L280 70 L280 175Z" fill="#43d9ff" opacity=".08" stroke="#43d9ff" stroke-width="2" stroke-dasharray="7 6"/>
+            <path d="M310 175 L310 70 L650 70 L650 175Z" fill="#48dfb1" opacity=".06" stroke="#48dfb1" stroke-width="2" stroke-dasharray="7 6"/>
+            <g transform="translate(85 95)">
+                <path d="M0 60 L25 8 L50 60Z" fill="#48dfb1"/>
+                <rect x="21" y="58" width="8" height="25" fill="#b88c65"/>
+            </g>
+            <g transform="translate(180 105)">
+                <path d="M0 50 L22 5 L44 50Z" fill="#398cff"/>
+                <rect x="18" y="48" width="8" height="23" fill="#b88c65"/>
+            </g>
+            <g transform="translate(390 95)">
+                <path d="M0 60 L25 8 L50 60Z" fill="#48dfb1"/>
+                <rect x="21" y="58" width="8" height="25" fill="#b88c65"/>
+            </g>
+            <g transform="translate(500 110)">
+                <path d="M0 45 L20 5 L40 45Z" fill="#398cff"/>
+                <rect x="17" y="43" width="7" height="22" fill="#b88c65"/>
+            </g>
+            <g fill="#d9f2ff" font-size="15">
+                <text x="65" y="45">生成区域</text>
+                <text x="390" y="45">模型资产</text>
+            </g>
+            <path d="M280 125 H310" stroke="#43d9ff" stroke-width="3"/>
+            <path d="M300 117 L310 125 L300 133" fill="none" stroke="#43d9ff" stroke-width="3"/>
+        </svg>`
+    },
+
+    /* 生成规则：采样、筛选 */
+    rules: {
+        card: `
+        <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="260" fill="#171c3c"/>
+            <rect x="48" y="45" width="215" height="165" rx="12" fill="#222a50" stroke="#a99aff" stroke-width="2"/>
+            <rect x="337" y="45" width="215" height="165" rx="12" fill="#222a50" stroke="#48dfb1" stroke-width="2"/>
+            <g fill="#a99aff">
+                <circle cx="85" cy="85" r="6"/><circle cx="145" cy="85" r="6"/><circle cx="205" cy="85" r="6"/>
+                <circle cx="85" cy="130" r="6"/><circle cx="145" cy="130" r="6"/><circle cx="205" cy="130" r="6"/>
+                <circle cx="85" cy="175" r="6"/><circle cx="145" cy="175" r="6"/><circle cx="205" cy="175" r="6"/>
+            </g>
+            <g fill="#48dfb1">
+                <circle cx="374" cy="85" r="6"/><circle cx="434" cy="130" r="6"/><circle cx="494" cy="85" r="6"/>
+                <circle cx="374" cy="175" r="6"/><circle cx="494" cy="175" r="6"/>
+            </g>
+            <g stroke="#ff7373" stroke-width="3" stroke-linecap="round">
+                <path d="M428 80 L440 92 M440 80 L428 92"/>
+                <path d="M488 124 L500 136 M500 124 L488 136"/>
+                <path d="M368 124 L380 136 M380 124 L368 136"/>
+                <path d="M428 169 L440 181 M440 169 L428 181"/>
+            </g>
+            <path d="M275 128 H320" stroke="#d6caff" stroke-width="3"/>
+            <path d="M310 118 L322 128 L310 138" fill="none" stroke="#d6caff" stroke-width="3"/>
+            <g fill="#e8e5ff" font-size="14">
+                <text x="100" y="30">采样点</text>
+                <text x="390" y="30">筛选结果</text>
+            </g>
+        </svg>`,
+
+        modal: `
+        <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg">
+            <rect width="700" height="260" fill="#171c3c"/>
+            <text x="75" y="38" fill="#cfc4ff" font-size="16">区域采样</text>
+            <text x="430" y="38" fill="#8af0c8" font-size="16">条件筛选</text>
+            <rect x="50" y="55" width="245" height="155" rx="12" fill="#252d56" stroke="#a99aff" stroke-width="2"/>
+            <rect x="405" y="55" width="245" height="155" rx="12" fill="#252d56" stroke="#48dfb1" stroke-width="2"/>
+            <g fill="#a99aff">
+                <circle cx="85" cy="90" r="7"/><circle cx="145" cy="90" r="7"/><circle cx="205" cy="90" r="7"/><circle cx="265" cy="90" r="7"/>
+                <circle cx="85" cy="135" r="7"/><circle cx="145" cy="135" r="7"/><circle cx="205" cy="135" r="7"/><circle cx="265" cy="135" r="7"/>
+                <circle cx="85" cy="180" r="7"/><circle cx="145" cy="180" r="7"/><circle cx="205" cy="180" r="7"/><circle cx="265" cy="180" r="7"/>
+            </g>
+            <g fill="#48dfb1">
+                <circle cx="440" cy="90" r="7"/><circle cx="560" cy="90" r="7"/>
+                <circle cx="500" cy="135" r="7"/><circle cx="620" cy="135" r="7"/>
+                <circle cx="440" cy="180" r="7"/><circle cx="560" cy="180" r="7"/>
+            </g>
+            <g stroke="#ff7777" stroke-width="3" stroke-linecap="round">
+                <path d="M494 84 L506 96 M506 84 L494 96"/>
+                <path d="M614 84 L626 96 M626 84 L614 96"/>
+                <path d="M434 129 L446 141 M446 129 L434 141"/>
+                <path d="M554 174 L566 186 M566 174 L554 186"/>
+            </g>
+            <path d="M310 132 H390" stroke="#d6caff" stroke-width="3"/>
+            <path d="M378 122 L392 132 L378 142" fill="none" stroke="#d6caff" stroke-width="3"/>
+            <text x="315" y="112" fill="#d6caff" font-size="12">过滤</text>
+            <text x="50" y="238" fill="#a99aff" font-size="12">候选位置</text>
+            <text x="405" y="238" fill="#48dfb1" font-size="12">保留符合条件的点</text>
+        </svg>`
+    },
+
+    /* 参数控制：疏密、大小、旋转 */
+    parameters: {
+        card: `
+        <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="260" fill="#102f39"/>
+            <path d="M0 205 Q150 165 300 205 T600 195 V260 H0Z" fill="#174b48"/>
+            <g fill="#48dfb1">
+                <path d="M55 155 L82 90 L109 155Z"/><path d="M130 155 L157 90 L184 155Z"/>
+                <path d="M205 155 L232 90 L259 155Z"/>
+                <path d="M350 155 L377 90 L404 155Z"/><path d="M440 155 L467 90 L494 155Z"/>
+            </g>
+            <g fill="#b88c65">
+                <rect x="78" y="150" width="8" height="28"/><rect x="153" y="150" width="8" height="28"/>
+                <rect x="228" y="150" width="8" height="28"/><rect x="373" y="150" width="8" height="28"/>
+                <rect x="463" y="150" width="8" height="28"/>
+            </g>
+            <g stroke="#43d9ff" stroke-width="2" fill="none">
+                <path d="M50 45 H260"/><path d="M350 45 H550"/>
+                <path d="M50 39 V51 M260 39 V51 M350 39 V51 M550 39 V51"/>
+            </g>
+            <g fill="#d5f5ed" font-size="14">
+                <text x="90" y="28">低密度</text>
+                <text x="415" y="28">高密度</text>
+            </g>
+            <g fill="#a9d8d1" font-size="11">
+                <text x="55" y="225">间距较大</text>
+                <text x="410" y="225">间距较小</text>
+            </g>
+            <circle cx="300" cy="125" r="25" fill="#43d9ff" opacity=".12"/>
+            <path d="M286 125 H314 M300 111 V139" stroke="#43d9ff" stroke-width="2"/>
+        </svg>`,
+
+        modal: `
+        <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg">
+            <rect width="700" height="260" fill="#102f39"/>
+            <text x="65" y="35" fill="#8af0d0" font-size="15">参数变化前</text>
+            <text x="420" y="35" fill="#8af0d0" font-size="15">参数调整后</text>
+            <path d="M30 205 H320 M380 205 H670" stroke="#48dfb1" stroke-width="2" opacity=".6"/>
+            <g fill="#48dfb1">
+                <path d="M60 150 L85 80 L110 150Z"/><path d="M165 150 L190 80 L215 150Z"/>
+                <path d="M420 150 L445 80 L470 150Z"/><path d="M485 150 L510 80 L535 150Z"/>
+                <path d="M550 150 L575 80 L600 150Z"/><path d="M615 150 L640 80 L665 150Z"/>
+            </g>
+            <g fill="#b88c65">
+                <rect x="81" y="145" width="8" height="25"/><rect x="186" y="145" width="8" height="25"/>
+                <rect x="441" y="145" width="8" height="25"/><rect x="506" y="145" width="8" height="25"/>
+                <rect x="571" y="145" width="8" height="25"/><rect x="636" y="145" width="8" height="25"/>
+            </g>
+            <path d="M330 125 H370" stroke="#43d9ff" stroke-width="3"/>
+            <path d="M358 115 L372 125 L358 135" fill="none" stroke="#43d9ff" stroke-width="3"/>
+            <g fill="#b6d9ce" font-size="12">
+                <text x="65" y="230">稀疏分布</text>
+                <text x="470" y="230">密集分布</text>
+            </g>
+            <g stroke="#43d9ff" stroke-width="2" fill="none">
+                <circle cx="275" cy="75" r="20"/>
+                <path d="M275 55 V95 M255 75 H295"/>
+            </g>
+            <g fill="#d7fff2" font-size="12">
+                <text x="250" y="120">密度</text>
+            </g>
+        </svg>`
+    },
+
+    /* 生成结果：完整树林 */
+    output: {
+        card: `
+        <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="outbg" x2="0" y2="1">
+                    <stop stop-color="#173d56"/>
+                    <stop offset="1" stop-color="#102d37"/>
+                </linearGradient>
+            </defs>
+            <rect width="600" height="260" fill="url(#outbg)"/>
+            <circle cx="490" cy="55" r="27" fill="#ffbd70" opacity=".85"/>
+            <path d="M0 170 Q120 110 250 160 T600 145 V260 H0Z" fill="#1c6655"/>
+            <path d="M0 205 Q150 150 300 195 T600 180 V260 H0Z" fill="#174b42"/>
+            <g>
+                <path d="M35 175 L75 65 L115 175Z" fill="#48dfb1"/>
+                <path d="M110 175 L145 85 L180 175Z" fill="#3bbf9d"/>
+                <path d="M195 175 L235 55 L275 175Z" fill="#48dfb1"/>
+                <path d="M290 175 L325 85 L360 175Z" fill="#3bbf9d"/>
+                <path d="M375 175 L415 60 L455 175Z" fill="#48dfb1"/>
+                <path d="M465 175 L500 85 L535 175Z" fill="#3bbf9d"/>
+            </g>
+            <g fill="#b88c65">
+                <rect x="70" y="165" width="10" height="35"/>
+                <rect x="140" y="165" width="9" height="35"/>
+                <rect x="230" y="165" width="10" height="35"/>
+                <rect x="320" y="165" width="9" height="35"/>
+                <rect x="410" y="165" width="10" height="35"/>
+                <rect x="495" y="165" width="9" height="35"/>
+            </g>
+            <g fill="#74e8bd">
+                <circle cx="85" cy="205" r="8"/><circle cx="165" cy="218" r="7"/>
+                <circle cx="280" cy="210" r="9"/><circle cx="380" cy="215" r="8"/>
+                <circle cx="525" cy="210" r="9"/>
+            </g>
+            <path d="M0 235 Q150 210 300 235 T600 225" stroke="#43d9ff" stroke-width="2" fill="none" opacity=".5"/>
+            <text x="25" y="30" fill="#d9f5ff" font-size="14">程序化生成的完整场景</text>
+        </svg>`,
+
+        modal: `
+        <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="forestbg" x2="0" y2="1">
+                    <stop stop-color="#153c55"/>
+                    <stop offset="1" stop-color="#0e2b36"/>
+                </linearGradient>
+            </defs>
+            <rect width="700" height="260" fill="url(#forestbg)"/>
+            <circle cx="580" cy="48" r="24" fill="#ffbd70" opacity=".8"/>
+            <path d="M0 160 Q180 100 350 160 T700 145 V260 H0Z" fill="#1c6754"/>
+            <path d="M0 205 Q170 155 350 205 T700 185 V260 H0Z" fill="#174b42"/>
+            <g>
+                <path d="M35 175 L70 55 L105 175Z" fill="#48dfb1"/>
+                <path d="M115 175 L150 75 L185 175Z" fill="#36bd99"/>
+                <path d="M205 175 L245 45 L285 175Z" fill="#48dfb1"/>
+                <path d="M315 175 L350 75 L385 175Z" fill="#36bd99"/>
+                <path d="M415 175 L455 45 L495 175Z" fill="#48dfb1"/>
+                <path d="M525 175 L560 70 L595 175Z" fill="#36bd99"/>
+                <path d="M605 175 L635 85 L665 175Z" fill="#48dfb1"/>
+            </g>
+            <g fill="#b88c65">
+                <rect x="66" y="165" width="8" height="40"/><rect x="146" y="165" width="8" height="40"/>
+                <rect x="241" y="165" width="8" height="40"/><rect x="346" y="165" width="8" height="40"/>
+                <rect x="451" y="165" width="8" height="40"/><rect x="556" y="165" width="8" height="40"/>
+                <rect x="631" y="165" width="8" height="40"/>
+            </g>
+            <g fill="#6ee3b5">
+                <circle cx="30" cy="218" r="10"/><circle cx="105" cy="225" r="8"/>
+                <circle cx="195" cy="218" r="10"/><circle cx="300" cy="225" r="9"/>
+                <circle cx="400" cy="218" r="10"/><circle cx="510" cy="225" r="9"/>
+                <circle cx="665" cy="218" r="10"/>
+            </g>
+            <path d="M0 242 Q170 220 350 240 T700 235" fill="none" stroke="#43d9ff" stroke-width="2" opacity=".5"/>
+            <text x="25" y="28" fill="#e3f8ff" font-size="14">树木 + 灌木 + 地表植被</text>
+        </svg>`
+    }
+};
+
+
+/* 将主图放入四张卡片 */
+document.querySelectorAll(".card-visual").forEach(el => {
+    const type = el.dataset.visual;
+    if (illustrations[type]) {
+        el.innerHTML = illustrations[type].card;
+    }
+});
+
+
+/* ==============================
+   四大组成弹窗数据
+================================= */
+
+const pcgContent = {
+    input: {
+        label: "COMPONENT / 01",
+        title: "输入数据",
+        subtitle: "INPUT DATA",
+        accent: "#43d9ff",
+        intro: "输入数据是程序化内容生成的基础。它为 PCG 提供生成所需的空间信息、环境条件和资源资产，决定生成内容所依赖的基础条件。",
+        details: [
+            {title:"空间区域",text:"指定内容生成的范围，例如 UE5 中的 PCG Volume。"},
+            {title:"地形信息",text:"获取地表高度、坡度和表面等环境信息。"},
+            {title:"样条线数据",text:"利用道路、河流等曲线描述空间路径。"},
+            {title:"资源资产",text:"提供可用于生成的树木、岩石、建筑等模型资源。"}
+        ],
+        example: "<strong>校园树林示例</strong>首先确定校园绿化区域，获取地形表面信息，并准备树木、灌木等模型资产。这些内容共同构成 PCG 生成所需的输入数据。",
+        footer: "01 / 04"
+    },
+
+    rules: {
+        label: "COMPONENT / 02",
+        title: "生成规则",
+        subtitle: "GENERATION RULES",
+        accent: "#a99aff",
+        intro: "生成规则是 PCG 的核心逻辑。它描述计算机如何处理输入数据，以及在什么条件下生成内容，决定最终内容的组织方式。",
+        details: [
+            {title:"采样规则",text:"在指定区域或表面上获取候选生成点。"},
+            {title:"筛选规则",text:"根据地形、属性或其他条件，保留符合要求的生成点。"},
+            {title:"分布规则",text:"控制生成对象在空间中的排列和分布方式。"},
+            {title:"随机规则",text:"通过随机变化，让生成结果具有一定的自然差异。"}
+        ],
+        example: "<strong>校园树林示例</strong>设置树木只在绿化区域内生成，过滤道路和建筑区域，再根据地形条件选择适合种植的位置。",
+        footer: "02 / 04"
+    },
+
+    parameters: {
+        label: "COMPONENT / 03",
+        title: "参数控制",
+        subtitle: "PARAMETER CONTROL",
+        accent: "#48dfb1",
+        intro: "参数控制用于调整生成规则的具体数值。设计者可以根据场景需求修改参数，从而改变生成对象的数量、空间分布和外观表现。",
+        details: [
+            {title:"数量与密度",text:"控制生成对象的数量，以及单位区域内的分布密集程度。"},
+            {title:"间距与范围",text:"控制对象之间的距离，以及内容生成的空间范围。"},
+            {title:"位置与旋转",text:"调整生成对象的位置和旋转角度。"},
+            {title:"缩放与随机种子",text:"控制模型大小变化，并通过随机种子复现生成结果。"}
+        ],
+        example: "<strong>校园树林示例</strong>调整树木生成密度、最小间距和随机旋转角度，就可以控制树林的疏密程度与整体分布效果。",
+        footer: "03 / 04"
+    },
+
+    output: {
+        label: "COMPONENT / 04",
+        title: "生成结果",
+        subtitle: "GENERATION OUTPUT",
+        accent: "#ffbd70",
+        intro: "生成结果是 PCG 根据输入数据、生成规则和参数控制所创建的最终内容。它可以表现为单个模型实例，也可以由多种内容共同构成完整的三维场景。",
+        details: [
+            {title:"模型实例",text:"生成树木、岩石、草地等静态网格对象。"},
+            {title:"场景设施",text:"生成路灯、护栏、交通标志等环境设施。"},
+            {title:"环境布局",text:"形成森林、庭院、道路景观等空间布局。"},
+            {title:"组合场景",text:"将不同类型的生成内容组合成完整的三维环境。"}
+        ],
+        example: "<strong>校园树林示例</strong>最终在指定的绿化区域内生成树木、灌木和地表植被，形成完整的校园绿化场景。",
+        footer: "04 / 04"
+    }
+};
+
+
+/* ==============================
+   弹窗交互
+================================= */
+
+const modal = document.getElementById("pcgModal");
+const modalPanel = modal.querySelector(".modal-panel");
+
+const modalLabel = document.getElementById("modalLabel");
+const modalTitle = document.getElementById("modalTitle");
+const modalSubtitle = document.getElementById("modalSubtitle");
+const modalIntro = document.getElementById("modalIntro");
+const modalDetails = document.getElementById("modalDetails");
+const modalExample = document.getElementById("modalExample");
+const modalFooter = document.getElementById("modalFooter");
+const modalClose = document.getElementById("modalClose");
+const modalVisual = document.getElementById("modalVisual");
+
+let lastTrigger = null;
+
+function openPcgModal(type,trigger) {
+    const data = pcgContent[type];
+    if (!data) return;
+
+    lastTrigger = trigger;
+
+    modalLabel.textContent = data.label;
+    modalTitle.textContent = data.title;
+    modalSubtitle.textContent = data.subtitle;
+    modalIntro.textContent = data.intro;
+    modalExample.innerHTML = data.example;
+    modalFooter.textContent = data.footer;
+
+    modalPanel.style.setProperty("--modal-accent",data.accent);
+
+    /* 设置对应弹窗专属配图 */
+    modalVisual.innerHTML = illustrations[type].modal;
+
+    modalDetails.innerHTML = data.details.map(item => `
+        <div class="detail-item">
+            <b>${item.title}</b>
+            <span>${item.text}</span>
+        </div>
+    `).join("");
+
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+    modalClose.focus();
+}
+
+function closePcgModal() {
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+
+    if (lastTrigger) lastTrigger.focus();
+}
+
+document.querySelectorAll(".core-card").forEach(card => {
+    card.addEventListener("click",() => {
+        openPcgModal(card.dataset.modal,card);
+    });
+});
+
+modalClose.addEventListener("click",closePcgModal);
+
+modal.addEventListener("click",event => {
+    if (event.target === modal) closePcgModal();
+});
+
+document.addEventListener("keydown",event => {
+    if (event.key === "Escape" && modal.classList.contains("show")) {
+        closePcgModal();
+    }
+});
+
+modalPanel.addEventListener("click",event => {
+    event.stopPropagation();
+});
+</script>
+
+<script src="../js/slide-06.js"></script>
+</body>
+</html>

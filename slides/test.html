@@ -1,0 +1,1056 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UE5 PCG 森林生成实验室</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#08111c;
+  color:#e8f0fa;
+  font-family:"Microsoft YaHei",Arial,sans-serif;
+}
+button,input{font:inherit}
+.app{
+  width:min(1500px,98vw);
+  margin:18px auto;
+  padding:22px;
+  background:#0d1826;
+  border:1px solid #26394e;
+  border-radius:14px;
+}
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:18px;
+}
+.eyebrow{
+  font-size:11px;
+  color:#58b9f5;
+  letter-spacing:2px;
+}
+h1{font-size:27px;margin:8px 0}
+.subtitle{font-size:13px;color:#91a7bd}
+.status{
+  font-size:11px;
+  color:#a9d8f8;
+  border:1px solid #315675;
+  background:#112d44;
+  padding:8px 12px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+.workspace{
+  display:grid;
+  grid-template-columns:290px minmax(0,1fr);
+  gap:16px;
+}
+.panel{
+  background:#111f30;
+  border:1px solid #293e55;
+  border-radius:10px;
+  padding:17px;
+}
+.panel-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:14px;
+  font-weight:700;
+  margin-bottom:18px;
+}
+.tag{
+  font-size:10px;
+  color:#7bcaff;
+  background:#173751;
+  padding:5px 8px;
+  border-radius:4px;
+}
+.control{margin:20px 0}
+.control-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  margin-bottom:10px;
+}
+.control-head strong{color:#65c4ff;font-size:13px}
+input[type=range]{
+  width:100%;
+  accent-color:#2ca9ed;
+  cursor:pointer;
+}
+.hint{
+  color:#8198af;
+  font-size:10px;
+  line-height:1.7;
+  margin-top:6px;
+}
+select{
+  width:100%;
+  padding:9px;
+  background:#0a1522;
+  color:#e7f2ff;
+  border:1px solid #36516d;
+  border-radius:5px;
+}
+.btn-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:20px;
+}
+button{
+  border:1px solid #35516b;
+  color:#dcecff;
+  background:#1a3046;
+  padding:10px 8px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:11px;
+  transition:.2s;
+}
+button:hover{background:#24547a;border-color:#5bbafa}
+button.primary{
+  background:#087dbb;
+  border-color:#219bdc;
+}
+button.active{
+  background:#087dbb;
+  border-color:#65caff;
+}
+.viewer-wrap{min-width:0}
+.viewer{
+  height:555px;
+  position:relative;
+  overflow:hidden;
+  border:1px solid #31475d;
+  border-radius:9px;
+  background:#9eb8c6;
+}
+#scene{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+.viewport-top{
+  position:absolute;
+  top:13px;
+  left:14px;
+  right:14px;
+  display:flex;
+  justify-content:space-between;
+  pointer-events:none;
+  z-index:2;
+}
+.viewport-label{
+  padding:7px 10px;
+  border-radius:4px;
+  background:#071522c9;
+  font-size:10px;
+  letter-spacing:1px;
+}
+.viewport-actions{
+  display:flex;
+  gap:6px;
+  pointer-events:auto;
+}
+.viewport-actions button{
+  padding:7px 10px;
+  background:#071522c9;
+}
+.viewport-bottom{
+  position:absolute;
+  left:14px;
+  bottom:13px;
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  pointer-events:none;
+}
+.info-chip{
+  background:#071522d9;
+  border:1px solid #486077;
+  padding:7px 10px;
+  border-radius:5px;
+  font-size:10px;
+}
+.loading{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#0b1724;
+  color:#b9d9ef;
+  font-size:13px;
+  text-align:center;
+  padding:30px;
+}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:9px;
+  margin-top:11px;
+}
+.metric{
+  background:#111f30;
+  border:1px solid #293e55;
+  border-radius:7px;
+  padding:12px;
+}
+.metric small{
+  color:#8fa5bb;
+  font-size:10px;
+}
+.metric b{
+  display:block;
+  font-size:19px;
+  color:#eaf5ff;
+  margin-top:6px;
+}
+.lower{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:15px;
+  margin-top:16px;
+}
+.flow{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:17px;
+}
+.node{
+  padding:9px 11px;
+  background:#173a56;
+  border:1px solid #376c91;
+  border-radius:5px;
+  color:#c4e8ff;
+  font-size:11px;
+}
+.arrow{color:#66bde9}
+.analysis{
+  color:#a9bbcd;
+  font-size:12px;
+  line-height:1.9;
+  margin-top:12px;
+}
+.progress{
+  height:6px;
+  background:#25384b;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:12px;
+}
+.progress span{
+  display:block;
+  height:100%;
+  width:65%;
+  background:#32aeea;
+  transition:width .2s;
+}
+.legend{
+  display:flex;
+  gap:14px;
+  font-size:10px;
+  color:#a9bbcd;
+  margin-top:14px;
+}
+.legend i{
+  display:inline-block;
+  width:8px;height:8px;
+  border-radius:50%;
+  margin-right:5px;
+}
+.footer-note{
+  font-size:10px;
+  color:#70869b;
+  line-height:1.8;
+  margin-top:14px;
+}
+@media(max-width:850px){
+  .workspace,.lower{grid-template-columns:1fr}
+  .viewer{height:420px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .header{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+
+<header class="header">
+  <div>
+    <div class="eyebrow">UNREAL ENGINE 5 / PROCEDURAL CONTENT GENERATION</div>
+    <h1>PCG 森林生成实验室</h1>
+    <div class="subtitle">通过参数控制三维植被分布，理解程序化场景生成规则</div>
+  </div>
+  <div class="status" id="loadStatus">正在加载三维资产...</div>
+</header>
+
+<section class="workspace">
+
+  <aside class="panel">
+    <div class="panel-title">
+      <span>生成参数控制</span>
+      <span class="tag">PCG PARAMETERS</span>
+    </div>
+
+    <div class="control">
+      <div class="control-head">
+        <span>植被生成密度</span>
+        <strong id="densityValue">65%</strong>
+      </div>
+      <input id="density" type="range" min="5" max="100" value="65">
+      <div class="hint">控制森林中植被候选点的保留比例。</div>
+    </div>
+
+    <div class="control">
+      <div class="control-head">
+        <span>树木最小间距</span>
+        <strong id="spacingValue">300 cm</strong>
+      </div>
+      <input id="spacing" type="range" min="140" max="650" step="10" value="300">
+      <div class="hint">控制树木之间的最小间隔，避免过度重叠。</div>
+    </div>
+
+    <div class="control">
+      <div class="control-head">
+        <span>最大允许坡度</span>
+        <strong id="slopeValue">35°</strong>
+      </div>
+      <input id="slope" type="range" min="5" max="60" step="1" value="35">
+      <div class="hint">坡度超过阈值的区域不参与树木生成。</div>
+    </div>
+
+    <div class="control">
+      <div class="control-head">
+        <span>松树生成比例</span>
+        <strong id="pineValue">70%</strong>
+      </div>
+      <input id="pine" type="range" min="0" max="100" step="5" value="70">
+      <div class="hint">控制松树与阔叶树的资产选择权重。</div>
+    </div>
+
+    <div class="control">
+      <div class="control-head">
+        <span>森林随机种子</span>
+      </div>
+      <select id="seed">
+        <option value="1">Seed 01</option>
+        <option value="2">Seed 02</option>
+        <option value="3">Seed 03</option>
+        <option value="4">Seed 04</option>
+        <option value="5">Seed 05</option>
+      </select>
+      <div class="hint">改变随机种子，在相同规则下生成不同布局。</div>
+    </div>
+
+    <div class="btn-grid">
+      <button id="sparse">稀疏森林</button>
+      <button id="dense">茂密森林</button>
+      <button id="mountain">山地森林</button>
+      <button id="reset" class="primary">恢复默认</button>
+    </div>
+
+    <div class="footer-note">
+      参数变化后会重新计算候选点，并更新场景中的树木布局。
+      当前为教学模拟，不会修改 UE5 工程文件。
+    </div>
+  </aside>
+
+  <section class="viewer-wrap">
+
+    <div class="viewer" id="viewer">
+      <canvas id="scene"></canvas>
+
+      <div class="loading" id="loading">
+        正在加载松树、阔叶树和灌木模型...<br>
+        首次加载需要联网，请稍候。
+      </div>
+
+      <div class="viewport-top">
+        <div class="viewport-label">PERSPECTIVE / LIT / SCENE VIEWPORT</div>
+        <div class="viewport-actions">
+          <button id="topView">俯视</button>
+          <button id="resetView">恢复视角</button>
+        </div>
+      </div>
+
+      <div class="viewport-bottom">
+        <span class="info-chip">3D TERRAIN</span>
+        <span class="info-chip">PCG FOREST</span>
+        <span class="info-chip">REAL-TIME PREVIEW</span>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <small>生成树木数量</small>
+        <b id="treeCount">0</b>
+      </div>
+      <div class="metric">
+        <small>松树数量</small>
+        <b id="pineCount">0</b>
+      </div>
+      <div class="metric">
+        <small>阔叶树数量</small>
+        <b id="oakCount">0</b>
+      </div>
+      <div class="metric">
+        <small>地形采样区域</small>
+        <b>180 × 180 m</b>
+      </div>
+    </div>
+
+  </section>
+</section>
+
+<section class="lower">
+
+  <div class="panel">
+    <div class="panel-title">
+      <span>PCG Graph 技术流程</span>
+      <span class="tag">GENERATION PIPELINE</span>
+    </div>
+
+    <div class="flow">
+      <span class="node">Surface Sampler</span>
+      <span class="arrow">→</span>
+      <span class="node">Slope Filter</span>
+      <span class="arrow">→</span>
+      <span class="node">Density / Spacing</span>
+      <span class="arrow">→</span>
+      <span class="node">Mesh Spawner</span>
+    </div>
+
+    <p class="analysis">
+      ① 地形采样：在地形表面生成候选点。<br>
+      ② 坡度过滤：排除超过坡度阈值的区域。<br>
+      ③ 分布控制：根据密度和最小间距确定植被布局。<br>
+      ④ 资产生成：依据树种比例选择不同的三维树木模型。
+    </p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">
+      <span>当前实验结果</span>
+      <span class="tag">ANALYSIS</span>
+    </div>
+
+    <div class="analysis" id="analysis">
+      当前为中等密度森林。树木分布相对均衡，适合观察不同植被资产的空间关系。
+    </div>
+
+    <div class="progress">
+      <span id="densityBar"></span>
+    </div>
+
+    <div class="legend">
+      <span><i style="background:#5d9660"></i>松树</span>
+      <span><i style="background:#a2a66b"></i>阔叶树</span>
+      <span><i style="background:#6d9b65"></i>灌木</span>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+/* --------------------------------
+   1. 场景初始化
+-------------------------------- */
+
+const canvas = document.querySelector("#scene");
+const viewer = document.querySelector("#viewer");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#a9c3d1");
+scene.fog = new THREE.Fog("#a9c3d1", 105, 260);
+
+const camera = new THREE.PerspectiveCamera(
+  48,
+  viewer.clientWidth / viewer.clientHeight,
+  0.1,
+  500
+);
+
+camera.position.set(90, 72, 115);
+
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias:true,
+  powerPreference:"high-performance"
+});
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+renderer.setSize(viewer.clientWidth, viewer.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.48;
+controls.minDistance = 25;
+controls.maxDistance = 220;
+controls.target.set(0, 8, 0);
+
+scene.add(new THREE.HemisphereLight(0xd7eaff, 0x536247, 2.0));
+
+const sun = new THREE.DirectionalLight(0xffe7c2, 3.2);
+sun.position.set(-60, 110, 50);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left = -115;
+sun.shadow.camera.right = 115;
+sun.shadow.camera.top = 115;
+sun.shadow.camera.bottom = -115;
+sun.shadow.bias = -0.0002;
+scene.add(sun);
+
+/* --------------------------------
+   2. 地形生成
+-------------------------------- */
+
+const WORLD = 180;
+const terrainSegments = 100;
+
+function terrainHeight(x,z){
+  const broad =
+    Math.sin(x*0.035)*5.5 +
+    Math.cos(z*0.032)*4.5;
+
+  const ridge =
+    Math.sin((x+z)*0.023)*5.5;
+
+  const hill1 =
+    17*Math.exp(-((x-32)**2+(z+20)**2)/1700);
+
+  const hill2 =
+    11*Math.exp(-((x+48)**2+(z-38)**2)/1200);
+
+  const valley =
+    -5*Math.exp(-((x-5)**2+(z-15)**2)/700);
+
+  return broad+ridge+hill1+hill2+valley;
+}
+
+function terrainSlope(x,z){
+  const e=0.7;
+  const dx=(terrainHeight(x+e,z)-terrainHeight(x-e,z))/(2*e);
+  const dz=(terrainHeight(x,z+e)-terrainHeight(x,z-e))/(2*e);
+  return Math.atan(Math.sqrt(dx*dx+dz*dz))*180/Math.PI;
+}
+
+const terrainGeometry = new THREE.PlaneGeometry(
+  WORLD,WORLD,terrainSegments,terrainSegments
+);
+
+terrainGeometry.rotateX(-Math.PI/2);
+
+const positions=terrainGeometry.attributes.position;
+const colors=[];
+
+for(let i=0;i<positions.count;i++){
+  const x=positions.getX(i);
+  const z=positions.getZ(i);
+  const y=terrainHeight(x,z);
+
+  positions.setY(i,y);
+
+  let color;
+
+  if(y>15) color=new THREE.Color("#777b70");
+  else if(y>9) color=new THREE.Color("#697a5a");
+  else if(y>3) color=new THREE.Color("#526f4a");
+  else color=new THREE.Color("#3e6743");
+
+  const variation=Math.sin(x*.18+z*.13)*.035;
+  color.offsetHSL(0,0,variation);
+
+  colors.push(color.r,color.g,color.b);
+}
+
+terrainGeometry.setAttribute(
+  "color",
+  new THREE.Float32BufferAttribute(colors,3)
+);
+
+terrainGeometry.computeVertexNormals();
+
+const terrainMaterial=new THREE.MeshStandardMaterial({
+  vertexColors:true,
+  roughness:0.95
+});
+
+const terrain=new THREE.Mesh(terrainGeometry,terrainMaterial);
+terrain.receiveShadow=true;
+terrain.castShadow=false;
+scene.add(terrain);
+
+/* --------------------------------
+   3. 地表岩石与草丛
+-------------------------------- */
+
+const rockMaterial=new THREE.MeshStandardMaterial({
+  color:"#77786c",
+  roughness:1
+});
+
+const rockGeometry=new THREE.DodecahedronGeometry(1,1);
+
+for(let i=0;i<65;i++){
+  const x=(Math.random()-.5)*WORLD*.9;
+  const z=(Math.random()-.5)*WORLD*.9;
+  const y=terrainHeight(x,z);
+
+  const rock=new THREE.Mesh(rockGeometry,rockMaterial);
+  const s=.4+Math.random()*1.5;
+
+  rock.position.set(x,y+s*.3,z);
+  rock.scale.set(s*1.2,s*.7,s);
+  rock.rotation.set(
+    Math.random(),
+    Math.random()*Math.PI,
+    Math.random()
+  );
+  rock.castShadow=true;
+  rock.receiveShadow=true;
+  scene.add(rock);
+}
+
+const grassGeometry=new THREE.ConeGeometry(.09,.65,3);
+grassGeometry.translate(0,.32,0);
+
+const grassMaterial=new THREE.MeshStandardMaterial({
+  color:"#64824c",
+  roughness:1
+});
+
+const grassInstances=new THREE.InstancedMesh(
+  grassGeometry,grassMaterial,1800
+);
+
+const dummy=new THREE.Object3D();
+
+for(let i=0;i<1800;i++){
+  const x=(Math.random()-.5)*WORLD*.95;
+  const z=(Math.random()-.5)*WORLD*.95;
+  const y=terrainHeight(x,z);
+
+  dummy.position.set(x,y,z);
+  dummy.rotation.y=Math.random()*Math.PI;
+  dummy.scale.setScalar(.5+Math.random()*.9);
+  dummy.updateMatrix();
+  grassInstances.setMatrixAt(i,dummy.matrix);
+}
+grassInstances.castShadow=false;
+grassInstances.receiveShadow=true;
+scene.add(grassInstances);
+
+/* --------------------------------
+   4. 加载真实树木 GLB
+-------------------------------- */
+
+const loader=new GLTFLoader();
+
+const MODEL_URLS={
+  pine:"https://polyfork.dev/cdn/pine-tree-3ea075.glb",
+  oak:"https://polyfork.dev/cdn/broadleaf-oak-997c22.glb",
+  bush:"https://polyfork.dev/cdn/leafy-bush-d37bba.glb"
+};
+
+const models={};
+const treeRoot=new THREE.Group();
+scene.add(treeRoot);
+
+function loadModel(url){
+  return new Promise((resolve,reject)=>{
+    loader.load(url,
+      gltf=>resolve(gltf.scene),
+      undefined,
+      error=>reject(error)
+    );
+  });
+}
+
+function prepareModel(source,targetHeight){
+  const model=source.clone(true);
+
+  model.traverse(obj=>{
+    if(obj.isMesh){
+      obj.castShadow=true;
+      obj.receiveShadow=true;
+      if(obj.material){
+        obj.material=obj.material.clone();
+        obj.material.side=THREE.DoubleSide;
+      }
+    }
+  });
+
+  let box=new THREE.Box3().setFromObject(model);
+  const size=box.getSize(new THREE.Vector3());
+
+  if(size.y>0){
+    model.scale.setScalar(targetHeight/size.y);
+  }
+
+  box=new THREE.Box3().setFromObject(model);
+  model.position.y=-box.min.y;
+
+  return model;
+}
+
+async function loadAllModels(){
+  const status=document.querySelector("#loadStatus");
+
+  try{
+    const [pine,oak,bush]=await Promise.all([
+      loadModel(MODEL_URLS.pine),
+      loadModel(MODEL_URLS.oak),
+      loadModel(MODEL_URLS.bush)
+    ]);
+
+    models.pine=prepareModel(pine,7.2);
+    models.oak=prepareModel(oak,8.5);
+    models.bush=prepareModel(bush,1.8);
+
+    status.textContent="三维资产加载完成";
+    status.style.color="#8ee5a4";
+
+    document.querySelector("#loading").style.display="none";
+
+    regenerate();
+  }catch(error){
+    console.error("模型加载失败：",error);
+
+    status.textContent="模型加载失败，请检查网络";
+    status.style.color="#ffad91";
+
+    document.querySelector("#loading").innerHTML=
+      "三维模型加载失败。<br><br>"+
+      "请检查网络连接或模型资源访问权限，"+
+      "并使用 VS Code Live Server 运行本页面。";
+  }
+}
+
+/* --------------------------------
+   5. 随机数与树木分布
+-------------------------------- */
+
+function randomValue(seed,index){
+  const value=Math.sin(seed*127.1+index*311.7)*43758.5453;
+  return value-Math.floor(value);
+}
+
+function clearForest(){
+  while(treeRoot.children.length){
+    const obj=treeRoot.children[0];
+    treeRoot.remove(obj);
+  }
+}
+
+function regenerate(){
+  if(!models.pine||!models.oak||!models.bush)return;
+
+  clearForest();
+
+  const density=+document.querySelector("#density").value;
+  const spacing=+document.querySelector("#spacing").value;
+  const maxSlope=+document.querySelector("#slope").value;
+  const pineRatio=+document.querySelector("#pine").value/100;
+  const seed=+document.querySelector("#seed").value;
+
+  let pineCount=0;
+  let oakCount=0;
+
+  const accepted=[];
+
+  const minDistance=spacing/100;
+  const minDistanceSq=minDistance*minDistance;
+
+  const targetCount=Math.round(
+    35+density*1.65
+  );
+
+  let attempts=0;
+  let index=0;
+
+  while(accepted.length<targetCount && attempts<5000){
+    const x=(randomValue(seed,index*2)-.5)*WORLD*.88;
+    const z=(randomValue(seed,index*2+1)-.5)*WORLD*.88;
+
+    index++;
+    attempts++;
+
+    const slope=terrainSlope(x,z);
+
+    if(slope>maxSlope)continue;
+
+    const y=terrainHeight(x,z);
+
+    // 间距约束
+    let tooClose=false;
+
+    for(const p of accepted){
+      const dx=x-p.x;
+      const dz=z-p.z;
+
+      if(dx*dx+dz*dz<minDistanceSq){
+        tooClose=true;
+        break;
+      }
+    }
+
+    if(tooClose)continue;
+
+    accepted.push({x,z,y});
+  }
+
+  accepted.forEach((p,i)=>{
+    const r=randomValue(seed,i+900);
+
+    let type;
+
+    if(r<pineRatio){
+      type="pine";
+      pineCount++;
+    }else{
+      type="oak";
+      oakCount++;
+    }
+
+    const tree=models[type].clone(true);
+
+    const scale=.78+randomValue(seed,i+1300)*.48;
+    tree.scale.multiplyScalar(scale);
+
+    tree.position.set(
+      p.x,
+      p.y,
+      p.z
+    );
+
+    tree.rotation.y=randomValue(seed,i+1800)*Math.PI*2;
+
+    treeRoot.add(tree);
+  });
+
+  // 灌木作为林下层，随密度变化
+  const bushCount=Math.round(density*1.25);
+
+  for(let i=0;i<bushCount;i++){
+    const x=(randomValue(seed,i+2300)-.5)*WORLD*.85;
+    const z=(randomValue(seed,i+2500)-.5)*WORLD*.85;
+
+    if(terrainSlope(x,z)>maxSlope)continue;
+
+    const bush=models.bush.clone(true);
+    const scale=.7+randomValue(seed,i+2700)*.65;
+
+    bush.scale.multiplyScalar(scale);
+    bush.position.set(x,terrainHeight(x,z),z);
+    bush.rotation.y=randomValue(seed,i+2900)*Math.PI*2;
+
+    treeRoot.add(bush);
+  }
+
+  updateMetrics(
+    accepted.length,
+    pineCount,
+    oakCount,
+    density,
+    spacing,
+    maxSlope,
+    pineRatio
+  );
+}
+
+/* --------------------------------
+   6. 参数分析面板
+-------------------------------- */
+
+function updateMetrics(
+  total,pine,oak,density,spacing,slope,pineRatio
+){
+  document.querySelector("#treeCount").textContent=total;
+  document.querySelector("#pineCount").textContent=pine;
+  document.querySelector("#oakCount").textContent=oak;
+
+  document.querySelector("#densityValue").textContent=density+"%";
+  document.querySelector("#spacingValue").textContent=spacing+" cm";
+  document.querySelector("#slopeValue").textContent=slope+"°";
+  document.querySelector("#pineValue").textContent=Math.round(pineRatio*100)+"%";
+
+  document.querySelector("#densityBar").style.width=density+"%";
+
+  let text="";
+
+  if(density<35){
+    text="当前为稀疏森林。植被覆盖率较低，林间空地较多，适合表现森林边缘和草地过渡区域。";
+  }else if(density<70){
+    text="当前为中等密度森林。树木分布相对均衡，适合表现自然林地。";
+  }else{
+    text="当前为高密度森林。植被覆盖增强，林下空间减少，需要关注树冠穿插和场景性能。";
+  }
+
+  if(spacing>450){
+    text+=" 树木间距较大，群落之间形成更多空隙。";
+  }else if(spacing<220){
+    text+=" 树木间距较小，植被聚集程度较高。";
+  }
+
+  if(slope<20){
+    text+=" 坡度限制严格，陡坡区域较少生成植被。";
+  }else{
+    text+=" 坡度阈值相对宽松，更多山坡可以参与生成。";
+  }
+
+  text+=" 当前松树选择权重为"+Math.round(pineRatio*100)+"%。";
+
+  document.querySelector("#analysis").textContent=text;
+}
+
+/* --------------------------------
+   7. 参数事件与预设
+-------------------------------- */
+
+const ids=["density","spacing","slope","pine"];
+
+let timer=null;
+
+function onParameterChange(){
+  ids.forEach(id=>{
+    const value=document.querySelector("#"+id).value;
+    const suffix=id==="density"||id==="pine"?"%":
+                 id==="slope"?"°":" cm";
+
+    document.querySelector("#"+id+"Value").textContent=value+suffix;
+  });
+
+  clearTimeout(timer);
+  timer=setTimeout(regenerate,180);
+}
+
+ids.forEach(id=>{
+  document.querySelector("#"+id).addEventListener(
+    "input",onParameterChange
+  );
+});
+
+document.querySelector("#seed").addEventListener(
+  "change",regenerate
+);
+
+function setPreset(values,buttonId){
+  Object.entries(values).forEach(([id,value])=>{
+    document.querySelector("#"+id).value=value;
+  });
+
+  document.querySelectorAll(".btn-grid button").forEach(b=>{
+    b.classList.remove("active");
+  });
+
+  document.querySelector("#"+buttonId).classList.add("active");
+
+  onParameterChange();
+}
+
+document.querySelector("#sparse").onclick=()=>setPreset({
+  density:25,spacing:520,slope:50,pine:60
+},"sparse");
+
+document.querySelector("#dense").onclick=()=>setPreset({
+  density:90,spacing:160,slope:55,pine:80
+},"dense");
+
+document.querySelector("#mountain").onclick=()=>setPreset({
+  density:55,spacing:350,slope:18,pine:85
+},"mountain");
+
+document.querySelector("#reset").onclick=()=>{
+  setPreset({
+    density:65,spacing:300,slope:35,pine:70
+  },"reset");
+};
+
+/* --------------------------------
+   8. 相机控制
+-------------------------------- */
+
+const defaultCamera=new THREE.Vector3(90,72,115);
+
+document.querySelector("#resetView").onclick=()=>{
+  camera.position.copy(defaultCamera);
+  controls.target.set(0,8,0);
+  controls.update();
+};
+
+document.querySelector("#topView").onclick=()=>{
+  camera.position.set(0,170,0.1);
+  controls.target.set(0,0,0);
+  controls.update();
+};
+
+/* --------------------------------
+   9. 自适应与渲染
+-------------------------------- */
+
+function resize(){
+  const w=viewer.clientWidth;
+  const h=viewer.clientHeight;
+
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(w,h);
+}
+
+window.addEventListener("resize",resize);
+
+const resizeObserver=new ResizeObserver(resize);
+resizeObserver.observe(viewer);
+
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+animate();
+
+loadAllModels();
+
+</script>
+</body>
+</html>

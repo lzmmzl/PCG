@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>14｜点数据 Point Data</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+.point-intro {
+    margin:20px 0 24px;
+    padding:18px 22px;
+    border:1px solid rgba(100,180,240,.25);
+    border-radius:12px;
+    background:linear-gradient(110deg,rgba(35,100,155,.22),rgba(20,45,75,.3));
+}
+.point-intro p {
+    margin:0;
+    color:#c4d6e7;
+    font-size:15px;
+    line-height:1.8;
+}
+.point-intro strong { color:#72ceff; }
+
+.point-main {
+    display:grid;
+    grid-template-columns:1.15fr .85fr;
+    gap:20px;
+    align-items:stretch;
+}
+.visual-panel,.attribute-panel {
+    padding:20px;
+    border:1px solid rgba(120,170,220,.22);
+    border-radius:13px;
+    background:rgba(20,42,68,.3);
+}
+.panel-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:14px;
+}
+.panel-heading h3 { margin:0;font-size:18px; }
+.panel-tag {
+    padding:5px 9px;
+    border:1px solid rgba(90,185,245,.3);
+    border-radius:20px;
+    color:#72caff;
+    background:rgba(50,130,190,.12);
+    font-size:11px;
+    white-space:nowrap;
+}
+.point-visual {
+    width:100%;
+    min-height:280px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    border-radius:10px;
+    background:radial-gradient(ellipse at center,rgba(44,105,155,.2),rgba(10,24,40,.3) 70%);
+}
+.point-visual svg {
+    display:block;
+    width:100%;
+    max-width:560px;
+    height:auto;
+}
+.visual-caption {
+    margin:12px 0 0;
+    color:#93acc2;
+    font-size:12px;
+    line-height:1.7;
+    text-align:center;
+}
+.attribute-list {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+.attribute-card {
+    min-height:112px;
+    padding:14px;
+    border:1px solid rgba(120,170,220,.18);
+    border-radius:10px;
+    background:rgba(35,70,105,.2);
+}
+.attribute-card .attribute-en {
+    display:block;
+    margin-bottom:7px;
+    color:#68c7ff;
+    font-size:12px;
+    letter-spacing:.6px;
+}
+.attribute-card h4 {
+    margin:0 0 6px;
+    font-size:16px;
+    color:#e5f2ff;
+}
+.attribute-card p {
+    margin:0;
+    color:#aebfd0;
+    font-size:12px;
+    line-height:1.65;
+}
+.attribute-card.position { border-top:3px solid #54c8ff; }
+.attribute-card.rotation { border-top:3px solid #f3b75e; }
+.attribute-card.scale { border-top:3px solid #65d6a0; }
+.attribute-card.attributes { border-top:3px solid #b18cff; }
+
+.example-section { margin-top:24px; }
+.section-title {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 14px;
+    font-size:20px;
+}
+.section-title::before {
+    content:"";
+    width:4px;
+    height:20px;
+    border-radius:4px;
+    background:#55baff;
+}
+.example-panel {
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:20px;
+    padding:18px;
+    border:1px solid rgba(120,170,220,.2);
+    border-radius:12px;
+    background:rgba(20,42,68,.28);
+}
+.forest-visual {
+    min-height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:9px;
+    overflow:hidden;
+    background:#101e2d;
+}
+.forest-visual svg { width:100%;height:auto;display:block; }
+.example-text {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:12px;
+}
+.example-text h3 { margin:0;font-size:18px; }
+.example-text>p {
+    margin:0;
+    color:#b9c9d9;
+    font-size:13px;
+    line-height:1.8;
+}
+.data-row {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 11px;
+    border-radius:7px;
+    background:rgba(55,100,145,.18);
+}
+.data-key {
+    min-width:76px;
+    color:#72caff;
+    font-size:12px;
+    font-weight:bold;
+}
+.data-value { color:#d1dfec;font-size:12px; }
+
+.summary-panel {
+    display:grid;
+    grid-template-columns:1fr auto 1fr auto 1fr;
+    align-items:center;
+    gap:12px;
+    margin-top:20px;
+    padding:17px 20px;
+    border:1px solid rgba(90,180,240,.25);
+    border-radius:11px;
+    background:rgba(35,90,140,.14);
+}
+.summary-item { text-align:center; }
+.summary-item b {
+    display:block;
+    margin-bottom:5px;
+    color:#77ceff;
+    font-size:15px;
+}
+.summary-item span { color:#a9bfd2;font-size:12px; }
+.summary-arrow { color:#5dbbfa;font-size:21px; }
+
+.task-panel {
+    margin-top:20px;
+    padding:16px 20px;
+    border-left:3px solid #59baff;
+    border-radius:8px;
+    background:rgba(45,105,155,.13);
+}
+.task-panel h3 { margin:0 0 8px;font-size:16px; }
+.task-panel p {
+    margin:0;
+    color:#b9c9d9;
+    font-size:13px;
+    line-height:1.8;
+}
+
+/* 交互演示区域 */
+.interactive-section {
+    margin-top:24px;
+    padding:20px;
+    border:1px solid rgba(90,180,240,.28);
+    border-radius:13px;
+    background:linear-gradient(120deg,rgba(24,61,91,.42),rgba(14,31,49,.55));
+}
+.interactive-layout {
+    display:grid;
+    grid-template-columns:1.35fr .85fr;
+    gap:18px;
+    align-items:stretch;
+}
+.demo-stage {
+    min-height:280px;
+    border:1px solid rgba(120,170,220,.18);
+    border-radius:10px;
+    overflow:hidden;
+    background:radial-gradient(ellipse at center,rgba(44,105,155,.18),#101e2d 75%);
+}
+.demo-stage svg {
+    display:block;
+    width:100%;
+    height:auto;
+    min-height:280px;
+}
+.demo-controls {
+    display:flex;
+    flex-direction:column;
+    gap:13px;
+    padding:15px;
+    border:1px solid rgba(120,170,220,.18);
+    border-radius:10px;
+    background:rgba(12,28,45,.45);
+}
+.control-row { display:flex;flex-direction:column;gap:7px; }
+.control-label {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    color:#c8d9e8;
+    font-size:13px;
+}
+.control-label strong {
+    color:#72caff;
+    font-variant-numeric:tabular-nums;
+}
+.demo-controls input[type="range"] {
+    width:100%;
+    accent-color:#55baff;
+    cursor:pointer;
+}
+.demo-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:2px; }
+.demo-btn {
+    padding:9px 12px;
+    border:1px solid rgba(95,185,245,.4);
+    border-radius:7px;
+    color:#d9efff;
+    background:rgba(48,112,160,.22);
+    cursor:pointer;
+    font-size:12px;
+    transition:.2s;
+}
+.demo-btn.active,.demo-btn:hover {
+    background:rgba(62,155,215,.35);
+    border-color:#65c7ff;
+}
+.point-info {
+    min-height:70px;
+    padding:11px 12px;
+    border-radius:8px;
+    background:rgba(55,100,145,.18);
+    color:#b9c9d9;
+    font-size:12px;
+    line-height:1.7;
+}
+.point-info b { color:#72caff; }
+.demo-hint {
+    margin:0;
+    color:#8fa9bf;
+    font-size:11px;
+    line-height:1.6;
+}
+
+@media(max-width:800px) {
+    .point-main,.example-panel,.interactive-layout {
+        grid-template-columns:1fr;
+    }
+    .summary-panel { grid-template-columns:1fr; }
+    .summary-arrow {
+        transform:rotate(90deg);
+        text-align:center;
+    }
+}
+@media(max-width:520px) {
+    .attribute-list { grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+<div class="kicker">第一课时｜认识 PCG　/　14</div>
+<h2>点数据 Point Data</h2>
+
+<p class="lead">
+    一个点，不只是一个位置。
+    它还可以携带方向、大小、密度等信息，成为 PCG 场景生成的重要数据载体。
+</p>
+
+<!-- 一、核心概念 -->
+<section class="point-intro">
+    <p>
+        <strong>Point Data</strong> 是 PCG 中常见的数据类型。
+        每个点都可以看作一个携带属性的数据单元，
+        后续节点能够读取、修改这些属性，并据此控制场景对象的生成。
+    </p>
+</section>
+
+<!-- 二、点数据结构 -->
+<section class="point-main">
+
+    <div class="visual-panel">
+        <div class="panel-heading">
+            <h3>一个 PCG 点包含什么？</h3>
+            <span class="panel-tag">POINT STRUCTURE</span>
+        </div>
+
+        <div class="point-visual">
+            <svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="pointCore">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="45%" stop-color="#8de1ff"/>
+                        <stop offset="100%" stop-color="#2589df"/>
+                    </radialGradient>
+                    <filter id="glow">
+                        <feGaussianBlur stdDeviation="5" result="blur"/>
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <g stroke="#31516e" stroke-width="1" opacity=".55">
+                    <path d="M80 265 L280 315 L490 250"/>
+                    <path d="M80 265 L280 205 L490 250"/>
+                    <path d="M130 278 L330 218"/>
+                    <path d="M180 290 L380 230"/>
+                    <path d="M230 302 L430 242"/>
+                    <path d="M130 240 L330 290"/>
+                    <path d="M180 215 L380 265"/>
+                    <path d="M230 228 L430 278"/>
+                </g>
+
+                <g stroke-width="3" stroke-linecap="round">
+                    <path d="M280 205 L455 205" stroke="#54c8ff"/>
+                    <path d="M280 205 L190 265" stroke="#65d6a0"/>
+                    <path d="M280 205 L280 65" stroke="#f3b75e"/>
+                </g>
+
+                <g font-size="14" font-weight="bold">
+                    <text x="465" y="210" fill="#54c8ff">X</text>
+                    <text x="174" y="276" fill="#65d6a0">Y</text>
+                    <text x="288" y="65" fill="#f3b75e">Z</text>
+                </g>
+
+                <path d="M280 205 L280 270" stroke="#6d9fc7"
+                      stroke-dasharray="5 5" stroke-width="1.5"/>
+                <ellipse cx="280" cy="270" rx="37" ry="9"
+                         fill="#238ed0" opacity=".16"/>
+
+                <circle cx="280" cy="205" r="25" fill="#2589df"
+                        opacity=".17" filter="url(#glow)"/>
+                <circle cx="280" cy="205" r="13" fill="url(#pointCore)"
+                        stroke="#d4f4ff" stroke-width="2" filter="url(#glow)"/>
+                <circle cx="280" cy="205" r="3" fill="#ffffff"/>
+
+                <!-- Rotation -->
+                <path d="M280 205 Q350 150 395 165" fill="none"
+                      stroke="#f3b75e" stroke-width="2.5" stroke-dasharray="5 4"/>
+                <path d="M386 154 L398 165 L383 170" fill="none"
+                      stroke="#f3b75e" stroke-width="2.5"/>
+
+                <!-- Scale -->
+                <path d="M280 205 L325 165" stroke="#65d6a0"
+                      stroke-width="2.5" stroke-dasharray="4 4"/>
+                <path d="M317 166 L326 164 L325 174" fill="none"
+                      stroke="#65d6a0" stroke-width="2"/>
+
+                <!-- Position -->
+                <path d="M265 218 L190 240 L100 240" fill="none"
+                      stroke="#54c8ff" stroke-width="1.5"/>
+                <circle cx="265" cy="218" r="3" fill="#54c8ff"/>
+                <text x="90" y="228" fill="#54c8ff" font-size="14"
+                      font-weight="bold">Position</text>
+                <text x="90" y="251" fill="#9eb8ce" font-size="11">空间位置</text>
+
+                <!-- Rotation label -->
+                <path d="M370 157 L420 112 L490 112" fill="none"
+                      stroke="#f3b75e" stroke-width="1.5"/>
+                <circle cx="370" cy="157" r="3" fill="#f3b75e"/>
+                <text x="420" y="98" fill="#f3b75e" font-size="14"
+                      font-weight="bold">Rotation</text>
+                <text x="420" y="121" fill="#9eb8ce" font-size="11">朝向旋转</text>
+
+                <!-- Scale label -->
+                <path d="M325 165 L380 80 L490 80" fill="none"
+                      stroke="#65d6a0" stroke-width="1.5"/>
+                <circle cx="325" cy="165" r="3" fill="#65d6a0"/>
+                <text x="420" y="55" fill="#65d6a0" font-size="14"
+                      font-weight="bold">Scale</text>
+                <text x="420" y="78" fill="#9eb8ce" font-size="11">缩放大小</text>
+
+                <rect x="245" y="232" width="70" height="24" rx="6"
+                      fill="#173650" stroke="#4b9bd1" stroke-width="1"/>
+                <text x="280" y="248" text-anchor="middle"
+                      fill="#d8f1ff" font-size="11">Point 01</text>
+            </svg>
+        </div>
+
+        <p class="visual-caption">
+            示意图｜一个点具有空间位置，并可以通过旋转、缩放等属性控制后续生成对象
+        </p>
+    </div>
+
+    <!-- 右侧：属性拆解 -->
+    <div class="attribute-panel">
+        <div class="panel-heading">
+            <h3>点数据的核心属性</h3>
+            <span class="panel-tag">ATTRIBUTES</span>
+        </div>
+
+        <div class="attribute-list">
+            <div class="attribute-card position">
+                <span class="attribute-en">01 / POSITION</span>
+                <h4>空间位置</h4>
+                <p>决定点在三维空间中的坐标。例如：树木应该生成在哪里？</p>
+            </div>
+
+            <div class="attribute-card rotation">
+                <span class="attribute-en">02 / ROTATION</span>
+                <h4>旋转方向</h4>
+                <p>决定对象的朝向。例如：树木朝向如何变化？</p>
+            </div>
+
+            <div class="attribute-card scale">
+                <span class="attribute-en">03 / SCALE</span>
+                <h4>缩放大小</h4>
+                <p>决定对象的尺寸。例如：不同树木如何呈现大小变化？</p>
+            </div>
+
+            <div class="attribute-card attributes">
+                <span class="attribute-en">04 / ATTRIBUTES</span>
+                <h4>自定义属性</h4>
+                <p>保存密度、类别等数值或标签，用于后续筛选与规则控制。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 三、实际生成示例 -->
+<section class="example-section">
+    <h3 class="section-title">点数据如何驱动场景生成？</h3>
+
+    <div class="example-panel">
+        <div class="forest-visual">
+            <svg viewBox="0 0 560 270" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#315c53"/>
+                        <stop offset="100%" stop-color="#172f32"/>
+                    </linearGradient>
+                </defs>
+
+                <rect width="560" height="270" fill="#101e2d"/>
+                <path d="M0 190 Q130 140 260 175 T560 160 L560 270 L0 270Z"
+                      fill="url(#ground)"/>
+
+                <g stroke="#6a9a8a" opacity=".22" stroke-width="1">
+                    <path d="M0 220 L560 220"/>
+                    <path d="M0 245 L560 245"/>
+                    <path d="M80 180 L160 270"/>
+                    <path d="M200 170 L240 270"/>
+                    <path d="M340 170 L320 270"/>
+                    <path d="M460 170 L400 270"/>
+                </g>
+
+                <g>
+                    <g transform="translate(90 110)">
+                        <path d="M0 40 L0 85" stroke="#8d6745" stroke-width="8"/>
+                        <path d="M0 -10 L-29 40 L29 40Z" fill="#4b9b78"/>
+                        <path d="M0 10 L-25 55 L25 55Z" fill="#357d63"/>
+                    </g>
+
+                    <g transform="translate(205 100) scale(1.15)">
+                        <path d="M0 40 L0 85" stroke="#8d6745" stroke-width="8"/>
+                        <path d="M0 -10 L-29 40 L29 40Z" fill="#5ab58a"/>
+                        <path d="M0 10 L-25 55 L25 55Z" fill="#397e62"/>
+                    </g>
+
+                    <g transform="translate(320 125) scale(.8)">
+                        <path d="M0 40 L0 85" stroke="#8d6745" stroke-width="8"/>
+                        <path d="M0 -10 L-29 40 L29 40Z" fill="#4b9b78"/>
+                        <path d="M0 10 L-25 55 L25 55Z" fill="#357d63"/>
+                    </g>
+
+                    <g transform="translate(440 95) scale(1.25)">
+                        <path d="M0 40 L0 85" stroke="#8d6745" stroke-width="8"/>
+                        <path d="M0 -10 L-29 40 L29 40Z" fill="#5ab58a"/>
+                        <path d="M0 10 L-25 55 L25 55Z" fill="#397e62"/>
+                    </g>
+                </g>
+
+                <g fill="#72d6ff" stroke="#d5f6ff" stroke-width="1.5">
+                    <circle cx="90" cy="175" r="5"/>
+                    <circle cx="205" cy="177" r="5"/>
+                    <circle cx="320" cy="185" r="5"/>
+                    <circle cx="440" cy="170" r="5"/>
+                </g>
+
+                <g stroke="#72d6ff" stroke-dasharray="4 5" opacity=".65">
+                    <path d="M90 175 L90 225"/>
+                    <path d="M205 177 L205 225"/>
+                    <path d="M320 185 L320 225"/>
+                    <path d="M440 170 L440 225"/>
+                </g>
+
+                <g font-size="12" fill="#d5e8f5">
+                    <text x="280" y="24" text-anchor="middle">PCG Point Distribution</text>
+                    <text x="90" y="243" text-anchor="middle">Point 01</text>
+                    <text x="205" y="243" text-anchor="middle">Point 02</text>
+                    <text x="320" y="243" text-anchor="middle">Point 03</text>
+                    <text x="440" y="243" text-anchor="middle">Point 04</text>
+                </g>
+            </svg>
+        </div>
+
+        <div class="example-text">
+            <h3>以程序化森林生成为例</h3>
+            <p>
+                PCG 首先在地形表面生成多个点，
+                每个点携带不同的属性。
+                后续生成节点读取这些数据，将树木放置到对应位置。
+            </p>
+
+            <div class="data-row">
+                <span class="data-key">Position</span>
+                <span class="data-value">确定树木生成位置</span>
+            </div>
+            <div class="data-row">
+                <span class="data-key">Rotation</span>
+                <span class="data-value">控制树木朝向</span>
+            </div>
+            <div class="data-row">
+                <span class="data-key">Scale</span>
+                <span class="data-value">控制树木大小</span>
+            </div>
+            <div class="data-row">
+                <span class="data-key">Density</span>
+                <span class="data-value">辅助控制分布密度</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 四、交互演示 -->
+<section class="interactive-section">
+    <h3 class="section-title">交互演示：调整点数据，观察场景变化</h3>
+
+    <p class="visual-caption" style="text-align:left;margin:0 0 14px;">
+        拖动参数改变点的数量与缩放；点击任意一个点，查看它携带的属性。
+        切换“生成对象”，观察点如何驱动树木摆放。
+    </p>
+
+    <div class="interactive-layout">
+
+        <!-- 左侧：点分布展示 -->
+        <div class="demo-stage">
+            <svg id="pointDemoSvg" viewBox="0 0 600 280"
+                 role="img" aria-label="可交互的点分布演示">
+                <defs>
+                    <pattern id="demoGrid" width="40" height="40"
+                             patternUnits="userSpaceOnUse">
+                        <path d="M40 0H0V40" fill="none"
+                              stroke="#35536b" stroke-width="1" opacity=".45"/>
+                    </pattern>
+                </defs>
+
+                <rect width="600" height="280" fill="url(#demoGrid)"/>
+                <path d="M35 238 Q170 198 300 225 T565 210"
+                      fill="none" stroke="#5b927e" stroke-width="2" opacity=".65"/>
+
+                <g id="demoPoints"></g>
+
+                <text x="18" y="24" fill="#8faec7" font-size="11">
+                    PCG POINT DISTRIBUTION / 点击点查看属性
+                </text>
+            </svg>
+        </div>
+
+        <!-- 右侧：交互控制 -->
+        <div class="demo-controls">
+
+            <div class="control-row">
+                <div class="control-label">
+                    <span>点的数量（Position）</span>
+                    <strong id="pointCountValue">8</strong>
+                </div>
+                <input id="pointCount" type="range"
+                       min="4" max="20" value="8" step="1">
+            </div>
+
+            <div class="control-row">
+                <div class="control-label">
+                    <span>对象缩放（Scale）</span>
+                    <strong id="pointScaleValue">1.0×</strong>
+                </div>
+                <input id="pointScale" type="range"
+                       min="0.5" max="1.8" value="1" step="0.1">
+            </div>
+
+            <div class="demo-actions">
+                <button class="demo-btn active" id="showPointsBtn" type="button">
+                    显示点数据
+                </button>
+                <button class="demo-btn" id="spawnObjectsBtn" type="button">
+                    生成对象
+                </button>
+                <button class="demo-btn" id="randomPointsBtn" type="button">
+                    重新分布
+                </button>
+            </div>
+
+            <div class="point-info" id="pointInfo" aria-live="polite">
+                <b>选择一个点</b><br>
+                点击左侧任意蓝色点，查看它的位置、旋转和缩放属性。
+            </div>
+
+            <p class="demo-hint">
+                观察思考：点的位置改变，会影响对象出现在哪里；
+                缩放值改变，会影响生成对象的大小。
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- 五、总结 -->
+<section class="summary-panel">
+    <div class="summary-item">
+        <b>Position</b>
+        <span>决定在哪里生成</span>
+    </div>
+
+    <span class="summary-arrow">→</span>
+
+    <div class="summary-item">
+        <b>Rotation / Scale</b>
+        <span>决定对象如何摆放</span>
+    </div>
+
+    <span class="summary-arrow">→</span>
+
+    <div class="summary-item">
+        <b>Attributes</b>
+        <span>决定生成规则与变化</span>
+    </div>
+</section>
+
+<!-- 六、课堂思考 -->
+<section class="task-panel">
+    <h3>课堂思考</h3>
+    <p>
+        如果要生成一片具有自然变化的森林，如何利用点数据，
+        让每棵树的位置、朝向和大小都不完全相同？
+    </p>
+</section>
+
+</main>
+
+<script>
+(() => {
+    const svgGroup = document.getElementById('demoPoints');
+    const countInput = document.getElementById('pointCount');
+    const scaleInput = document.getElementById('pointScale');
+    const countValue = document.getElementById('pointCountValue');
+    const scaleValue = document.getElementById('pointScaleValue');
+    const info = document.getElementById('pointInfo');
+
+    const pointsBtn = document.getElementById('showPointsBtn');
+    const objectsBtn = document.getElementById('spawnObjectsBtn');
+    const randomBtn = document.getElementById('randomPointsBtn');
+
+    if (!svgGroup) return;
+
+    let points = [];
+    let mode = 'points';
+    let selected = -1;
+    let seed = 17;
+
+    // 生成随机数
+    function rand() {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+    }
+
+    // 生成点数据
+    function makePoints() {
+        const n = Number(countInput.value);
+
+        points = Array.from({length:n}, () => ({
+            x:55 + rand() * 490,
+            y:65 + rand() * 145,
+            rotation:Math.round(rand() * 360),
+            scale:(0.65 + rand() * 0.7).toFixed(2),
+            density:(0.3 + rand() * 0.7).toFixed(2)
+        }));
+
+        selected = -1;
+        draw();
+        showDefaultInfo();
+    }
+
+    // 将点数据转换为树木对象
+    function treeMarkup(p) {
+        const s = Number(scaleInput.value) * Number(p.scale);
+
+        return `
+            <g transform="translate(${p.x} ${p.y}) rotate(${p.rotation}) scale(${s})">
+                <path d="M0 5 L0 34" stroke="#9a704b"
+                      stroke-width="5" stroke-linecap="round"/>
+                <path d="M0 -23 L-17 9 L17 9Z"
+                      fill="#55a982" stroke="#8ad5b2" stroke-width="1"/>
+                <path d="M0 -8 L-14 19 L14 19Z"
+                      fill="#347b63"/>
+            </g>
+            <circle cx="${p.x}" cy="${p.y + 35*s}"
+                    r="3" fill="#72d6ff" opacity=".9"/>
+        `;
+    }
+
+    // 绘制点或生成对象
+    function draw() {
+        countValue.textContent = points.length;
+        scaleValue.textContent = Number(scaleInput.value).toFixed(1) + '×';
+
+        svgGroup.innerHTML = points.map((p,i) => {
+
+            // 生成对象模式
+            if (mode === 'objects') {
+                return treeMarkup(p);
+            }
+
+            // 点数据模式
+            const isSelected = i === selected;
+
+            return `
+                <g class="demo-point" data-index="${i}" style="cursor:pointer">
+                    ${isSelected ? `
+                        <circle cx="${p.x}" cy="${p.y}" r="13"
+                                fill="none" stroke="#f3b75e"
+                                stroke-width="2" stroke-dasharray="3 3"/>
+                    ` : ''}
+
+                    <circle cx="${p.x}" cy="${p.y}"
+                            r="${isSelected ? 7 : 5}"
+                            fill="#62cfff" stroke="#e0f7ff"
+                            stroke-width="1.5"/>
+
+                    <text x="${p.x+9}" y="${p.y-8}"
+                          fill="#bfeaff" font-size="10">
+                        P${String(i+1).padStart(2,'0')}
+                    </text>
+                </g>
+            `;
+        }).join('');
+
+        // 为每个点绑定点击事件
+        if (mode === 'points') {
+            svgGroup.querySelectorAll('.demo-point').forEach(el => {
+                el.addEventListener('click', () => {
+                    selected = Number(el.dataset.index);
+                    draw();
+                    showPointInfo(selected);
+                });
+            });
+        }
+
+        pointsBtn.classList.toggle('active',mode === 'points');
+        objectsBtn.classList.toggle('active',mode === 'objects');
+    }
+
+    // 默认提示
+    function showDefaultInfo() {
+        info.innerHTML = `
+            <b>点数据已更新</b><br>
+            点击左侧任意蓝色点，查看它的位置、旋转和缩放属性。
+        `;
+    }
+
+    // 显示选中点的属性
+    function showPointInfo(index) {
+        const p = points[index];
+        if (!p) return;
+
+        info.innerHTML = `
+            <b>Point ${String(index+1).padStart(2,'0')}</b><br>
+            Position：(${p.x.toFixed(1)}, ${p.y.toFixed(1)}, 0)<br>
+            Rotation：${p.rotation}°　
+            ｜　Scale：${p.scale}×<br>
+            Density：${p.density}
+        `;
+    }
+
+    // 调整点数量
+    countInput.addEventListener('input',makePoints);
+
+    // 调整对象缩放
+    scaleInput.addEventListener('input',draw);
+
+    // 显示点数据
+    pointsBtn.addEventListener('click',() => {
+        mode = 'points';
+        draw();
+        showDefaultInfo();
+    });
+
+    // 生成对象
+    objectsBtn.addEventListener('click',() => {
+        mode = 'objects';
+        selected = -1;
+        draw();
+
+        info.innerHTML = `
+            <b>对象生成完成</b><br>
+            每个点都作为一个生成位置，
+            并根据点的旋转与缩放属性摆放对象。
+        `;
+    });
+
+    // 重新生成点分布
+    randomBtn.addEventListener('click',() => {
+        seed += 29;
+        makePoints();
+    });
+
+    // 页面初始化
+    makePoints();
+})();
+</script>
+
+<script src="../js/slide-14.js"></script>
+</body>
+</html>

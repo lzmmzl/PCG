@@ -1,0 +1,992 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>18｜属性 Attribute：让点携带语义</title>
+<link rel="stylesheet" href="../css/common.css">
+
+<style>
+.attribute-lab {
+  --blue:#62a8ff;
+  --green:#67e5ae;
+  --muted:#91a2b8;
+  --panel:rgba(17,29,46,.92);
+  --line:rgba(148,177,210,.16);
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  color:#eaf2ff;
+}
+.attribute-lab * {box-sizing:border-box}
+
+.attribute-lab .hero {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+.attribute-lab .hero .lead {
+  max-width:780px;
+  margin:6px 0 0;
+  color:#9babc0;
+  line-height:1.7;
+  font-size:14px;
+}
+.lab-status {
+  padding:9px 14px;
+  border:1px solid rgba(103,229,174,.25);
+  background:rgba(103,229,174,.07);
+  border-radius:30px;
+  font-size:10px;
+  letter-spacing:1px;
+  color:#67e5ae;
+  white-space:nowrap;
+}
+.lab-status i {
+  display:inline-block;
+  width:7px;height:7px;
+  background:#67e5ae;
+  border-radius:50%;
+  margin-right:7px;
+  box-shadow:0 0 10px #67e5ae;
+}
+
+.lab-grid {
+  display:grid;
+  grid-template-columns:.85fr 1.65fr 1fr;
+  gap:14px;
+  align-items:stretch;
+}
+.lab-panel {
+  min-width:0;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+}
+.panel-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 15px;
+  border-bottom:1px solid var(--line);
+}
+.panel-head strong {font-size:12px;letter-spacing:.6px}
+.panel-head span {font-size:10px;color:var(--muted)}
+.panel-body {padding:14px}
+.micro-label {
+  font-size:10px;
+  color:#8195ae;
+  letter-spacing:1.3px;
+  margin-bottom:9px;
+}
+.point-card {
+  padding:11px;
+  border-radius:9px;
+  background:rgba(98,168,255,.07);
+  border:1px solid rgba(98,168,255,.19);
+  margin-bottom:16px;
+}
+.point-card .point-id {color:var(--blue);font-size:10px}
+.point-card h3 {margin:5px 0;font-size:16px}
+.point-card p {margin:0;color:var(--muted);font-size:10px}
+
+.attribute-group {margin-bottom:15px}
+.attribute-group h4 {font-size:12px;margin:0 0 8px}
+.attribute-options {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+.attr-option {
+  padding:9px 6px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--line);
+  border-radius:8px;
+  color:#aebed1;
+  cursor:pointer;
+  text-align:center;
+  font-size:12px;
+  transition:.2s;
+}
+.attr-option:hover,.attr-option.active {
+  color:#fff;
+  background:rgba(98,168,255,.13);
+  border-color:var(--blue);
+}
+.attr-option.active::before {content:"● ";color:var(--blue)}
+.attr-option small {
+  display:block;margin-top:4px;
+  font-size:10px;color:#8295ad;
+}
+
+.param {margin:14px 0}
+.param-top {
+  display:flex;justify-content:space-between;
+  align-items:center;font-size:12px;margin-bottom:7px;
+}
+.param-top output {
+  color:var(--green);font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.attribute-lab input[type=range] {
+  width:100%;accent-color:#65b4ff;cursor:pointer;
+}
+.param-scale {
+  display:flex;justify-content:space-between;
+  color:#70839b;font-size:10px;margin-top:3px;
+}
+
+/* 中央场景 */
+.scene-panel {display:flex;flex-direction:column}
+.scene-view {
+  position:relative;
+  min-height:330px;
+  flex:1;
+  overflow:hidden;
+  background:#172b31;
+  isolation:isolate;
+}
+.scene-bg {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:brightness(.7) saturate(.9);
+  transition:filter .3s;
+  z-index:-3;
+}
+.scene-shade {
+  position:absolute;inset:0;z-index:-2;
+  background:linear-gradient(
+    180deg,rgba(5,15,25,.15),
+    rgba(5,15,25,.08) 40%,
+    rgba(5,15,25,.55)
+  );
+}
+.scene-top {
+  position:absolute;z-index:5;
+  left:13px;right:13px;top:12px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:8px;
+}
+.scene-tag {
+  background:rgba(5,17,28,.75);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.2);
+  padding:6px 9px;border-radius:5px;
+  font-size:9px;letter-spacing:.7px;
+}
+.scene-tag.live {color:#67e5ae}
+
+/* 地形 */
+.terrain {
+  position:absolute;
+  left:-5%;right:-5%;bottom:-5%;
+  height:42%;
+  z-index:-1;
+  background:linear-gradient(
+    180deg,#466d4d 0%,#284d37 35%,#142d27 100%
+  );
+  clip-path:polygon(0 28%,100% 28%,100% 100%,0 100%);
+  transition:clip-path .3s,background .3s;
+}
+.terrain::before {
+  content:"";
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    165deg,transparent 0 15px,
+    rgba(255,255,255,.035) 16px 17px
+  );
+}
+
+/* 树木资产层 */
+.tree-layer {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+}
+.tree-instance {
+  position:absolute;
+  bottom:0;
+  width:var(--tree-width,66px);
+  height:var(--tree-height,110px);
+  transform:translateX(-50%) scale(var(--scale,1));
+  transform-origin:bottom center;
+  transition:
+    height .25s,
+    transform .25s,
+    opacity .2s;
+  filter:drop-shadow(3px 5px 5px rgba(0,0,0,.3));
+}
+.tree-instance svg {width:100%;height:100%;overflow:visible}
+.tree-instance .tree-shadow {
+  position:absolute;
+  width:85%;height:8px;
+  bottom:0;left:7%;
+  background:rgba(0,0,0,.3);
+  border-radius:50%;
+  filter:blur(5px);
+}
+
+/* 地表类型 */
+.scene-view.ground-rock .terrain {
+  background:linear-gradient(180deg,#818078,#454747 45%,#252b2d);
+}
+.scene-view.ground-grass .terrain {
+  background:linear-gradient(180deg,#70a55d,#315d37 50%,#172f24);
+}
+.scene-view.ground-soil .terrain {
+  background:linear-gradient(180deg,#98734d,#654a34 50%,#342a24);
+}
+
+/* 禁止生成区域 */
+.no-spawn-zone {
+  display:none;
+  position:absolute;
+  z-index:3;
+  bottom:0;left:38%;
+  width:24%;height:30%;
+  background:repeating-linear-gradient(
+    135deg,rgba(255,89,89,.38) 0 7px,
+    rgba(255,89,89,.12) 7px 14px
+  );
+  border:1px dashed rgba(255,120,120,.8);
+  align-items:center;justify-content:center;
+  color:#fff;
+  font-size:10px;
+  letter-spacing:1px;
+  text-shadow:0 2px 4px #000;
+}
+.scene-view.show-nospawn .no-spawn-zone {display:flex}
+
+.scene-bottom {
+  position:absolute;z-index:5;
+  left:16px;right:16px;bottom:13px;
+  pointer-events:none;
+}
+.scene-bottom h3 {
+  font-size:21px;margin:0 0 4px;
+  text-shadow:0 2px 8px #000;
+}
+.scene-bottom p {
+  font-size:10px;color:#d3e2ed;margin:0;
+}
+
+.scene-metrics {
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:rgba(7,17,29,.97);
+}
+.metric {
+  padding:10px;border-right:1px solid var(--line);
+  text-align:center;
+}
+.metric:last-child {border:0}
+.metric strong {
+  display:block;color:var(--green);font-size:17px;
+}
+.metric span {font-size:9px;color:var(--muted)}
+
+/* 规则面板 */
+.rule-block {
+  background:rgba(0,0,0,.2);
+  padding:12px;border-radius:9px;
+  border:1px solid var(--line);
+  margin-bottom:12px;
+}
+.rule-title {
+  display:flex;justify-content:space-between;
+  margin-bottom:9px;font-size:12px;
+}
+.rule-title span {color:var(--muted);font-size:10px}
+.rule-line {
+  font-family:monospace;
+  font-size:11px;line-height:2;
+  color:#c8d5e5;
+  overflow-wrap:anywhere;
+}
+.rule-line em {font-style:normal;color:#76bdff}
+.rule-line b {color:#6fe1b0}
+.result-box {
+  border-radius:10px;padding:12px;
+  background:rgba(103,229,174,.065);
+  border:1px solid rgba(103,229,174,.19);
+}
+.result-box.fail {
+  background:rgba(255,120,100,.06);
+  border-color:rgba(255,120,100,.3);
+}
+.result-head {
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:10px;font-size:12px;
+}
+.result-state {color:var(--green);font-size:10px}
+.result-state.fail {color:#ff9c8e}
+.result-image {
+  display:flex;align-items:center;gap:10px;
+}
+.result-image img {
+  width:68px;height:68px;object-fit:cover;
+  border-radius:7px;border:1px solid var(--line);
+}
+.result-image strong {font-size:13px;display:block}
+.result-image small {
+  display:block;color:var(--muted);
+  font-size:10px;margin-top:5px;line-height:1.5;
+}
+.result-reason {
+  font-size:10px;color:#aebed1;
+  line-height:1.7;margin-top:9px;
+}
+.result-count {
+  margin-top:9px;padding-top:8px;
+  border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;
+  font-size:10px;color:#aebed1;
+}
+.result-count b {color:var(--green)}
+
+.reset-btn {
+  border:1px solid rgba(98,168,255,.4);
+  background:rgba(98,168,255,.08);
+  color:#8fc7ff;
+  padding:8px 12px;border-radius:6px;
+  cursor:pointer;font-size:11px;
+}
+.reset-btn:hover {background:rgba(98,168,255,.2)}
+
+/* 应用场景 */
+.application-section {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;padding:14px;
+}
+.application-heading {
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:11px;
+}
+.application-heading strong {font-size:12px}
+.application-heading span {color:var(--muted);font-size:10px}
+.application-list {
+  display:grid;grid-template-columns:repeat(3,1fr);gap:11px;
+}
+.application-item {
+  position:relative;height:90px;overflow:hidden;
+  border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);
+  transition:.2s;
+}
+.application-item:hover,
+.application-item.selected {
+  border-color:var(--blue);
+  transform:translateY(-2px);
+}
+.application-item img {
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(.6);transition:.3s;
+}
+.application-item:hover img,
+.application-item.selected img {
+  filter:brightness(.85);transform:scale(1.04);
+}
+.application-item div {
+  position:absolute;left:11px;bottom:9px;
+}
+.application-item strong {font-size:12px;display:block}
+.application-item small {font-size:9px;color:#c5d3e3}
+
+/* 底部 */
+.lab-footer {
+  display:flex;align-items:center;
+  justify-content:space-between;gap:12px;
+  padding:11px 15px;border-radius:9px;
+  background:linear-gradient(90deg,rgba(43,106,167,.18),rgba(22,52,74,.15));
+  border-left:3px solid var(--blue);
+}
+.lab-footer strong {font-size:12px;color:#8fc7ff}
+.lab-footer span {font-size:11px;color:#b7c8da}
+.running-dot {
+  display:inline-block;width:6px;height:6px;
+  border-radius:50%;background:var(--green);
+  margin-right:5px;animation:pulse 1.5s infinite;
+}
+@keyframes pulse {50%{opacity:.4}}
+
+@media(max-width:900px) {
+  .lab-grid {grid-template-columns:1fr 1fr}
+  .scene-panel {grid-column:1/-1;grid-row:1}
+}
+@media(max-width:600px) {
+  .lab-grid {grid-template-columns:1fr}
+  .scene-panel {grid-column:auto;grid-row:auto}
+  .application-list {grid-template-columns:1fr}
+  .lab-footer {align-items:flex-start;flex-direction:column}
+  .hero {align-items:flex-start!important;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<main class="slide">
+
+<div class="kicker">第一课时｜认识 PCG　/　18</div>
+<h2>属性 Attribute：让点携带语义</h2>
+
+<div class="attribute-lab">
+
+  <div class="hero">
+    <p class="lead">
+      属性为点数据增加描述信息。PCG 根据类别、数值与环境特征，
+      让每一个点拥有不同的生成规则。
+    </p>
+    <div class="lab-status"><i></i> PCG ATTRIBUTE LAB</div>
+  </div>
+
+  <div class="lab-grid">
+
+    <!-- 左侧：属性控制 -->
+    <section class="lab-panel">
+      <div class="panel-head">
+        <strong>01 / ATTRIBUTE DATA</strong>
+        <span>属性数据</span>
+      </div>
+
+      <div class="panel-body">
+        <div class="point-card">
+          <div class="point-id">POINT INSTANCE / 001</div>
+          <h3>场景采样点</h3>
+          <p>Spatial Position + Attribute</p>
+        </div>
+
+        <div class="attribute-group">
+          <div class="micro-label">CATEGORY ATTRIBUTE</div>
+          <h4>树木类别 TreeType</h4>
+          <div class="attribute-options">
+            <button class="attr-option active" data-tree="pine">
+              Pine<small>松树资产</small>
+            </button>
+            <button class="attr-option" data-tree="oak">
+              Oak<small>橡树资产</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="attribute-group">
+          <div class="micro-label">NUMERIC ATTRIBUTE</div>
+
+          <div class="param">
+            <div class="param-top">
+              <label>Height / 高度</label>
+              <output id="heightValue">8 m</output>
+            </div>
+            <input type="range" id="height" min="1" max="15" value="8">
+            <div class="param-scale"><span>1 m</span><span>15 m</span></div>
+          </div>
+
+          <div class="param">
+            <div class="param-top">
+              <label>Density / 密度</label>
+              <output id="densityValue">65%</output>
+            </div>
+            <input type="range" id="density" min="0" max="100" value="65">
+            <div class="param-scale"><span>稀疏</span><span>密集</span></div>
+          </div>
+
+          <div class="param">
+            <div class="param-top">
+              <label>Slope / 坡度</label>
+              <output id="slopeValue">15°</output>
+            </div>
+            <input type="range" id="slope" min="0" max="60" value="15">
+            <div class="param-scale"><span>平缓</span><span>陡峭</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 中央：动态场景 -->
+    <section class="lab-panel scene-panel">
+      <div class="panel-head">
+        <strong>02 / SCENE PREVIEW</strong>
+        <span><i class="running-dot"></i> LIVE PREVIEW</span>
+      </div>
+
+      <div class="scene-view" id="sceneView">
+
+        <img class="scene-bg" id="sceneBg"
+          src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200&q=85"
+          alt="森林场景">
+
+        <div class="scene-shade"></div>
+        <div class="terrain" id="terrain"></div>
+
+        <!-- 动态树木资产 -->
+        <div class="tree-layer" id="treeLayer"></div>
+
+        <!-- 禁止生成区域 -->
+        <div class="no-spawn-zone">NO SPAWN</div>
+
+        <div class="scene-top">
+          <div class="scene-tag">UE5 / PCG ENVIRONMENT</div>
+          <div class="scene-tag live" id="sceneType">PINE FOREST</div>
+        </div>
+
+        <div class="scene-bottom">
+          <h3 id="sceneTitle">Procedural Pine Forest</h3>
+          <p id="sceneDescription">松树生态环境 · 属性驱动生成预览</p>
+        </div>
+      </div>
+
+      <div class="scene-metrics">
+        <div class="metric">
+          <strong id="metricHeight">8 m</strong>
+          <span>HEIGHT</span>
+        </div>
+        <div class="metric">
+          <strong id="metricDensity">65%</strong>
+          <span>DENSITY</span>
+        </div>
+        <div class="metric">
+          <strong id="metricSlope">15°</strong>
+          <span>SLOPE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：规则引擎 -->
+    <section class="lab-panel">
+      <div class="panel-head">
+        <strong>03 / RULE ENGINE</strong>
+        <span>规则筛选</span>
+      </div>
+
+      <div class="panel-body">
+        <div class="micro-label">ATTRIBUTE CONDITION</div>
+
+        <div class="rule-block">
+          <div class="rule-title">
+            <strong>属性筛选规则</strong>
+            <span>IF / THEN</span>
+          </div>
+          <div class="rule-line">TreeType == <em id="ruleTree">"Pine"</em></div>
+          <div class="rule-line">Height &gt; <b>5</b></div>
+          <div class="rule-line">Slope &lt; <b>30</b></div>
+          <div class="rule-line">Density &gt; <b>20</b></div>
+        </div>
+
+        <div class="micro-label">GENERATION RESULT</div>
+
+        <div class="result-box" id="resultBox">
+          <div class="result-head">
+            <strong>PCG OUTPUT</strong>
+            <span class="result-state" id="resultState">✓ PASS</span>
+          </div>
+
+          <div class="result-image">
+            <img id="resultImage"
+              src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=300&q=80"
+              alt="树木预览">
+            <div>
+              <strong id="resultName">Pine Tree</strong>
+              <small id="resultType">松树资产<br>满足当前属性规则</small>
+            </div>
+          </div>
+
+          <div class="result-reason" id="resultReason">
+            当前点满足筛选条件，可以进入后续生成流程。
+          </div>
+
+          <div class="result-count">
+            <span>通过筛选的点</span>
+            <b id="passCount">18</b>
+          </div>
+          <div class="result-count">
+            <span>被排除的点</span>
+            <b id="rejectCount">0</b>
+          </div>
+        </div>
+
+        <button class="reset-btn" id="resetBtn"
+          style="width:100%;margin-top:12px">
+          ↺ 重置属性参数
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 应用场景 -->
+  <section class="application-section">
+    <div class="application-heading">
+      <strong>04 / ATTRIBUTE APPLICATION</strong>
+      <span>属性在场景生成中的应用 · 点击切换</span>
+    </div>
+
+    <div class="application-list">
+
+      <div class="application-item selected" data-application="biome">
+        <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=80" alt="森林生态区域">
+        <div><strong>Biome</strong><small>生态区域 · 植被分布</small></div>
+      </div>
+
+      <div class="application-item" data-application="ground">
+        <img src="https://images.unsplash.com/photo-1511497584788-876760111969?w=600&q=80" alt="森林地表">
+        <div><strong>GroundType</strong><small>地表类型 · 材质选择</small></div>
+      </div>
+
+      <div class="application-item" data-application="nospawn">
+        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80" alt="森林空地">
+        <div><strong>NoSpawn</strong><small>禁止生成 · 区域排除</small></div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="lab-footer">
+    <div>
+      <strong>CORE IDEA / 核心认知</strong><br>
+      <span>点决定在哪里生成，属性决定生成什么，以及按照什么规则生成。</span>
+    </div>
+    <span>ATTRIBUTE → FILTER → GENERATE</span>
+  </div>
+
+</div>
+
+
+</main>
+
+<script>
+(function(){
+
+  const $ = id => document.getElementById(id);
+
+  const state = {
+    tree:'pine',
+    height:8,
+    density:65,
+    slope:15,
+    application:'biome'
+  };
+
+  const assets = {
+    pine:{
+      name:'Pine Tree',
+      chinese:'松树',
+      type:'PINE FOREST',
+      color1:'#2c8b62',
+      color2:'#14543f',
+      trunk:'#79583b',
+      bg:'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200&q=85'
+    },
+    oak:{
+      name:'Oak Tree',
+      chinese:'橡树',
+      type:'OAK FOREST',
+      color1:'#82ad55',
+      color2:'#386c36',
+      trunk:'#795238',
+      bg:'https://images.unsplash.com/photo-1511497584788-876760111969?w=1200&q=85'
+    }
+  };
+
+  const applicationInfo = {
+    biome:{
+      title:'Procedural Forest',
+      description:'Biome：根据生态区域属性选择植被资产。',
+      type:'BIOME MODE'
+    },
+    ground:{
+      title:'Ground Material',
+      description:'GroundType：根据地表属性切换材质类型。',
+      type:'GROUND MODE'
+    },
+    nospawn:{
+      title:'Spawn Exclusion',
+      description:'NoSpawn：标记道路或建筑等禁止生成区域。',
+      type:'NO SPAWN MODE'
+    }
+  };
+
+  // 使用 SVG 构建可缩放的树木资产
+  function createTreeSVG(type,index){
+
+    const a=assets[type];
+
+    if(type==='pine'){
+      return `
+      <svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="140" rx="20" ry="5" fill="#000" opacity=".15"/>
+        <path d="M45 145 L55 145 L54 95 L46 95Z" fill="${a.trunk}"/>
+        <path d="M50 2 L14 63 L34 58 L8 91 L38 82 L2 117 L98 117 L62 82 L92 91 L66 58 L86 63Z"
+          fill="${a.color2}"/>
+        <path d="M50 2 L14 63 L50 53 L86 63Z" fill="${a.color1}"/>
+        <path d="M50 36 L8 91 L50 78 L92 91Z" fill="${a.color1}" opacity=".85"/>
+        <path d="M50 68 L2 117 L50 105 L98 117Z" fill="${a.color2}"/>
+        <path d="M50 2 L50 117" stroke="#c4e7b5" stroke-width="1" opacity=".15"/>
+      </svg>`;
+    }
+
+    return `
+    <svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="140" rx="23" ry="5" fill="#000" opacity=".15"/>
+      <path d="M44 145 L56 145 L54 83 L46 83Z" fill="${a.trunk}"/>
+      <path d="M50 98 L26 62 L32 60 L50 79 L68 54 L75 57Z" fill="${a.trunk}"/>
+      <circle cx="32" cy="45" r="25" fill="${a.color2}"/>
+      <circle cx="65" cy="42" r="27" fill="${a.color1}"/>
+      <circle cx="48" cy="25" r="26" fill="${a.color1}"/>
+      <circle cx="26" cy="40" r="10" fill="#a8ce73" opacity=".22"/>
+      <circle cx="61" cy="24" r="12" fill="#b9d98a" opacity=".2"/>
+      <circle cx="74" cy="46" r="10" fill="#a8ce73" opacity=".18"/>
+    </svg>`;
+  }
+
+  // 固定分布，避免滑动时树木位置随机跳动
+  const positions=[
+    5,12,19,26,33,40,47,54,61,68,75,82,89,96,
+    9,17,25,34,43,52,60,69,78,87,94,3,29,73
+  ];
+
+  const scales=[
+    .72,.88,.65,1.0,.78,.9,.68,.98,.8,.72,.95,.82,.7,.88,
+    .8,.7,.95,.78,.88,.72,1.0,.85,.72,.92,.78,.65,.88,.75
+  ];
+
+  // 更新树木实例
+  function renderTrees(){
+
+    const layer=$('treeLayer');
+    const count=Math.max(2,Math.round(3+state.density*.25));
+    const baseHeight=.48+state.height*.075;
+
+    const slope=state.slope;
+
+    let html='';
+
+    for(let i=0;i<count;i++){
+
+      const x=positions[i];
+      const scale=scales[i]*baseHeight;
+
+      // 根据坡度改变树木在地形上的落点
+      const bottom=7+(slope*.37)*(1-x/100);
+
+      const width=52+scales[i]*15;
+      const height=102+scales[i]*25;
+
+      html+=`
+        <div class="tree-instance"
+          style="
+            left:${x}%;
+            bottom:${bottom}%;
+            --tree-width:${width}px;
+            --tree-height:${height}px;
+            --scale:${scale};
+            z-index:${Math.round(100-x)};
+          ">
+          ${createTreeSVG(state.tree,i)}
+          <div class="tree-shadow"></div>
+        </div>
+      `;
+    }
+
+    layer.innerHTML=html;
+  }
+
+  // 更新地形
+  function renderTerrain(){
+
+    const slope=state.slope;
+
+    // 坡度越大，地形轮廓越倾斜
+    const leftTop=Math.max(0,28-slope*.65);
+    const rightTop=Math.min(85,28+slope*.65);
+
+    $('terrain').style.clipPath=
+      `polygon(0 ${leftTop}%,100% ${rightTop}%,100% 100%,0 100%)`;
+  }
+
+  // 规则计算
+  function evaluate(){
+
+    const h=state.height;
+    const d=state.density;
+    const s=state.slope;
+
+    const failures=[];
+
+    if(h<=5) failures.push('高度不足：Height 必须大于 5');
+    if(s>=30) failures.push('坡度过大：Slope 必须小于 30');
+    if(d<=20) failures.push('密度过低：Density 必须大于 20');
+
+    return {
+      pass:failures.length===0,
+      reasons:failures
+    };
+  }
+
+  // 完整更新
+  function update(){
+
+    const asset=assets[state.tree];
+    const h=state.height;
+    const d=state.density;
+    const s=state.slope;
+
+    // 左侧参数
+    $('heightValue').textContent=h+' m';
+    $('densityValue').textContent=d+'%';
+    $('slopeValue').textContent=s+'°';
+
+    // 中央数值
+    $('metricHeight').textContent=h+' m';
+    $('metricDensity').textContent=d+'%';
+    $('metricSlope').textContent=s+'°';
+
+    // 场景类别
+    $('sceneType').textContent=asset.type;
+
+    // 当前场景模式的标题与说明
+    const info=applicationInfo[state.application];
+
+    $('sceneTitle').textContent=
+      state.application==='biome'
+      ? 'Procedural '+(state.tree==='pine'?'Pine':'Oak')+' Forest'
+      : info.title;
+
+    $('sceneDescription').textContent=
+      info.description;
+
+    // 切换背景图片
+    $('sceneBg').src=asset.bg;
+
+    // 渲染树木和地形
+    renderTrees();
+    renderTerrain();
+
+    // 应用地表类型
+    const scene=$('sceneView');
+
+    scene.classList.remove(
+      'ground-rock','ground-grass','ground-soil','show-nospawn'
+    );
+
+    if(state.application==='ground'){
+      const groundType=d>70?'grass':s>30?'rock':'soil';
+      scene.classList.add('ground-'+groundType);
+    }
+
+    if(state.application==='nospawn'){
+      scene.classList.add('show-nospawn');
+    }
+
+    // 规则面板
+    $('ruleTree').textContent=
+      '"'+(state.tree==='pine'?'Pine':'Oak')+'"';
+
+    // 判断结果
+    const result=evaluate();
+
+    const box=$('resultBox');
+    const stateLabel=$('resultState');
+
+    box.classList.toggle('fail',!result.pass);
+    stateLabel.classList.toggle('fail',!result.pass);
+
+    stateLabel.textContent=result.pass?'✓ PASS':'✕ REJECT';
+
+    $('resultName').textContent=
+      result.pass?asset.name:'不生成资产';
+
+    $('resultType').innerHTML=result.pass
+      ? asset.chinese+'资产<br>满足当前属性规则'
+      : '当前点未通过筛选<br>需要调整属性参数';
+
+    $('resultImage').src=asset.bg;
+    $('resultImage').style.opacity=result.pass?'1':'.35';
+
+    $('resultReason').textContent=result.pass
+      ? '✓ 当前点通过筛选，可以进入后续生成流程。'
+      : result.reasons.join('；');
+
+    // 根据规则动态统计通过和排除的点
+    const total=Math.max(2,Math.round(3+d*.25));
+
+    $('passCount').textContent=result.pass?total:0;
+    $('rejectCount').textContent=result.pass?0:total;
+  }
+
+  // 树木类别切换
+  document.querySelectorAll('[data-tree]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      state.tree=btn.dataset.tree;
+
+      document.querySelectorAll('[data-tree]').forEach(b=>{
+        b.classList.toggle('active',b===btn);
+      });
+
+      update();
+    });
+  });
+
+  // 数值参数联动
+  [
+    ['height','height'],
+    ['density','density'],
+    ['slope','slope']
+  ].forEach(([id,key])=>{
+    $(id).addEventListener('input',e=>{
+      state[key]=Number(e.target.value);
+      update();
+    });
+  });
+
+  // 应用场景切换
+  document.querySelectorAll('[data-application]').forEach(item=>{
+    item.addEventListener('click',()=>{
+      state.application=item.dataset.application;
+
+      document.querySelectorAll('[data-application]').forEach(el=>{
+        el.classList.toggle('selected',el===item);
+      });
+
+      update();
+    });
+  });
+
+  // 恢复默认参数
+  $('resetBtn').addEventListener('click',()=>{
+
+    state.tree='pine';
+    state.height=8;
+    state.density=65;
+    state.slope=15;
+    state.application='biome';
+
+    $('height').value=8;
+    $('density').value=65;
+    $('slope').value=15;
+
+    document.querySelectorAll('[data-tree]').forEach(btn=>{
+      btn.classList.toggle('active',btn.dataset.tree==='pine');
+    });
+
+    document.querySelectorAll('[data-application]').forEach(item=>{
+      item.classList.toggle('selected',item.dataset.application==='biome');
+    });
+
+    update();
+  });
+
+  // 初始化
+  update();
+
+})();
+</script>
+
+<script src="../js/slide-18.js"></script>
+</body>
+</html>
